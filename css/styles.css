@@ -609,8 +609,9 @@ html[dir='rtl'] .icon-arrow {
   flex-direction: column;
 }
 
-.flip-back h3 {
+.flip-back-title {
   font-family: var(--font-heading);
+  font-weight: 700;
   font-size: 26px;
   color: var(--color-gold);
 }

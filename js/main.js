@@ -8,7 +8,7 @@
 
   const translations = {
     en: {
-      title: 'Studio Mu | Web studio for Arabic-speaking businesses',
+      title: 'Studio Mu | Websites & AI for Arabic-speaking businesses',
       logo: 'Studio Mu',
       logo_small: 'WEB STUDIO',
       nav_work: 'Work',
@@ -65,7 +65,7 @@
       whatsappMessage: (name, email, message) => 'Hello, I’m ' + name + ' (' + email + ')\n' + message,
     },
     ar: {
-      title: 'ستوديو مو | استوديو ويب للشركات الناطقة بالعربية',
+      title: 'ستوديو مو | مواقع وذكاء اصطناعي للشركات الناطقة بالعربية',
       logo: 'ستوديو مو',
       logo_small: 'STUDIO MU',
       nav_work: 'الأعمال',
@@ -122,7 +122,7 @@
       whatsappMessage: (name, email, message) => 'مرحبا، أنا ' + name + ' (' + email + ')\n' + message,
     },
     nl: {
-      title: 'Studio Mu | Webstudio voor Arabischtalige bedrijven',
+      title: 'Studio Mu | Websites & AI voor Arabischtalige bedrijven',
       logo: 'Studio Mu',
       logo_small: 'WEBSTUDIO',
       nav_work: 'Werk',
@@ -284,16 +284,10 @@
     });
   }
 
+  // The whole card flips on tap; keyboard users reach the native hint button, whose click bubbles here.
   function initFlipCard() {
     const card = document.getElementById('flip-card');
-    const toggle = () => card.classList.toggle('is-flipped');
-    card.addEventListener('click', toggle);
-    card.addEventListener('keydown', (event) => {
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault();
-        toggle();
-      }
-    });
+    card.addEventListener('click', () => card.classList.toggle('is-flipped'));
   }
 
   function startClock() {
