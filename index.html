@@ -26,278 +26,105 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Reem+Kufi:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --bg:#070B14;--card:#0E1424;--card2:#121A2E;--line:rgba(255,255,255,.08);
-  --gold:#C8A24B;--cyan:#3CC8E8;--violet:#9B8CFF;--txt:#E8EDF7;--mut:#8E9AB3;
-  --head:'Comfortaa','Reem Kufi',sans-serif;--body:'IBM Plex Sans Arabic',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
-}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{background:var(--bg);color:var(--txt);font-family:var(--body);line-height:1.8;overflow-x:hidden;min-height:100vh}
-#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(rgba(60,200,232,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(60,200,232,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 10%,transparent 70%)}
-main,footer{position:relative;z-index:1}
-.wrap{width:min(1080px,100% - 40px);margin-inline:auto}
-a{color:inherit;text-decoration:none}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-
-/* nav */
-.nav{position:fixed;top:14px;inset-inline:0;z-index:50;display:flex;justify-content:center;pointer-events:none}
-.nav-in{pointer-events:auto;width:min(1080px,100% - 28px);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:22px;background:rgba(14,20,36,.62);border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 8px 40px rgba(0,0,0,.35)}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:700;font-size:22px;color:var(--cyan);text-shadow:0 0 18px rgba(60,200,232,.55);line-height:1}
-.logo small{font-family:var(--mono);font-size:11px;color:var(--mut);text-shadow:none;letter-spacing:.12em}
-.ico{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:.25s}
-.ico:hover{border-color:rgba(60,200,232,.5);background:rgba(60,200,232,.08)}
-.ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav-r{display:flex;gap:8px;align-items:center}
-.links{display:none;gap:6px}
-.links a{padding:8px 14px;border-radius:12px;font-size:15px;color:var(--mut);transition:.2s}
-.links a:hover{color:var(--txt);background:rgba(255,255,255,.05)}
-.sheet{position:fixed;inset:0;z-index:45;background:rgba(7,11,20,.94);backdrop-filter:blur(14px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;opacity:0;pointer-events:none;transition:.3s}
-.sheet.on{opacity:1;pointer-events:auto}
-.sheet a{font-family:var(--head);font-weight:700;font-size:30px;padding:8px 20px;color:var(--txt)}
-.sheet a:hover{color:var(--gold)}
-@media(min-width:860px){.links{display:flex}.menu-btn{display:none}}
-
-/* hero */
-.hero{min-height:100svh;display:flex;align-items:center;padding:120px 0 70px}
-.hero .wrap{display:grid;gap:44px;align-items:center}
-.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.32em;color:var(--mut);text-transform:uppercase;text-align:start}
-.eyebrow i{font-style:normal;color:var(--violet)}
-h1{font-family:var(--head);font-weight:700;font-size:clamp(54px,15vw,104px);line-height:1.15;margin-top:8px}
-h1 span{background:linear-gradient(120deg,var(--cyan),var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{margin-top:16px;color:#B6C0D6;font-size:clamp(16px,4.2vw,19px);max-width:34em}
-.lead b{color:#fff;font-weight:600}
-.rot{position:relative;height:clamp(96px,26vw,150px);padding-top:4px;margin-top:18px;font-family:var(--head);font-weight:700;font-size:clamp(54px,16vw,104px);line-height:1.45;overflow:hidden}
-.rot em{font-style:normal;position:absolute;inset-inline-start:0;top:0;opacity:0;transform:translateY(60%);transition:opacity .6s,transform .6s;background:linear-gradient(100deg,var(--gold),#7FB98B 55%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
-.rot em.on{opacity:1;transform:none}
-.dots{display:flex;gap:8px;margin-top:6px}
-.dots b{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.18);transition:.4s}
-.dots b.on{width:30px;background:var(--cyan)}
-.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:20px;font-weight:500;font-size:17px;border:1px solid rgba(60,200,232,.35);background:linear-gradient(180deg,rgba(60,200,232,.1),rgba(60,200,232,.03));color:var(--cyan);transition:.25s;overflow:hidden}
-.btn::before{content:'';position:absolute;top:0;inset-inline:22%;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.8}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(60,200,232,.18)}
-.btn.gold{border-color:rgba(200,162,75,.5);background:linear-gradient(180deg,rgba(200,162,75,.16),rgba(200,162,75,.04));color:var(--gold)}
-.btn.gold::before{background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.btn.gold:hover{box-shadow:0 10px 30px rgba(200,162,75,.2)}
-.btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-
-/* flip card */
-.flip-box{perspective:1400px;width:min(400px,100%);margin-inline:auto}
-.flip{position:relative;aspect-ratio:4/5;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.2,1);cursor:pointer}
-.flip.on{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;border-radius:30px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid rgba(60,200,232,.25);box-shadow:0 30px 80px rgba(0,0,0,.5),0 0 60px rgba(60,200,232,.07)}
-.front img{width:100%;height:100%;object-fit:cover;filter:saturate(.9) brightness(.92)}
-.front::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(7,11,20,.85))}
-.corner{position:absolute;width:26px;height:26px;border:2px solid var(--cyan);z-index:2;opacity:.8}
-.c1{top:14px;right:14px;border-left:0;border-bottom:0}.c2{bottom:14px;right:14px;border-left:0;border-top:0}
-html[dir=rtl] .c2{right:auto;left:14px;border-left:2px solid var(--cyan);border-right:0}
-.tap{position:absolute;z-index:2;top:16px;left:18px;font-family:var(--mono);font-size:11px;letter-spacing:.2em;color:var(--cyan);direction:ltr}
-.cap{position:absolute;z-index:2;bottom:20px;inset-inline:22px;font-family:var(--head);font-weight:700;font-size:22px}
-.cap small{display:block;font-family:var(--mono);font-weight:400;font-size:11px;letter-spacing:.2em;color:var(--gold);text-align:start}
-.back{transform:rotateY(180deg);background:linear-gradient(160deg,#101a30,#0a1020);padding:30px 26px;display:flex;flex-direction:column}
-.back h3{font-family:var(--head);font-size:26px;color:var(--gold)}
-.back ul{list-style:none;margin:16px 0;display:grid;gap:10px}
-.back li{display:flex;gap:10px;align-items:center;color:#C9D2E6;font-size:16px}
-.back li::before{content:'';width:8px;height:8px;border-radius:3px;background:var(--cyan);flex:none}
-.back li:nth-child(2)::before{background:var(--violet)}.back li:nth-child(3)::before{background:var(--gold)}.back li:nth-child(4)::before{background:#7FB98B}
-.back .badge{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-family:var(--mono);font-size:12px;letter-spacing:.08em;padding:5px 12px;border-radius:30px;border:1px solid rgba(60,200,232,.3);color:var(--cyan);background:rgba(60,200,232,.06);direction:ltr}
-.chip.g{border-color:rgba(200,162,75,.35);color:var(--gold);background:rgba(200,162,75,.07)}
-.chip.v{border-color:rgba(155,140,255,.35);color:var(--violet);background:rgba(155,140,255,.07)}
-.socials{display:flex;gap:10px;justify-content:center;margin-top:18px;padding:12px;border-radius:24px;border:1px solid var(--line);background:rgba(255,255,255,.02)}
-@media(min-width:900px){.hero .wrap{grid-template-columns:1.25fr .75fr}.flip-box{margin-inline-end:0}}
-
-/* sections */
-section.s{padding:90px 0 40px}
-.div{height:150px;position:relative;margin:30px 0;border-top:1px solid var(--line)}
-.div canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:340px;height:340px}
-.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.34em;color:var(--mut);text-transform:uppercase;text-align:start}
-h2{font-family:var(--head);font-weight:700;font-size:clamp(38px,10vw,60px);line-height:1.3;margin:4px 0 34px}
-.cards{display:grid;gap:18px}
-@media(min-width:760px){.cards.c3{grid-template-columns:repeat(3,1fr)}.cards.c2{grid-template-columns:repeat(2,1fr)}}
-.card{position:relative;padding:34px 28px 28px;border-radius:28px;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);transition:.3s;overflow:hidden}
-.card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.16)}
-.card::before{content:'';position:absolute;top:0;inset-inline-start:28px;width:56px;height:3px;border-radius:3px;background:var(--ac,var(--cyan))}
-.card h3{font-family:var(--head);font-weight:700;font-size:24px;margin-bottom:8px}
-.card p{color:var(--mut);font-size:16px}
-.card .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;justify-content:flex-start}
-.tag{font-family:var(--mono);font-size:12.5px;padding:5px 13px;border-radius:30px;color:var(--ac,var(--cyan));border:1px solid color-mix(in srgb,var(--ac,var(--cyan)) 35%,transparent);background:color-mix(in srgb,var(--ac,var(--cyan)) 8%,transparent)}
-.shot{height:150px;border-radius:18px;margin-bottom:20px;border:1px dashed color-mix(in srgb,var(--ac) 40%,transparent);display:grid;place-items:center;color:var(--mut);font-family:var(--mono);font-size:12px;letter-spacing:.14em;background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 10px,transparent 10px 20px);direction:ltr}
-.shot.img{padding:0;overflow:hidden;height:auto;aspect-ratio:16/10;border-style:solid}
-.shot.img.wide img{object-position:100% 0}
-.shot.img img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
-.svc{padding:28px}
-.svc .k{font-family:var(--mono);font-weight:500;letter-spacing:.25em;font-size:13px;color:var(--ac);margin-bottom:12px;text-align:start}
-.svc::before{display:none}
-.svc{background:color-mix(in srgb,var(--ac) 7%,var(--card));border-color:color-mix(in srgb,var(--ac) 25%,transparent)}
-.more{display:flex;justify-content:center;margin-top:30px}
-.meta{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:18px}
-@media(min-width:760px){.meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.loc{padding:30px;border-radius:28px;border:1px solid var(--line);background:radial-gradient(circle at 20% 0%,rgba(60,200,232,.12),transparent 60%),var(--card)}
-.loc .kicker{margin-bottom:14px}
-.loc b{display:block;font-family:var(--head);font-size:clamp(26px,8vw,40px);letter-spacing:.04em;text-align:start}
-.loc code{display:block;font-family:var(--mono);color:#B6C0D6;margin-top:10px;text-align:start}
-.loc code+code{color:var(--mut)}
-.about{padding:30px;border-radius:28px;border:1px solid var(--line);background:var(--card)}
-.about p{font-size:18px;color:#C3CCDF}
-.about p b{color:#fff;font-weight:600}
-.about hr{border:0;border-top:1px solid var(--line);margin:22px 0 14px}
-.about q{color:var(--mut);font-style:italic;font-family:'Aref Ruqaa',serif;font-size:21px;quotes:none}
-
-/* process */
-.flow{padding:26px 22px;border-radius:28px;border:1px solid var(--line);background:var(--card)}
-.flow .kicker{margin-bottom:18px}
-.steps{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.steps::-webkit-scrollbar{display:none}
-.st{flex:none;display:flex;align-items:center}
-.st div{text-align:center;width:82px}
-.st i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 10px;border-radius:20px;border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);background:color-mix(in srgb,var(--ac) 9%,transparent);color:var(--ac)}
-.st svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.st span{font-size:14px;color:var(--mut)}
-.st u{width:22px;height:1px;background:var(--line);margin-bottom:28px;flex:none}
-.st:last-child u{display:none}
-.stepnote{margin-top:16px;color:var(--mut);font-size:15px}
-
-/* contact */
-.form{padding:34px 26px;border-radius:30px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card))}
-.form h3{display:flex;align-items:center;gap:12px;font-family:var(--head);font-size:26px;margin-bottom:22px;color:var(--cyan)}
-.form h3 svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8}
-label{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--mut);margin:16px 0 8px;text-align:start}
-input,textarea{width:100%;padding:15px 16px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.035);color:var(--txt);font:inherit;font-size:17px;outline:0;transition:.2s}
-input:focus,textarea:focus{border-color:rgba(60,200,232,.55);box-shadow:0 0 0 4px rgba(60,200,232,.08)}
-textarea{min-height:130px;resize:vertical}
-.form .btn{margin:24px auto 0;display:flex;width:max-content}
-.callrow{margin-top:18px;text-align:center;color:var(--mut);font-size:15px}.callrow a{color:var(--gold);font-family:var(--mono);letter-spacing:.05em}
-.faq{margin-top:18px;padding:26px 22px;border-radius:30px;border:1px solid var(--line);background:var(--card)}
-.faq .kicker{margin-bottom:16px}
-details{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.02);margin-bottom:10px;transition:.2s}
-details[open]{border-color:rgba(200,162,75,.35)}
-summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:14px;align-items:center;padding:16px 18px;font-size:17px;font-weight:500}
-summary::-webkit-details-marker{display:none}
-summary svg{width:20px;height:20px;stroke:var(--mut);fill:none;stroke-width:2;flex:none;transition:.3s}
-details[open] summary svg{transform:rotate(180deg);stroke:var(--gold)}
-details p{padding:0 18px 18px;color:var(--mut);font-size:16px}
-@media(min-width:900px){.contact{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}.faq{margin-top:0}}
-
-footer{padding:60px 0 50px;text-align:center;color:var(--mut);font-size:14px}
-footer .row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;direction:ltr}
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s,transform .8s}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
-
-html[lang=ar] .logo{font-family:'Aref Ruqaa',serif;font-size:26px}
-.nomail{display:none!important}
-.lang{display:flex;gap:2px;padding:3px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.03);direction:ltr}
-.lang button{font-family:var(--mono);font-size:12px;letter-spacing:.06em;padding:7px 9px;border-radius:11px;color:var(--mut);transition:.2s}
-.lang button.on{background:rgba(60,200,232,.14);color:var(--cyan)}
-html[dir=rtl] .btn svg.arr{transform:scaleX(-1)}
-html:not([lang=ar]) .rot{font-size:clamp(34px,9.5vw,68px);height:clamp(60px,15vw,100px)}
-html:not([lang=ar]) h1{font-size:clamp(54px,15vw,96px);line-height:1.1}
-html:not([lang=ar]) .lead{max-width:36em}
-html:not([lang=ar]) .eyebrow{text-align:start}
-@media(max-width:479px){.logo small{display:none}.hide-s{display:none}.nav-in{padding:8px 10px}}
-</style>
+<link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-<canvas id="sky"></canvas><div class="grid-bg"></div>
+<canvas class="sky-canvas" id="sky"></canvas><div class="grid-bg"></div>
 
-<header class="nav"><div class="nav-in">
+<header class="site-nav"><div class="site-nav-inner">
   <a class="logo" href="#top"><span data-t="logo">Studio Mu</span> <small data-t="logo_small">WEB STUDIO</small></a>
-  <nav class="links"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></nav>
-  <div class="nav-r">
-    <div class="lang" id="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">AR</button><button data-l="nl">NL</button></div>
-    <a class="ico hide-s" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
-    <button class="ico menu-btn" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <nav class="nav-links"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></nav>
+  <div class="nav-actions">
+    <div class="lang-switch" id="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">AR</button><button data-l="nl">NL</button></div>
+    <a class="icon-button nav-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+    <button class="icon-button menu-button" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></header>
-<div class="sheet" id="sheet"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
+<div class="mobile-menu" id="sheet"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
 
 <main id="top">
-<section class="hero"><div class="wrap">
+<section class="hero"><div class="container">
   <div>
-    <div class="eyebrow">WEB <i>·</i> AI <i>·</i> ARABIC FIRST</div>
+    <div class="eyebrow">WEB <span class="eyebrow-dot">·</span> AI <span class="eyebrow-dot">·</span> ARABIC FIRST</div>
     <h1 data-t="h1">Studio <span>Mu</span></h1>
     <p class="lead" data-t="lead">I build <b>websites and platforms for Arabic-speaking businesses</b>, coded by hand from idea to launch: restaurants, clinics, shops and small companies.</p>
-    <div class="rot" id="rot" aria-live="off"></div>
-    <div class="dots" id="dots"></div>
+    <div class="rotator" id="rot" aria-live="off"></div>
+    <div class="rotator-dots" id="dots"></div>
     <div class="cta">
-      <a class="btn gold" href="#contact"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="cta_start">Start your project</span></a>
-      <a class="btn" href="#work"><span data-t="cta_work">See the work</span><svg class="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn btn-gold" href="#contact"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="cta_start">Start your project</span></a>
+      <a class="btn" href="#work"><span data-t="cta_work">See the work</span><svg class="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
   <div>
-    <div class="flip-box"><div class="flip" id="flip" role="button" tabindex="0" aria-label="Flip card">
-      <div class="face front"><span class="corner c1"></span><span class="corner c2"></span><span class="tap">TAP TO FLIP</span>
+    <div class="flip-card"><div class="flip-card-inner" id="flip" role="button" tabindex="0" aria-label="Flip card">
+      <div class="flip-face flip-front"><span class="corner corner-top"></span><span class="corner corner-bottom"></span><span class="flip-hint">TAP TO FLIP</span>
         <img src="assets/img/hero-desk.webp" alt="Developer desk: laptop and a cup of tea">
-        <div class="cap"><small>WEB DEVELOPER · NL</small><span data-t="cap">The code workshop</span></div></div>
-      <div class="face back"><h3 data-t="back_h">What I do</h3>
+        <div class="flip-caption"><small>WEB DEVELOPER · NL</small><span data-t="cap">The code workshop</span></div></div>
+      <div class="flip-face flip-back"><h3 data-t="back_h">What I do</h3>
         <ul><li data-t="b1">Fast business websites</li><li data-t="b2">Full stores and platforms</li><li data-t="b3">Automation and AI</li><li data-t="b4">Support after launch</li></ul>
-        <div class="badge"><span class="chip">REACT</span><span class="chip g">NEXT.JS</span><span class="chip v">SUPABASE</span></div></div>
+        <div class="flip-badges"><span class="chip">REACT</span><span class="chip chip-gold">NEXT.JS</span><span class="chip chip-violet">SUPABASE</span></div></div>
     </div></div>
-    <div class="socials">
-      <a class="ico" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
-      <a class="ico" href="tel:+31617789766" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
-      <a class="ico nomail" id="mailico" href="#" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
-      <a class="ico" href="https://github.com/munirhasan23-cloud" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 3.900 5.500 4.200 5.500 4.200a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.600c0 4.700 2.800 5.700 5.500 6A2.800 2.800 0 0 0 8.700 18.800V22"/></svg></a>
+    <div class="social-links">
+      <a class="icon-button" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
+      <a class="icon-button" href="tel:+31617789766" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
+      <a class="icon-button is-hidden" id="mailico" href="#" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+      <a class="icon-button" href="https://github.com/munirhasan23-cloud" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 3.900 5.500 4.200 5.500 4.200a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.600c0 4.700 2.800 5.700 5.500 6A2.800 2.800 0 0 0 8.700 18.800V22"/></svg></a>
     </div>
   </div>
 </div></section>
 
-<div class="div"><canvas class="spiral"></canvas></div>
+<div class="divider"><canvas class="divider-canvas"></canvas></div>
 
-<section class="s" id="work"><div class="wrap reveal">
+<section class="section" id="work"><div class="container reveal">
   <div class="kicker">FEATURED WORK</div><h2 data-t="work_h">Work</h2>
-  <div class="cards c2">
-    <article class="card" style="--ac:var(--gold)"><div class="shot img"><img src="assets/img/work-vergelijkhulper.webp" alt="VergelijkHulper"></div><h3>VergelijkHulper</h3><p data-t="vh_p">A Dutch platform for comparing insurance, energy and mobile plans.</p><div class="tags"><span class="tag">Web</span><span class="tag">NL</span></div></article>
-    <article class="card" style="--ac:var(--violet)"><div class="shot img wide"><img src="assets/img/work-munir-ai.webp" alt="Munir AI"></div><h3>Munir AI</h3><p data-t="mai_p">An AI marketing SaaS: campaign plans, social posts, images and marketing emails.</p><div class="tags"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Supabase</span><span class="tag">Claude API</span></div></article>
+  <div class="card-grid card-grid-2">
+    <article class="card accent-gold"><div class="card-media"><img src="assets/img/work-vergelijkhulper.webp" alt="VergelijkHulper"></div><h3>VergelijkHulper</h3><p data-t="vh_p">A Dutch platform for comparing insurance, energy and mobile plans.</p><div class="tag-list"><span class="tag">Web</span><span class="tag">NL</span></div></article>
+    <article class="card accent-violet"><div class="card-media card-media-wide"><img src="assets/img/work-munir-ai.webp" alt="Munir AI"></div><h3>Munir AI</h3><p data-t="mai_p">An AI marketing SaaS: campaign plans, social posts, images and marketing emails.</p><div class="tag-list"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Supabase</span><span class="tag">Claude API</span></div></article>
   </div>
 </div></section>
 
-<div class="div"><canvas class="spiral"></canvas></div>
+<div class="divider"><canvas class="divider-canvas"></canvas></div>
 
-<section class="s" id="services"><div class="wrap reveal">
+<section class="section" id="services"><div class="container reveal">
   <div class="kicker">WHAT I DO</div><h2 data-t="services_h">Services</h2>
-  <div class="cards c3">
-    <div class="card svc" style="--ac:var(--violet)"><div class="k">WEBSITES</div><h3 data-t="s1_h">Business websites</h3><p data-t="s1_p">A fast, tidy site for your restaurant, clinic or company that works great on phones.</p></div>
-    <div class="card svc" style="--ac:var(--cyan)"><div class="k">PLATFORMS</div><h3 data-t="s2_h">Platforms and stores</h3><p data-t="s2_p">Booking systems, stores and dashboards with a database and user logins.</p></div>
-    <div class="card svc" style="--ac:var(--gold)"><div class="k">AI · AUTOMATION</div><h3 data-t="s3_h">Automation and AI</h3><p data-t="s3_p">Plug AI into your work: smart replies, analysis and hours saved.</p></div>
+  <div class="card-grid card-grid-3">
+    <div class="card service-card accent-violet"><div class="service-kicker">WEBSITES</div><h3 data-t="s1_h">Business websites</h3><p data-t="s1_p">A fast, tidy site for your restaurant, clinic or company that works great on phones.</p></div>
+    <div class="card service-card accent-cyan"><div class="service-kicker">PLATFORMS</div><h3 data-t="s2_h">Platforms and stores</h3><p data-t="s2_p">Booking systems, stores and dashboards with a database and user logins.</p></div>
+    <div class="card service-card accent-gold"><div class="service-kicker">AI · AUTOMATION</div><h3 data-t="s3_h">Automation and AI</h3><p data-t="s3_p">Plug AI into your work: smart replies, analysis and hours saved.</p></div>
   </div>
-  <div class="meta">
-    <div class="loc"><div class="kicker">LOCATION</div><b>NETHERLANDS</b><code id="clock">--:--</code><code>CET · UTC+1</code></div>
-    <div class="about"><p data-t="about">I'm <b>Munir</b>, a freelance web developer. I design and code clean, fast sites, and I sweat the details because your website is <b>your storefront</b>.</p><hr><q data-t="quote">Where Arabic script meets technology.</q></div>
+  <div class="studio-meta">
+    <div class="location-card"><div class="kicker">LOCATION</div><p class="location-name">NETHERLANDS</p><p class="location-time" id="clock">--:--</p><p class="location-zone">CET · UTC+1</p></div>
+    <div class="about-card"><p data-t="about">I'm <b>Munir</b>, a freelance web developer. I design and code clean, fast sites, and I sweat the details because your website is <b>your storefront</b>.</p><hr><q data-t="quote">Where Arabic script meets technology.</q></div>
   </div>
 </div></section>
 
-<div class="div"><canvas class="spiral"></canvas></div>
+<div class="divider"><canvas class="divider-canvas"></canvas></div>
 
-<section class="s" id="process"><div class="wrap reveal">
+<section class="section" id="process"><div class="container reveal">
   <div class="kicker">HOW I WORK</div><h2 data-t="process_h">Process</h2>
-  <div class="flow"><div class="kicker">WORKFLOW</div>
-    <div class="steps">
-      <div class="st" style="--ac:#F5A524"><div><i><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.700 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg></i><span data-t="st1">Idea</span></div><u></u></div>
-      <div class="st" style="--ac:#F58A24"><div><i><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></i><span data-t="st2">Plan</span></div><u></u></div>
-      <div class="st" style="--ac:var(--violet)"><div><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg></i><span data-t="st3">Design</span></div><u></u></div>
-      <div class="st" style="--ac:var(--cyan)"><div><i><svg viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></i><span data-t="st4">Code</span></div><u></u></div>
-      <div class="st" style="--ac:#F0508C"><div><i><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg></i><span data-t="st5">Review</span></div><u></u></div>
-      <div class="st" style="--ac:#7FB98B"><div><i><svg viewBox="0 0 24 24"><path d="M5 13c0-5 4-9 9-9 1 0 1 0 1 1 0 5-4 9-9 9zM9 15l-3 3M14 14v5l3-2 1-4"/></svg></i><span data-t="st6">Launch</span></div><u></u></div>
+  <div class="process-flow"><div class="kicker">WORKFLOW</div>
+    <div class="process-steps">
+      <div class="step accent-amber"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.7.700 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg></span><span class="step-label" data-t="st1">Idea</span></div><span class="step-connector"></span></div>
+      <div class="step accent-orange"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg></span><span class="step-label" data-t="st2">Plan</span></div><span class="step-connector"></span></div>
+      <div class="step accent-violet"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H4zM8 20h8M12 16v4"/></svg></span><span class="step-label" data-t="st3">Design</span></div><span class="step-connector"></span></div>
+      <div class="step accent-cyan"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 5l-4 14"/></svg></span><span class="step-label" data-t="st4">Code</span></div><span class="step-connector"></span></div>
+      <div class="step accent-pink"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4-4"/></svg></span><span class="step-label" data-t="st5">Review</span></div><span class="step-connector"></span></div>
+      <div class="step accent-green"><div class="step-body"><span class="step-icon"><svg viewBox="0 0 24 24"><path d="M5 13c0-5 4-9 9-9 1 0 1 0 1 1 0 5-4 9-9 9zM9 15l-3 3M14 14v5l3-2 1-4"/></svg></span><span class="step-label" data-t="st6">Launch</span></div><span class="step-connector"></span></div>
     </div>
-    <p class="stepnote" data-t="stepnote">You see and approve every step before I move on to the next.</p>
+    <p class="step-note" data-t="stepnote">You see and approve every step before I move on to the next.</p>
   </div>
 </div></section>
 
-<div class="div"><canvas class="spiral"></canvas></div>
+<div class="divider"><canvas class="divider-canvas"></canvas></div>
 
-<section class="s" id="contact"><div class="wrap reveal contact">
-  <form class="form" id="f">
+<section class="section" id="contact"><div class="container reveal contact-layout">
+  <form class="contact-form" id="f">
     <h3><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span data-t="form_h">Send me a message</span></h3>
     <label for="n">NAME</label><input id="n" data-tp="ph_name" placeholder="Your name" required>
     <label for="e">EMAIL</label><input id="e" type="email" placeholder="you@mail.com" dir="ltr" required>
     <label for="m">MESSAGE</label><textarea id="m" data-tp="ph_msg" placeholder="Tell me about your project..." required></textarea>
-    <button class="btn gold" type="submit"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg><span data-t="send">Send via WhatsApp</span></button>
-    <p class="callrow"><span data-t="call">Or call directly:</span> <a href="tel:+31617789766" dir="ltr">+31 6 1778 9766</a><br><a class="nomail" id="mailtxt" href="#" dir="ltr"></a></p>
+    <button class="btn btn-gold" type="submit"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg><span data-t="send">Send via WhatsApp</span></button>
+    <p class="call-row"><span data-t="call">Or call directly:</span> <a href="tel:+31617789766" dir="ltr">+31 6 1778 9766</a><br><a class="is-hidden" id="mailtxt" href="#" dir="ltr"></a></p>
   </form>
   <div class="faq"><div class="kicker">FAQ</div>
     <details><summary><span data-t="q1">How long does a website take?</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a1">A simple business website usually takes about a week. Larger platforms take several weeks. I confirm the timeline in writing before I start.</p></details>
@@ -309,15 +136,15 @@ html:not([lang=ar]) .eyebrow{text-align:start}
 </div></section>
 </main>
 
-<footer><div class="wrap"><span data-t="footer">© <span id="y">2026</span> Studio Mu · Made by hand in the Netherlands</span>
-  <div class="row"><span>STUDIO MU</span><span>·</span><span>NETHERLANDS</span></div></div></footer>
+<footer><div class="container"><span data-t="footer">© <span id="y">2026</span> Studio Mu · Made by hand in the Netherlands</span>
+  <div class="footer-row"><span>STUDIO MU</span><span>·</span><span>NETHERLANDS</span></div></div></footer>
 
 <script src="mail.js"></script>
 <script>
 (function(){
   var NUMBER='31617789766';
   var MAIL=window.SM_MAIL||'';
-  if(MAIL){var mi=document.getElementById('mailico'),mt=document.getElementById('mailtxt');mi.href='mailto:'+MAIL;mt.href='mailto:'+MAIL;mt.textContent=MAIL;mi.classList.remove('nomail');mt.classList.remove('nomail')}
+  if(MAIL){var mi=document.getElementById('mailico'),mt=document.getElementById('mailtxt');mi.href='mailto:'+MAIL;mt.href='mailto:'+MAIL;mt.textContent=MAIL;mi.classList.remove('is-hidden');mt.classList.remove('is-hidden')}
   var T={
   en:{title:'Studio Mu | Web studio for Arabic-speaking businesses',logo:'Studio Mu',logo_small:'WEB STUDIO',
     nav_work:'Work',nav_services:'Services',nav_process:'Process',nav_contact:'Contact',
@@ -394,16 +221,16 @@ html:not([lang=ar]) .eyebrow{text-align:start}
   function setRot(){
     var w=T[cur].rot,box=document.getElementById('rot'),d=document.getElementById('dots');
     box.innerHTML='';d.innerHTML='';
-    w.forEach(function(x,i){var em=document.createElement('em');em.textContent=x;if(i===0)em.className='on';box.appendChild(em);var b=document.createElement('b');if(i===0)b.className='on';d.appendChild(b)});
+    w.forEach(function(x,i){var em=document.createElement('span');em.textContent=x;em.className=i===0?'rotator-word is-active':'rotator-word';box.appendChild(em);var b=document.createElement('span');b.className=i===0?'rotator-dot is-active':'rotator-dot';d.appendChild(b)});
     ri=0;clearInterval(rt);
-    rt=setInterval(function(){var ws=box.children,ds=d.children;ws[ri].classList.remove('on');ds[ri].classList.remove('on');ri=(ri+1)%ws.length;ws[ri].classList.add('on');ds[ri].classList.add('on')},2400);
+    rt=setInterval(function(){var ws=box.children,ds=d.children;ws[ri].classList.remove('is-active');ds[ri].classList.remove('is-active');ri=(ri+1)%ws.length;ws[ri].classList.add('is-active');ds[ri].classList.add('is-active')},2400);
   }
   function apply(l){
     cur=l;var D=T[l],h=document.documentElement;
     h.lang=l;h.dir=l==='ar'?'rtl':'ltr';document.title=D.title;
     document.querySelectorAll('[data-t]').forEach(function(el){var v=D[el.getAttribute('data-t')];if(v!=null)el.innerHTML=v});
     document.querySelectorAll('[data-tp]').forEach(function(el){var v=D[el.getAttribute('data-tp')];if(v!=null)el.placeholder=v});
-    document.querySelectorAll('#lang button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-l')===l)});
+    document.querySelectorAll('#lang button').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-l')===l)});
     var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
     setRot();
     try{localStorage.setItem('sm-lang',l)}catch(e){}
@@ -411,12 +238,12 @@ html:not([lang=ar]) .eyebrow{text-align:start}
   document.querySelectorAll('#lang button').forEach(function(b){b.onclick=function(){apply(b.getAttribute('data-l'))}});
   // menu
   var sheet=document.getElementById('sheet'),mb=document.getElementById('mb');
-  mb.onclick=function(){sheet.classList.toggle('on')};
-  sheet.querySelectorAll('a').forEach(function(a){a.onclick=function(){sheet.classList.remove('on')}});
+  mb.onclick=function(){sheet.classList.toggle('is-open')};
+  sheet.querySelectorAll('a').forEach(function(a){a.onclick=function(){sheet.classList.remove('is-open')}});
   // flip
   var fl=document.getElementById('flip');
-  fl.onclick=function(){fl.classList.toggle('on')};
-  fl.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fl.classList.toggle('on')}};
+  fl.onclick=function(){fl.classList.toggle('is-flipped')};
+  fl.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fl.classList.toggle('is-flipped')}};
   // clock
   function tick(){try{document.getElementById('clock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Amsterdam'}).format(new Date())}catch(e){}}
   tick();setInterval(tick,1000);
@@ -425,7 +252,7 @@ html:not([lang=ar]) .eyebrow{text-align:start}
     var t=T[cur].wa(document.getElementById('n').value,document.getElementById('e').value,document.getElementById('m').value);
     window.open('https://wa.me/'+NUMBER+'?text='+encodeURIComponent(t),'_blank')};
   // reveal
-  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08});
+  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('is-visible');io.unobserve(x.target)}})},{threshold:.08});
   document.querySelectorAll('.reveal').forEach(function(x){io.observe(x)});
   // sky
   var c=document.getElementById('sky'),g=c.getContext('2d'),W,H,P=[],dpr=Math.min(devicePixelRatio||1,2),mx=0,my=0;
@@ -442,7 +269,7 @@ html:not([lang=ar]) .eyebrow{text-align:start}
     if(!still)requestAnimationFrame(fr)}
   requestAnimationFrame(fr);
   // spirals
-  document.querySelectorAll('canvas.spiral').forEach(function(cv){
+  document.querySelectorAll('.divider-canvas').forEach(function(cv){
     var s=340;cv.width=s*dpr;cv.height=s*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
     var gr=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,'rgba(60,200,232,.28)');gr.addColorStop(.5,'rgba(60,200,232,.06)');gr.addColorStop(1,'rgba(60,200,232,0)');
     x.fillStyle=gr;x.fillRect(0,0,s,s);
