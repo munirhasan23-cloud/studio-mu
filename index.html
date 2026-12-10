@@ -27,20 +27,22 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@400;600;700&family=Reem+Kufi:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/styles.css">
+<script src="js/mail.js" defer></script>
+<script src="js/main.js" defer></script>
 </head>
 <body>
-<canvas class="sky-canvas" id="sky"></canvas><div class="grid-bg"></div>
+<canvas class="sky-canvas" id="sky-canvas"></canvas><div class="grid-bg"></div>
 
 <header class="site-nav"><div class="site-nav-inner">
   <a class="logo" href="#top"><span data-t="logo">Studio Mu</span> <small data-t="logo_small">WEB STUDIO</small></a>
   <nav class="nav-links"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></nav>
   <div class="nav-actions">
-    <div class="lang-switch" id="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="ar">AR</button><button data-l="nl">NL</button></div>
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ar">AR</button><button data-lang="nl">NL</button></div>
     <a class="icon-button nav-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
-    <button class="icon-button menu-button" id="mb" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="icon-button menu-button" id="menu-button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></header>
-<div class="mobile-menu" id="sheet"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
+<div class="mobile-menu" id="mobile-menu"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
 
 <main id="top">
 <section class="hero"><div class="container">
@@ -48,15 +50,15 @@
     <div class="eyebrow">WEB <span class="eyebrow-dot">·</span> AI <span class="eyebrow-dot">·</span> ARABIC FIRST</div>
     <h1 data-t="h1">Studio <span>Mu</span></h1>
     <p class="lead" data-t="lead">I build <b>websites and platforms for Arabic-speaking businesses</b>, coded by hand from idea to launch: restaurants, clinics, shops and small companies.</p>
-    <div class="rotator" id="rot" aria-live="off"></div>
-    <div class="rotator-dots" id="dots"></div>
+    <div class="rotator" id="rotator" aria-live="off"></div>
+    <div class="rotator-dots" id="rotator-dots"></div>
     <div class="cta">
       <a class="btn btn-gold" href="#contact"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="cta_start">Start your project</span></a>
       <a class="btn" href="#work"><span data-t="cta_work">See the work</span><svg class="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
   <div>
-    <div class="flip-card"><div class="flip-card-inner" id="flip" role="button" tabindex="0" aria-label="Flip card">
+    <div class="flip-card"><div class="flip-card-inner" id="flip-card" role="button" tabindex="0" aria-label="Flip card">
       <div class="flip-face flip-front"><span class="corner corner-top"></span><span class="corner corner-bottom"></span><span class="flip-hint">TAP TO FLIP</span>
         <img src="assets/img/hero-desk.webp" alt="Developer desk: laptop and a cup of tea">
         <div class="flip-caption"><small>WEB DEVELOPER · NL</small><span data-t="cap">The code workshop</span></div></div>
@@ -67,7 +69,7 @@
     <div class="social-links">
       <a class="icon-button" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
       <a class="icon-button" href="tel:+31617789766" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
-      <a class="icon-button is-hidden" id="mailico" href="#" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
+      <a class="icon-button is-hidden" id="mail-icon" href="#" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
       <a class="icon-button" href="https://github.com/munirhasan23-cloud" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 3.900 5.500 4.200 5.500 4.200a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.600c0 4.700 2.800 5.700 5.500 6A2.800 2.800 0 0 0 8.700 18.800V22"/></svg></a>
     </div>
   </div>
@@ -118,13 +120,13 @@
 <div class="divider"><canvas class="divider-canvas"></canvas></div>
 
 <section class="section" id="contact"><div class="container reveal contact-layout">
-  <form class="contact-form" id="f">
+  <form class="contact-form" id="contact-form">
     <h3><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg><span data-t="form_h">Send me a message</span></h3>
-    <label for="n">NAME</label><input id="n" data-tp="ph_name" placeholder="Your name" required>
-    <label for="e">EMAIL</label><input id="e" type="email" placeholder="you@mail.com" dir="ltr" required>
-    <label for="m">MESSAGE</label><textarea id="m" data-tp="ph_msg" placeholder="Tell me about your project..." required></textarea>
+    <label for="contact-name">NAME</label><input id="contact-name" data-tp="ph_name" placeholder="Your name" required>
+    <label for="contact-email">EMAIL</label><input id="contact-email" type="email" placeholder="you@mail.com" dir="ltr" required>
+    <label for="contact-message">MESSAGE</label><textarea id="contact-message" data-tp="ph_msg" placeholder="Tell me about your project..." required></textarea>
     <button class="btn btn-gold" type="submit"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg><span data-t="send">Send via WhatsApp</span></button>
-    <p class="call-row"><span data-t="call">Or call directly:</span> <a href="tel:+31617789766" dir="ltr">+31 6 1778 9766</a><br><a class="is-hidden" id="mailtxt" href="#" dir="ltr"></a></p>
+    <p class="call-row"><span data-t="call">Or call directly:</span> <a href="tel:+31617789766" dir="ltr">+31 6 1778 9766</a><br><a class="is-hidden" id="mail-text" href="#" dir="ltr"></a></p>
   </form>
   <div class="faq"><div class="kicker">FAQ</div>
     <details><summary><span data-t="q1">How long does a website take?</span><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a1">A simple business website usually takes about a week. Larger platforms take several weeks. I confirm the timeline in writing before I start.</p></details>
@@ -136,149 +138,8 @@
 </div></section>
 </main>
 
-<footer><div class="container"><span data-t="footer">© <span id="y">2026</span> Studio Mu · Made by hand in the Netherlands</span>
+<footer><div class="container"><span data-t="footer">© <span id="year">2026</span> Studio Mu · Made by hand in the Netherlands</span>
   <div class="footer-row"><span>STUDIO MU</span><span>·</span><span>NETHERLANDS</span></div></div></footer>
 
-<script src="mail.js"></script>
-<script>
-(function(){
-  var NUMBER='31617789766';
-  var MAIL=window.SM_MAIL||'';
-  if(MAIL){var mi=document.getElementById('mailico'),mt=document.getElementById('mailtxt');mi.href='mailto:'+MAIL;mt.href='mailto:'+MAIL;mt.textContent=MAIL;mi.classList.remove('is-hidden');mt.classList.remove('is-hidden')}
-  var T={
-  en:{title:'Studio Mu | Web studio for Arabic-speaking businesses',logo:'Studio Mu',logo_small:'WEB STUDIO',
-    nav_work:'Work',nav_services:'Services',nav_process:'Process',nav_contact:'Contact',
-    h1:'Studio <span>Mu</span>',
-    lead:'I build <b>websites and platforms for Arabic-speaking businesses</b>, coded by hand from idea to launch: restaurants, clinics, shops and small companies.',
-    rot:['Websites','Stores','Platforms','Automation'],
-    cta_start:'Start your project',cta_work:'See the work',cap:'The code workshop',
-    back_h:'What I do',b1:'Fast business websites',b2:'Full stores and platforms',b3:'Automation and AI',b4:'Support after launch',
-    work_h:'Work',vh_p:'A Dutch platform for comparing insurance, energy and mobile plans.',mai_p:'An AI marketing SaaS: campaign plans, social posts, images and marketing emails.',
-    services_h:'Services',s1_h:'Business websites',s1_p:'A fast, tidy site for your restaurant, clinic or company that works great on phones.',
-    s2_h:'Platforms and stores',s2_p:'Booking systems, stores and dashboards with a database and user logins.',
-    s3_h:'Automation and AI',s3_p:'Plug AI into your work: smart replies, analysis and hours saved.',
-    about:'I’m <b>Munir</b>, a freelance web developer. I design and code clean, fast sites, and I sweat the details because your website is <b>your storefront</b>.',
-    quote:'Where Arabic script meets technology.',
-    process_h:'Process',st1:'Idea',st2:'Plan',st3:'Design',st4:'Code',st5:'Review',st6:'Launch',
-    stepnote:'You see and approve every step before I move on to the next.',
-    form_h:'Send me a message',ph_name:'Your name',ph_msg:'Tell me about your project...',send:'Send via WhatsApp',call:'Or call directly:',
-    q1:'How long does a website take?',a1:'A simple business website usually takes about a week. Larger platforms take several weeks. I confirm the timeline in writing before I start.',
-    q2:'How is the price decided?',a2:'Tell me about your idea and I send a clear quote for what you need, with no surprises.',
-    q3:'Will the site work well on phones?',a3:'Yes. I design for phones first, then scale up to bigger screens.',
-    q4:'Do you support Arabic and right-to-left layouts?',a4:'Yes. Arabic sites come out native, with proper fonts, direction and spacing, and can be bilingual or trilingual.',
-    q5:'Is there support after launch?',a5:'Yes. I stay available for changes and maintenance after the site goes live.',
-    footer:'© <span id="y"></span> Studio Mu · Made by hand in the Netherlands',
-    wa:function(n,e,m){return 'Hello, I’m '+n+' ('+e+')\n'+m}},
-  ar:{title:'ستوديو مو | استوديو ويب للشركات الناطقة بالعربية',logo:'ستوديو مو',logo_small:'STUDIO MU',
-    nav_work:'الأعمال',nav_services:'الخدمات',nav_process:'طريقة العمل',nav_contact:'تواصل',
-    h1:'ستوديو <span>مو</span>',
-    lead:'أبني <b>مواقع ومنصات للشركات الناطقة بالعربية</b> بالكود، من الفكرة للإطلاق: مطاعم وعيادات ومتاجر وشركات صغيرة.',
-    rot:['مواقع','متاجر','منصّات','أتمتة'],
-    cta_start:'ابدأ مشروعك',cta_work:'شاهد الأعمال',cap:'ورشة الكود',
-    back_h:'شو بعمل؟',b1:'مواقع تعريفية سريعة',b2:'متاجر ومنصات كاملة',b3:'أتمتة وذكاء اصطناعي',b4:'دعم بعد الإطلاق',
-    work_h:'الأعمال',vh_p:'منصة هولندية لمقارنة التأمينات والطاقة واشتراكات الجوال.',mai_p:'منصة SaaS للتسويق بالذكاء الاصطناعي: خطط حملات، منشورات سوشيال، صور، ورسائل بريد تسويقية.',
-    services_h:'الخدمات',s1_h:'مواقع تعريفية',s1_p:'موقع سريع ومرتب لمطعمك أو عيادتك أو شركتك، يشتغل ممتاز على الجوال.',
-    s2_h:'منصات ومتاجر',s2_p:'أنظمة حجز ومتاجر ولوحات تحكم بقاعدة بيانات ودخول للمستخدمين.',
-    s3_h:'أتمتة وذكاء اصطناعي',s3_p:'ربط أدوات الذكاء الاصطناعي بشغلك: ردود ذكية، تحليل، وتوفير وقت.',
-    about:'أنا <b>منير</b>، مطوّر ويب مستقل. بصمم وببرمج مواقع نظيفة وسريعة، وبهتم بالتفاصيل لأن الموقع <b>واجهة شغلك</b>.',
-    quote:'حيث الحرف العربي يلتقي بالتقنية.',
-    process_h:'طريقة العمل',st1:'فكرة',st2:'تخطيط',st3:'تصميم',st4:'كود',st5:'مراجعة',st6:'إطلاق',
-    stepnote:'كل خطوة بتشوفها وبتوافق عليها قبل ما أكمل للي بعدها.',
-    form_h:'ابعتلي رسالة',ph_name:'اسمك',ph_msg:'احكيلي عن مشروعك...',send:'إرسال عبر واتساب',call:'أو اتصل مباشرة:',
-    q1:'كم بياخد تنفيذ الموقع؟',a1:'موقع الأعمال البسيط بياخد غالباً حوالي أسبوع، والمنصات الأكبر بتاخد عدة أسابيع. بأكّد لك المدة كتابياً قبل ما أبدأ.',
-    q2:'كيف بتتحدد التكلفة؟',a2:'بتحكيلي عن فكرتك وبعطيك عرض واضح حسب المطلوب، بدون مفاجآت.',
-    q3:'هل الموقع بيشتغل ممتاز على الجوال؟',a3:'أكيد، بصمّم للجوال أولاً وبعدين بوسّعه للشاشات الكبيرة.',
-    q4:'بتدعم اللغة العربية والاتجاه من اليمين؟',a4:'أكيد. المواقع العربية بتطلع أصلية بخطوط واتجاه وتنسيق مظبوط، وممكن تكون ثنائية أو ثلاثية اللغة.',
-    q5:'في دعم بعد الإطلاق؟',a5:'أكيد، بضل معك للتعديلات والصيانة بعد ما يطلع الموقع.',
-    footer:'© <span id="y"></span> Studio Mu · صُنع يدوياً في هولندا',
-    wa:function(n,e,m){return 'مرحبا، أنا '+n+' ('+e+')\n'+m}},
-  nl:{title:'Studio Mu | Webstudio voor Arabischtalige bedrijven',logo:'Studio Mu',logo_small:'WEBSTUDIO',
-    nav_work:'Werk',nav_services:'Diensten',nav_process:'Werkwijze',nav_contact:'Contact',
-    h1:'Studio <span>Mu</span>',
-    lead:'Ik bouw <b>websites en platforms voor Arabischtalige bedrijven</b>, met de hand gecodeerd van idee tot lancering: restaurants, klinieken, winkels en kleine bedrijven.',
-    rot:['Websites','Webshops','Platforms','Automatisering'],
-    cta_start:'Start je project',cta_work:'Bekijk het werk',cap:'De codewerkplaats',
-    back_h:'Wat ik doe',b1:'Snelle bedrijfswebsites',b2:'Complete webshops en platforms',b3:'Automatisering en AI',b4:'Ondersteuning na de lancering',
-    work_h:'Werk',vh_p:'Een Nederlands platform om verzekeringen, energie en mobiele abonnementen te vergelijken.',mai_p:'Een AI-marketing-SaaS: campagneplannen, social posts, afbeeldingen en marketingmails.',
-    services_h:'Diensten',s1_h:'Bedrijfswebsites',s1_p:'Een snelle, nette website voor je restaurant, kliniek of bedrijf die prima werkt op mobiel.',
-    s2_h:'Platforms en webshops',s2_p:'Reserveringssystemen, webshops en dashboards met een database en gebruikersaccounts.',
-    s3_h:'Automatisering en AI',s3_p:'Zet AI in voor je werk: slimme antwoorden, analyses en tijdwinst.',
-    about:'Ik ben <b>Munir</b>, freelance webontwikkelaar. Ik ontwerp en bouw schone, snelle websites en let op elk detail, want je website is <b>je uithangbord</b>.',
-    quote:'Waar het Arabische schrift technologie ontmoet.',
-    process_h:'Werkwijze',st1:'Idee',st2:'Plan',st3:'Ontwerp',st4:'Code',st5:'Review',st6:'Lancering',
-    stepnote:'Je ziet en keurt elke stap goed voordat ik doorga naar de volgende.',
-    form_h:'Stuur me een bericht',ph_name:'Je naam',ph_msg:'Vertel me over je project...',send:'Verstuur via WhatsApp',call:'Of bel direct:',
-    q1:'Hoe lang duurt het maken van een website?',a1:'Een eenvoudige bedrijfswebsite duurt meestal ongeveer een week. Grotere platforms duren enkele weken. Ik bevestig de planning schriftelijk voordat ik begin.',
-    q2:'Hoe wordt de prijs bepaald?',a2:'Vertel me je idee en ik stuur een duidelijke offerte voor wat je nodig hebt, zonder verrassingen.',
-    q3:'Werkt de website goed op mobiel?',a3:'Ja. Ik ontwerp eerst voor mobiel en schaal daarna op naar grotere schermen.',
-    q4:'Ondersteun je Arabisch en rechts-naar-links teksten?',a4:'Ja. Arabische sites worden native opgebouwd, met de juiste lettertypen, richting en spatiëring, en kunnen twee- of drietalig zijn.',
-    q5:'Is er ondersteuning na de lancering?',a5:'Ja. Ik blijf beschikbaar voor aanpassingen en onderhoud nadat de site live is.',
-    footer:'© <span id="y"></span> Studio Mu · Met de hand gemaakt in Nederland',
-    wa:function(n,e,m){return 'Hallo, ik ben '+n+' ('+e+')\n'+m}}
-  };
-  var cur='en',ri=0,rt=null;
-  function get(){try{var q=new URLSearchParams(location.search).get('lang');if(q&&T[q])return q;var s=localStorage.getItem('sm-lang');if(s&&T[s])return s}catch(e){}return 'en'}
-  function setRot(){
-    var w=T[cur].rot,box=document.getElementById('rot'),d=document.getElementById('dots');
-    box.innerHTML='';d.innerHTML='';
-    w.forEach(function(x,i){var em=document.createElement('span');em.textContent=x;em.className=i===0?'rotator-word is-active':'rotator-word';box.appendChild(em);var b=document.createElement('span');b.className=i===0?'rotator-dot is-active':'rotator-dot';d.appendChild(b)});
-    ri=0;clearInterval(rt);
-    rt=setInterval(function(){var ws=box.children,ds=d.children;ws[ri].classList.remove('is-active');ds[ri].classList.remove('is-active');ri=(ri+1)%ws.length;ws[ri].classList.add('is-active');ds[ri].classList.add('is-active')},2400);
-  }
-  function apply(l){
-    cur=l;var D=T[l],h=document.documentElement;
-    h.lang=l;h.dir=l==='ar'?'rtl':'ltr';document.title=D.title;
-    document.querySelectorAll('[data-t]').forEach(function(el){var v=D[el.getAttribute('data-t')];if(v!=null)el.innerHTML=v});
-    document.querySelectorAll('[data-tp]').forEach(function(el){var v=D[el.getAttribute('data-tp')];if(v!=null)el.placeholder=v});
-    document.querySelectorAll('#lang button').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-l')===l)});
-    var y=document.getElementById('y');if(y)y.textContent=new Date().getFullYear();
-    setRot();
-    try{localStorage.setItem('sm-lang',l)}catch(e){}
-  }
-  document.querySelectorAll('#lang button').forEach(function(b){b.onclick=function(){apply(b.getAttribute('data-l'))}});
-  // menu
-  var sheet=document.getElementById('sheet'),mb=document.getElementById('mb');
-  mb.onclick=function(){sheet.classList.toggle('is-open')};
-  sheet.querySelectorAll('a').forEach(function(a){a.onclick=function(){sheet.classList.remove('is-open')}});
-  // flip
-  var fl=document.getElementById('flip');
-  fl.onclick=function(){fl.classList.toggle('is-flipped')};
-  fl.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fl.classList.toggle('is-flipped')}};
-  // clock
-  function tick(){try{document.getElementById('clock').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Amsterdam'}).format(new Date())}catch(e){}}
-  tick();setInterval(tick,1000);
-  // form -> whatsapp
-  document.getElementById('f').onsubmit=function(e){e.preventDefault();
-    var t=T[cur].wa(document.getElementById('n').value,document.getElementById('e').value,document.getElementById('m').value);
-    window.open('https://wa.me/'+NUMBER+'?text='+encodeURIComponent(t),'_blank')};
-  // reveal
-  var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('is-visible');io.unobserve(x.target)}})},{threshold:.08});
-  document.querySelectorAll('.reveal').forEach(function(x){io.observe(x)});
-  // sky
-  var c=document.getElementById('sky'),g=c.getContext('2d'),W,H,P=[],dpr=Math.min(devicePixelRatio||1,2),mx=0,my=0;
-  function rs(){W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0)}
-  rs();addEventListener('resize',rs);
-  var cols=['60,200,232','200,162,75','155,140,255','255,255,255'];
-  for(var k=0;k<(innerWidth<600?70:130);k++)P.push({x:Math.random(),y:Math.random(),r:Math.random()*1.4+.3,s:Math.random()*.00006+.00002,a:Math.random()*.5+.15,c:cols[Math.floor(Math.random()*cols.length)],p:Math.random()*6});
-  addEventListener('pointermove',function(e){mx=(e.clientX/W-.5);my=(e.clientY/H-.5)},{passive:true});
-  var still=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  function fr(t){g.clearRect(0,0,W,H);
-    P.forEach(function(o){o.y-=o.s*16;if(o.y<-.02){o.y=1.02;o.x=Math.random()}
-      var tw=.6+.4*Math.sin(t*.001+o.p);
-      g.fillStyle='rgba('+o.c+','+(o.a*tw)+')';g.beginPath();g.arc(o.x*W+mx*o.r*16,o.y*H+my*o.r*16,o.r,0,6.283);g.fill()});
-    if(!still)requestAnimationFrame(fr)}
-  requestAnimationFrame(fr);
-  // spirals
-  document.querySelectorAll('.divider-canvas').forEach(function(cv){
-    var s=340;cv.width=s*dpr;cv.height=s*dpr;var x=cv.getContext('2d');x.scale(dpr,dpr);
-    var gr=x.createRadialGradient(s/2,s/2,0,s/2,s/2,s/2);gr.addColorStop(0,'rgba(60,200,232,.28)');gr.addColorStop(.5,'rgba(60,200,232,.06)');gr.addColorStop(1,'rgba(60,200,232,0)');
-    x.fillStyle=gr;x.fillRect(0,0,s,s);
-    for(var j=0;j<260;j++){var a=j*.23,r=2+j*.6;var px=s/2+Math.cos(a)*r+(Math.random()-.5)*8,py=s/2+Math.sin(a)*r*.62+(Math.random()-.5)*8;
-      x.fillStyle='rgba('+(j%5==0?'200,162,75':'60,200,232')+','+(.15+Math.random()*.5)+')';x.beginPath();x.arc(px,py,Math.random()*1.3+.3,0,6.283);x.fill()}
-  });
-  apply(get());
-})();
-
-</script>
 </body>
 </html>
