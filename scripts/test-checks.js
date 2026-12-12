@@ -566,6 +566,14 @@ test('viewport, contact and favicon variants', () => {
   assert.equal(quick(page(), { extras: { faviconIco: { status: 200, contentType: 'text/html' } } }).favicon.status, 'fix');
 });
 
+test('sitemap.xml counts only when it is served as XML', () => {
+  const sitemap = (contentType) => quick(page(), { extras: { sitemap: { status: 200, contentType } } }).sitemap.status;
+  assert.equal(sitemap('application/xml'), 'pass');
+  assert.equal(sitemap('text/xml; charset=utf-8'), 'pass');
+  assert.equal(sitemap('text/html'), 'fix');
+  assert.equal(quick(page(), { extras: { sitemap: { status: 404, contentType: 'application/xml' } } }).sitemap.status, 'fix');
+});
+
 test('HSTS only counts on an https page', () => {
   const headers = { 'strict-transport-security': 'max-age=1' };
   assert.equal(quick(page(), { headers }).hsts.status, 'pass');

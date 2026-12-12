@@ -247,7 +247,9 @@ function checkSitemap(robots, sitemap) {
     const url = quote(line[1]);
     return { status: 'pass', evidence: `robots.txt lists ${url}`, params: { case: 'robots', url } };
   }
-  if (ok(sitemap) && /<(urlset|sitemapindex)[\s>]/i.test(sitemap.text || '')) {
+  // Real sitemaps can run to megabytes, so the type is checked instead of the body;
+  // it still rules out the HTML soft 404 many sites return for unknown paths.
+  if (ok(sitemap) && /\bxml\b/i.test(sitemap.contentType || '')) {
     return { status: 'pass', evidence: '/sitemap.xml found', params: { case: 'default' } };
   }
   return { status: 'fix', evidence: 'No Sitemap: line in robots.txt and no /sitemap.xml', params: { case: 'missing' } };
