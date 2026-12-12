@@ -6,6 +6,7 @@ import zlib from 'node:zlib';
 import {
   CheckError, defaultPolicy, isBlockedAddress, normalizeUrl, safeFetch,
 } from '../netlify/functions/lib/fetch-safe.js';
+import { CHECKS, runChecks } from '../netlify/functions/lib/checks.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tests = [];
@@ -376,6 +377,198 @@ test('an unknown host is unreachable', async () => {
   };
   const err = await rejectsWith(safeFetch('https://no-such-host.example.com/', { policy }), 'unreachable');
   assert.match(err.message, /could not be found/);
+});
+
+/* ---------- Checks on fixture pages ---------- */
+
+const fixture = (name) => readFile(`${root}scripts/fixtures/${name}.html`, 'utf8');
+const byId = (checks) => Object.fromEntries(checks.map((c) => [c.id, c]));
+
+function assertChecks(checks, expected) {
+  const found = byId(checks);
+  for (const [id, [status, evidence]] of Object.entries(expected)) {
+    assert.ok(found[id], `missing check ${id}`);
+    assert.equal(found[id].status, status, `${id} status (evidence: ${found[id].evidence})`);
+    assert.equal(found[id].evidence, evidence, `${id} evidence`);
+  }
+  assert.equal(checks.length, Object.keys(expected).length);
+}
+
+const page = (head = '', body = '') => `<!doctype html><html><head>${head}</head><body>${body}</body></html>`;
+const quick = (html, more = {}) => byId(runChecks({ html, finalUrl: 'https://x.example/', ...more }));
+
+test('check table: 16 checks, weights add up to 100', () => {
+  assert.equal(CHECKS.length, 16);
+  assert.equal(CHECKS.reduce((sum, c) => sum + c.weight, 0), 100);
+  const perGroup = {};
+  CHECKS.forEach((c) => { perGroup[c.group] = (perGroup[c.group] || 0) + c.weight; });
+  assert.deepEqual(perGroup, { search: 45, mobile: 10, trust: 25, contact: 10, discovery: 10 });
+});
+
+test('clean fixture passes every check with literal evidence', async () => {
+  const checks = runChecks({
+    html: await fixture('clean'),
+    finalUrl: 'https://bakkerij-noor.example/',
+    headers: { 'strict-transport-security': 'max-age=31536000' },
+    extras: {
+      http: { status: 200, finalUrl: 'https://bakkerij-noor.example/' },
+      robots: {
+        status: 200,
+        contentType: 'text/plain',
+        text: 'User-agent: *\nAllow: /\nSitemap: https://bakkerij-noor.example/sitemap.xml\n',
+      },
+      sitemap: { error: 'unreachable' },
+    },
+  });
+  assertChecks(checks, {
+    title: ['pass', 'Title "Bakkerij Noor & Zonen | Vers brood in Utrecht" is 45 characters'],
+    meta_description: ['pass', 'Meta description is 111 characters'],
+    h1: ['pass', 'One <h1>: "Vers brood, elke ochtend"'],
+    image_alt: ['pass', 'All 3 images have alt text'],
+    canonical: ['pass', 'Canonical: https://bakkerij-noor.example/'],
+    html_lang: ['pass', '<html lang="nl">'],
+    indexable: ['pass', 'No noindex in meta tags or headers'],
+    viewport: ['pass', 'Viewport: "width=device-width, initial-scale=1"'],
+    https: ['pass', 'The page loads over https'],
+    http_redirect: ['pass', 'http:// redirects to https://'],
+    hsts: ['pass', 'Strict-Transport-Security: max-age=31536000'],
+    og_image: ['pass', 'og:image: https://bakkerij-noor.example/og.jpg'],
+    favicon: ['pass', 'Icon link: /favicon.svg'],
+    contact: ['pass', 'WhatsApp link: https://wa.me/31600000000'],
+    robots: ['pass', '/robots.txt found'],
+    sitemap: ['pass', 'robots.txt lists https://bakkerij-noor.example/sitemap.xml'],
+  });
+  for (const check of checks) {
+    assert.ok(check.params && typeof check.params.case === 'string', `${check.id} params.case`);
+    assert.ok(check.title && check.group && check.weight, `${check.id} fields`);
+  }
+});
+
+test('broken fixture: each problem gets the right status and evidence', async () => {
+  const checks = runChecks({
+    html: await fixture('broken'),
+    finalUrl: 'http://broken.example/',
+    headers: {},
+    extras: {
+      http: { status: 200, finalUrl: 'http://broken.example/' },
+      robots: { status: 404, contentType: 'text/html', text: '' },
+      sitemap: { status: 404, contentType: 'text/html', text: '' },
+      faviconIco: { status: 404, contentType: 'text/html' },
+    },
+  });
+  assertChecks(checks, {
+    title: ['improve', 'Title "Home page here" is 14 characters'],
+    meta_description: ['improve', 'Meta description is 30 characters'],
+    h1: ['improve', '2 <h1> headings found'],
+    image_alt: ['fix', '4 of 11 images have no alt'],
+    canonical: ['improve', 'No canonical link found'],
+    html_lang: ['fix', 'No lang attribute on <html>'],
+    indexable: ['fix', 'noindex found in a robots meta tag'],
+    viewport: ['fix', 'Viewport "width=1024" has no width=device-width'],
+    https: ['fix', 'The page loads over plain http'],
+    http_redirect: ['fix', 'http:// answers with HTTP 200 and stays on http'],
+    hsts: ['improve', 'No Strict-Transport-Security header'],
+    og_image: ['improve', 'No og:image found'],
+    favicon: ['fix', 'No icon link and no /favicon.ico'],
+    contact: ['fix', 'No WhatsApp or tel: link found'],
+    robots: ['fix', '/robots.txt answers with HTTP 404'],
+    sitemap: ['fix', 'No Sitemap: line in robots.txt and no /sitemap.xml'],
+  });
+});
+
+test('empty fixture: missing basics, side files decide the rest', async () => {
+  const checks = runChecks({
+    html: await fixture('empty'),
+    finalUrl: 'https://empty.example/',
+    extras: {
+      http: { error: 'unreachable' },
+      robots: { status: 200, contentType: 'text/html; charset=utf-8', text: '<html></html>' },
+      sitemap: { status: 200, contentType: 'application/xml', text: '<?xml version="1.0"?>\n<urlset xmlns="x"></urlset>' },
+      faviconIco: { status: 200, contentType: 'image/x-icon' },
+    },
+  });
+  assertChecks(checks, {
+    title: ['fix', 'No page title found'],
+    meta_description: ['fix', 'No meta description found'],
+    h1: ['fix', 'No <h1> heading found'],
+    image_alt: ['pass', 'No images on the page'],
+    canonical: ['improve', 'No canonical link found'],
+    html_lang: ['fix', 'No lang attribute on <html>'],
+    indexable: ['pass', 'No noindex in meta tags or headers'],
+    viewport: ['fix', 'No viewport meta tag found'],
+    https: ['pass', 'The page loads over https'],
+    http_redirect: ['improve', 'The http:// version did not answer'],
+    hsts: ['improve', 'No Strict-Transport-Security header'],
+    og_image: ['improve', 'No og:image found'],
+    favicon: ['pass', '/favicon.ico is reachable'],
+    contact: ['fix', 'No WhatsApp or tel: link found'],
+    robots: ['fix', '/robots.txt returns a web page, not a robots file'],
+    sitemap: ['pass', '/sitemap.xml found'],
+  });
+});
+
+test('title length thresholds', () => {
+  const expected = { 9: 'fix', 10: 'improve', 24: 'improve', 25: 'pass', 60: 'pass', 61: 'improve', 80: 'improve', 81: 'fix' };
+  for (const [length, status] of Object.entries(expected)) {
+    const check = quick(page(`<title>${'t'.repeat(Number(length))}</title>`)).title;
+    assert.equal(check.status, status, `length ${length}`);
+    assert.equal(check.params.length, Number(length));
+  }
+});
+
+test('meta description length thresholds', () => {
+  const expected = {
+    29: 'fix', 30: 'improve', 69: 'improve', 70: 'pass', 160: 'pass', 161: 'improve', 200: 'improve', 201: 'fix',
+  };
+  for (const [length, status] of Object.entries(expected)) {
+    const check = quick(page(`<meta name="description" content="${'d'.repeat(Number(length))}">`)).meta_description;
+    assert.equal(check.status, status, `length ${length}`);
+  }
+});
+
+test('long and non-Latin titles: characters counted, quote shortened', () => {
+  const long = quick(page(`<title>${'a'.repeat(100)}</title>`)).title;
+  assert.equal(long.status, 'fix');
+  assert.equal(long.evidence, `Title "${'a'.repeat(79)}…" is 100 characters`);
+  const arabic = quick(page('<title>مخبز نور</title>')).title;
+  assert.equal(arabic.params.length, 8);
+  const spaced = quick(page('<title>  Two\n\n  words  </title>')).title;
+  assert.equal(spaced.evidence, 'Title "Two words" is 9 characters');
+});
+
+test('an <svg><title> is not the page title', () => {
+  assert.equal(quick(page('', '<svg><title>Logo</title></svg>')).title.status, 'fix');
+});
+
+test('image alt: exactly 70% with alt is improve, below is fix', () => {
+  const imgs = (withAlt, without) => '<img alt="a">'.repeat(withAlt) + '<img>'.repeat(without);
+  assert.equal(quick(page('', imgs(7, 3))).image_alt.status, 'improve');
+  assert.equal(quick(page('', imgs(6, 4))).image_alt.status, 'fix');
+  assert.equal(quick(page('', '<img alt="">')).image_alt.status, 'pass');
+});
+
+test('noindex via X-Robots-Tag and case variants', () => {
+  assert.equal(quick(page(), { headers: { 'x-robots-tag': 'googlebot: noindex' } }).indexable.status, 'fix');
+  assert.equal(quick(page(), { headers: { 'x-robots-tag': 'noarchive' } }).indexable.status, 'pass');
+  assert.equal(quick(page('<meta name="ROBOTS" content="NOINDEX">')).indexable.status, 'fix');
+  assert.equal(quick(page('<meta name="googlebot" content="none">')).indexable.status, 'fix');
+  assert.equal(quick(page('<meta name="robots" content="index, follow">')).indexable.status, 'pass');
+});
+
+test('viewport, contact and favicon variants', () => {
+  assert.equal(quick(page('<meta name="viewport" content="width = device-width">')).viewport.status, 'pass');
+  const tel = quick(page('', '<a href="tel:+31201234567">Call</a>')).contact;
+  assert.deepEqual([tel.status, tel.evidence], ['pass', 'Phone link: tel:+31201234567']);
+  assert.equal(quick(page('', '<a href="https://api.whatsapp.com/send?phone=31">Chat</a>')).contact.status, 'pass');
+  assert.equal(quick(page('', '<a href="https://example.com/wa.me/1">x</a>')).contact.status, 'fix');
+  assert.equal(quick(page('<link rel="shortcut icon" href="/f.ico">')).favicon.status, 'pass');
+  assert.equal(quick(page(), { extras: { faviconIco: { status: 200, contentType: 'text/html' } } }).favicon.status, 'fix');
+});
+
+test('HSTS only counts on an https page', () => {
+  const headers = { 'strict-transport-security': 'max-age=1' };
+  assert.equal(quick(page(), { headers }).hsts.status, 'pass');
+  assert.equal(quick(page(), { headers, finalUrl: 'http://x.example/' }).hsts.status, 'improve');
 });
 
 await run();
