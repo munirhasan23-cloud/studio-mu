@@ -7,6 +7,7 @@ import {
   CheckError, defaultPolicy, isBlockedAddress, normalizeUrl, safeFetch,
 } from '../netlify/functions/lib/fetch-safe.js';
 import { CHECKS, runChecks } from '../netlify/functions/lib/checks.js';
+import { scoreChecks, verdictFor } from '../netlify/functions/lib/score.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tests = [];
@@ -569,6 +570,50 @@ test('HSTS only counts on an https page', () => {
   const headers = { 'strict-transport-security': 'max-age=1' };
   assert.equal(quick(page(), { headers }).hsts.status, 'pass');
   assert.equal(quick(page(), { headers, finalUrl: 'http://x.example/' }).hsts.status, 'improve');
+});
+
+/* ---------- Score ---------- */
+
+const allWith = (status) => CHECKS.map((c) => ({ ...c, status }));
+
+test('score: all pass is 100, all fix is 0, all improve is 50', () => {
+  assert.deepEqual(scoreChecks(allWith('pass')), { score: 100, counts: { pass: 16, improve: 0, fix: 0 }, verdict: 'strong' });
+  assert.deepEqual(scoreChecks(allWith('fix')), { score: 0, counts: { pass: 0, improve: 0, fix: 16 }, verdict: 'needs_work' });
+  assert.equal(scoreChecks(allWith('improve')).score, 50);
+});
+
+test('score: improve is half weight, rounded to an integer', () => {
+  const checks = allWith('pass').map((c) => (c.id === 'hsts' || c.id === 'favicon' ? { ...c, status: 'improve' } : c));
+  // 100 - 1.5 - 1.5 = 97
+  assert.equal(scoreChecks(checks).score, 97);
+  const one = allWith('pass').map((c) => (c.id === 'hsts' ? { ...c, status: 'improve' } : c));
+  // 98.5 rounds up
+  assert.equal(scoreChecks(one).score, 99);
+});
+
+test('verdict boundaries: 85+ strong, 60-84 good base, below 60 needs work', () => {
+  assert.equal(verdictFor(100), 'strong');
+  assert.equal(verdictFor(85), 'strong');
+  assert.equal(verdictFor(84), 'good_base');
+  assert.equal(verdictFor(60), 'good_base');
+  assert.equal(verdictFor(59), 'needs_work');
+  assert.equal(verdictFor(0), 'needs_work');
+});
+
+test('fixture scores', async () => {
+  const clean = runChecks({
+    html: await fixture('clean'),
+    finalUrl: 'https://x.example/',
+    headers: { 'strict-transport-security': 'max-age=1' },
+    extras: {
+      http: { status: 200, finalUrl: 'https://x.example/' },
+      robots: { status: 200, contentType: 'text/plain', text: 'Sitemap: https://x.example/s.xml' },
+    },
+  });
+  assert.equal(scoreChecks(clean).score, 100);
+  const broken = runChecks({ html: await fixture('broken'), finalUrl: 'http://x.example/', extras: {} });
+  // improve: title 5 + description 4 + h1 3 + canonical 2 + http_redirect 2.5 + hsts 1.5 + og 2 = 20
+  assert.deepEqual(scoreChecks(broken), { score: 20, counts: { pass: 0, improve: 7, fix: 9 }, verdict: 'needs_work' });
 });
 
 await run();
