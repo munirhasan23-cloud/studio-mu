@@ -1,0 +1,16 @@
+{
+  "name": "studio-mu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Studio Mu website and the site check function.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node scripts/test-checks.js"
+  },
+  "dependencies": {
+    "node-html-parser": "9.0.20"
+  }
+}
