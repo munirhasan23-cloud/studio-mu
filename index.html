@@ -40,14 +40,14 @@
 
 <header class="site-nav"><div class="site-nav-inner">
   <a class="logo" href="#top"><span data-t="logo">Studio Mu</span> <small data-t="logo_small">WEB STUDIO</small></a>
-  <nav class="nav-links"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></nav>
+  <nav class="nav-links"><a href="#check" data-t="nav_check">Free check</a><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></nav>
   <div class="nav-actions">
     <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"><button data-lang="en">EN</button><button data-lang="ar">AR</button><button data-lang="nl">NL</button></div>
     <a class="icon-button nav-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
     <button class="icon-button menu-button" id="menu-button" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </div></header>
-<div class="mobile-menu" id="mobile-menu"><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
+<div class="mobile-menu" id="mobile-menu"><a href="#check" data-t="nav_check">Free check</a><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
 
 <main id="top">
 <section class="hero"><div class="container">
@@ -76,6 +76,41 @@
       <a class="icon-button" href="tel:+31617789766" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
       <a class="icon-button is-hidden" id="mail-icon" aria-label="Email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
       <a class="icon-button" href="https://github.com/munirhasan23-cloud" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 3.900 5.500 4.200 5.500 4.200a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.600c0 4.700 2.800 5.700 5.500 6A2.800 2.800 0 0 0 8.700 18.800V22"/></svg></a>
+    </div>
+  </div>
+</div></section>
+
+<div class="divider" aria-hidden="true"><canvas class="divider-canvas"></canvas></div>
+
+<section class="section" id="check"><div class="container reveal">
+  <div class="kicker">FREE TOOL · NO SIGNUP</div><h2 data-t="check_h">Check your website</h2>
+  <div class="check-panel">
+    <p class="check-lead" data-t="check_lead">Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.</p>
+    <form class="check-form" id="check-form">
+      <label class="visually-hidden" for="check-url" data-t="check_label">Website address</label>
+      <input id="check-url" type="text" dir="ltr" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="example.com" aria-describedby="check-status">
+      <button class="btn btn-gold btn-solid" id="check-submit" type="submit" data-t="check_button">Check my site</button>
+    </form>
+    <p class="check-status" id="check-status" role="status"></p>
+    <p class="check-privacy" data-t="check_privacy">No signup. I don’t keep your report; only the domain and score are logged.</p>
+    <div class="tag-list"><span class="tag" data-t="check_tag_search">Search</span><span class="tag" data-t="check_tag_mobile">Mobile</span><span class="tag" data-t="check_tag_trust">Trust</span><span class="tag" data-t="check_tag_contact">Contact</span></div>
+  </div>
+  <div class="check-result is-hidden" id="check-result">
+    <div class="check-panel check-summary">
+      <div class="check-ring" id="check-ring" aria-hidden="true"><span class="check-score" id="check-score"></span><span class="check-score-max">/100</span></div>
+      <div class="check-summary-text">
+        <h3 class="check-verdict" id="check-verdict" tabindex="-1"></h3>
+        <p class="check-address"><bdi id="check-address" dir="ltr"></bdi></p>
+        <div class="check-counts" id="check-counts"></div>
+      </div>
+    </div>
+    <div class="check-columns">
+      <div class="check-panel"><h3 class="check-group" data-t="check_group_search">Search basics</h3><ul class="check-list" id="check-list-search"></ul></div>
+      <div class="check-panel"><h3 class="check-group" data-t="check_group_trust">Mobile and trust</h3><ul class="check-list" id="check-list-trust"></ul></div>
+    </div>
+    <div class="check-panel check-offer" id="check-offer">
+      <h3 class="check-group" data-t="check_offer_h">Want these fixed?</h3>
+      <a class="btn btn-gold btn-solid" id="check-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" data-t="check_whatsapp">Send report on WhatsApp</a>
     </div>
   </div>
 </div></section>

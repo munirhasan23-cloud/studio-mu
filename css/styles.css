@@ -21,6 +21,10 @@
   --color-amber: #f5a524;
   --color-orange: #f58a24;
   --color-pink: #f0508c;
+  --color-pass: #5be3a8;
+  --color-improve: #f5c451;
+  --color-fix: #ff8a8a;
+  --color-on-gold: #1a1405;
 
   --color-bg: #070b14;
   --color-surface: #0e1424;
@@ -332,6 +336,26 @@ footer {
 
   .menu-button {
     display: none;
+  }
+}
+
+/* Five links only fit next to the logo with tighter spacing until the bar is wider */
+.nav-links {
+  gap: 2px;
+}
+
+.nav-links a {
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+@media (min-width: 940px) {
+  .nav-links {
+    gap: 6px;
+  }
+
+  .nav-links a {
+    padding-inline: 14px;
   }
 }
 
@@ -1217,12 +1241,272 @@ footer {
 }
 
 /* ==========================================================================
+   Site check
+   ========================================================================== */
+
+.btn-solid {
+  justify-content: center;
+  border-color: var(--color-gold);
+  background: var(--color-gold);
+  color: var(--color-on-gold);
+}
+
+.btn-solid:disabled {
+  opacity: .6;
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
+
+.check-panel {
+  min-width: 0;
+  padding: 26px 22px;
+  border-radius: 28px;
+  border: 1px solid var(--color-line);
+  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+}
+
+.check-lead {
+  max-width: 40em;
+  color: var(--color-text-soft);
+  font-size: 17px;
+}
+
+.check-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.check-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+/* Stays in the page while empty: a live region has to exist before its text changes */
+.check-status:empty {
+  margin-top: 0;
+}
+
+.check-status.is-error {
+  color: var(--color-fix);
+}
+
+.check-status.is-loading::before {
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid rgba(var(--rgb-gold), .3);
+  border-top-color: var(--color-gold);
+}
+
+.check-privacy {
+  margin-top: 14px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+.check-result,
+.check-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+
+.check-result {
+  margin-top: 18px;
+}
+
+.check-summary {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  align-items: center;
+}
+
+/* --score is set by js/site-check.js */
+.check-ring {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--color-surface) 62%, transparent 63%),
+    conic-gradient(var(--color-gold) calc(var(--score, 0) * 1%), rgba(var(--rgb-white), .08) 0);
+  direction: ltr;
+}
+
+.check-score {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--color-text-strong);
+}
+
+.check-score-max {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+.check-summary-text {
+  min-width: 0;
+}
+
+/* The fixed navigation would cover the heading when focus scrolls to it */
+.check-verdict {
+  scroll-margin-top: 110px;
+  font-family: var(--font-heading);
+  font-size: 30px;
+  line-height: 1.4;
+}
+
+/* Focus is moved here by script only to announce the result; it is not a control */
+.check-verdict:focus {
+  outline: none;
+}
+
+.check-address {
+  color: var(--color-text-soft);
+  overflow-wrap: anywhere;
+}
+
+.check-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.status-pass { --status: var(--color-pass); }
+.status-improve { --status: var(--color-improve); }
+.status-fix { --status: var(--color-fix); }
+
+.check-count,
+.check-word {
+  color: var(--status);
+  font-size: 14px;
+}
+
+.check-count {
+  padding: 3px 12px;
+  border-radius: 30px;
+  border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
+  background: color-mix(in srgb, var(--status) 8%, transparent);
+}
+
+.check-group {
+  font-family: var(--font-heading);
+  font-size: 22px;
+}
+
+.check-list {
+  list-style: none;
+  margin-top: 8px;
+}
+
+.check-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.check-item:first-child {
+  border-top: 0;
+}
+
+.check-icon {
+  width: 20px;
+  height: 20px;
+  margin-top: 5px;
+  stroke: var(--status);
+  fill: none;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-name {
+  font-weight: 500;
+}
+
+.check-evidence {
+  grid-column: 2 / -1;
+  color: var(--color-muted);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.check-offer {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+@media (min-width: 640px) {
+  .check-form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .check-summary {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 760px) {
+  .check-panel {
+    padding: 30px;
+  }
+
+  .check-offer {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 900px) {
+  .check-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .check-status.is-loading::before {
+    animation: check-spin var(--dur-900) linear infinite;
+  }
+}
+
+@keyframes check-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================================
    Language overrides
    ========================================================================== */
 
 html[lang='ar'] .logo {
   font-family: var(--font-script);
   font-size: 26px;
+}
+
+/* The mono font has no Arabic letters and its fallback stretches them */
+html[lang='ar'] .check-panel .tag {
+  font-family: var(--font-body);
 }
 
 /* Latin words are wider than the Arabic ones, so the display type steps down */
@@ -1264,6 +1548,17 @@ html:not([lang='ar']) .lead {
 /* ==========================================================================
    Utilities
    ========================================================================== */
+
+/* Off screen but still read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 /* Last in the file so it beats component display values on source order */
 .is-hidden {
