@@ -8,6 +8,7 @@ import {
 } from '../netlify/functions/lib/fetch-safe.js';
 import { CHECKS, runChecks } from '../netlify/functions/lib/checks.js';
 import { scoreChecks, verdictFor } from '../netlify/functions/lib/score.js';
+import siteCheck, { config, createHandler } from '../netlify/functions/site-check.js';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const tests = [];
@@ -622,6 +623,223 @@ test('fixture scores', async () => {
   const broken = runChecks({ html: await fixture('broken'), finalUrl: 'http://x.example/', extras: {} });
   // improve: title 5 + description 4 + h1 3 + canonical 2 + http_redirect 2.5 + hsts 1.5 + og 2 = 20
   assert.deepEqual(scoreChecks(broken), { score: 20, counts: { pass: 0, improve: 7, fix: 9 }, verdict: 'needs_work' });
+});
+
+/* ---------- Function ---------- */
+
+const ENDPOINT = 'https://studio-mu.example/api/site-check';
+
+function post(body, { ip = '198.51.100.7', headers = {} } = {}) {
+  return new Request(ENDPOINT, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-nf-client-connection-ip': ip, ...headers },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+}
+
+// A site held in memory: path -> response fields. Unknown paths answer 404.
+function fakeSite(pages) {
+  const calls = [];
+  const fetchUrl = async (input, options) => {
+    const url = new URL(input);
+    calls.push({ href: url.href, options });
+    const found = pages[url.href] ?? pages[url.pathname];
+    if (found instanceof Error) throw found;
+    return {
+      url: url.href, finalUrl: url.href, status: 404, headers: {}, contentType: 'text/html', text: null, ...found,
+    };
+  };
+  return { fetchUrl, calls, paths: () => calls.map((c) => c.href) };
+}
+
+const htmlPage = (text) => ({ status: 200, contentType: 'text/html', text });
+const silent = { log: () => {} };
+
+async function expectError(response, status, code) {
+  assert.equal(response.status, status);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.match(response.headers.get('content-type'), /^application\/json/);
+  const body = await response.json();
+  assert.deepEqual(Object.keys(body), ['error', 'message']);
+  assert.equal(body.error, code);
+  assert.ok(body.message);
+  return body;
+}
+
+test('function: served at /api/site-check, POST only', async () => {
+  assert.deepEqual(config, { path: '/api/site-check' });
+  for (const method of ['GET', 'PUT', 'DELETE', 'OPTIONS']) {
+    const res = await createHandler(silent)(new Request(ENDPOINT, { method }));
+    assert.equal(res.headers.get('allow'), 'POST');
+    await expectError(res, 405, 'method_not_allowed');
+  }
+});
+
+test('function: bad bodies and addresses are 400 and fetch nothing', async () => {
+  const site = fakeSite({});
+  const handler = createHandler({ ...silent, fetchUrl: site.fetchUrl });
+  for (const body of ['', '{', 'null', '[]', '"https://example.com"', { url: 'https://example.com', pad: 'x'.repeat(4096) }]) {
+    await expectError(await handler(post(body)), 400, 'bad_request');
+  }
+  for (const body of [{}, { url: '' }, { url: 5 }, { url: 'ftp://example.com' }, { url: 'not a site' }]) {
+    await expectError(await handler(post(body)), 400, 'invalid_url');
+  }
+  assert.equal(site.calls.length, 0);
+});
+
+test('function: the production handler refuses private addresses, whatever else is sent', async () => {
+  for (const url of ['http://127.0.0.1', 'http://localhost', 'http://169.254.169.254/latest/meta-data/', 'http://[::1]']) {
+    await expectError(await siteCheck(post({ url })), 400, 'blocked_address');
+  }
+  const sneaky = {
+    url: 'http://127.0.0.1', policy: { isBlockedAddress: false }, allowPort: true, timeoutMs: 1, deps: { policy: {} },
+  };
+  await expectError(await siteCheck(post(sneaky, { headers: { 'x-policy': 'off' } })), 400, 'blocked_address');
+  await expectError(await siteCheck(post({ url: `${base}/page` })), 400, 'invalid_url');
+});
+
+test('function: response shape, headers and log line', async () => {
+  const logged = [];
+  const site = fakeSite({
+    'https://example.com/shop?ref=secret': {
+      ...htmlPage(await fixture('clean')),
+      finalUrl: 'https://www.example.com/shop?ref=secret',
+      headers: { 'strict-transport-security': 'max-age=1' },
+    },
+    'http://www.example.com/': { status: 301, headers: { location: 'https://www.example.com/' } },
+    '/robots.txt': { status: 200, contentType: 'text/plain', text: 'Sitemap: https://www.example.com/s.xml' },
+  });
+  const handler = createHandler({ fetchUrl: site.fetchUrl, log: (entry) => logged.push(entry) });
+  const res = await handler(post({ url: 'example.com/shop?ref=secret' }));
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+  const body = await res.json();
+  assert.deepEqual(Object.keys(body), ['url', 'finalUrl', 'score', 'verdict', 'counts', 'checks']);
+  assert.equal(body.url, 'https://example.com/shop?ref=secret');
+  assert.equal(body.finalUrl, 'https://www.example.com/shop?ref=secret');
+  assert.deepEqual([body.score, body.verdict, body.counts], [100, 'strong', { pass: 16, improve: 0, fix: 0 }]);
+  assert.deepEqual(Object.keys(body.checks[0]), ['id', 'group', 'weight', 'title', 'status', 'evidence', 'params']);
+  assert.deepEqual(logged, [{ domain: 'www.example.com', score: 100 }]);
+});
+
+test('function: side fetches share the deadline and policy, favicon only when needed', async () => {
+  const withIcon = fakeSite({ '/': htmlPage(page('<link rel="icon" href="/i.svg">')) });
+  await createHandler({ ...silent, fetchUrl: withIcon.fetchUrl })(post({ url: 'https://example.com' }));
+  assert.deepEqual(withIcon.paths(), [
+    'https://example.com/', 'http://example.com/', 'https://example.com/robots.txt', 'https://example.com/sitemap.xml',
+  ]);
+  assert.equal(withIcon.calls[0].options.requireHtml, true);
+  assert.equal(withIcon.calls[1].options.follow, false);
+  assert.equal(withIcon.calls[2].options.maxBytes, 100 * 1024);
+  assert.equal(new Set(withIcon.calls.map((c) => c.options.signal)).size, 1);
+  assert.ok(withIcon.calls.every((c) => c.options.policy === defaultPolicy));
+
+  const noIcon = fakeSite({ '/': htmlPage(page()) });
+  await createHandler({ ...silent, fetchUrl: noIcon.fetchUrl })(post({ url: 'https://example.com' }));
+  assert.ok(noIcon.paths().includes('https://example.com/favicon.ico'));
+});
+
+test('function: http redirect and robots edge cases are reported literally', async () => {
+  const checksFor = async (pages) => {
+    const site = fakeSite({ 'https://example.com/': htmlPage(page()), ...pages });
+    const res = await createHandler({ ...silent, fetchUrl: site.fetchUrl })(post({ url: 'https://example.com' }));
+    return byId((await res.json()).checks);
+  };
+  const redirect = async (location) => (await checksFor({
+    'http://example.com/': { status: 301, headers: { location } },
+  })).http_redirect;
+  assert.equal((await redirect('https://example.com/')).status, 'pass');
+  assert.equal((await redirect('/home')).evidence, 'http:// answers with HTTP 301 and stays on http');
+  assert.equal((await redirect('http://[bad')).status, 'fix');
+
+  const down = await checksFor({
+    'http://example.com/': new CheckError('unreachable', 'x'),
+    '/robots.txt': new CheckError('timeout', 'x'),
+  });
+  assert.equal(down.http_redirect.status, 'improve');
+  assert.equal(down.robots.evidence, '/robots.txt did not answer');
+
+  const site = fakeSite({ '/': htmlPage(page()) });
+  const fetchUrl = async (url, options) => {
+    if (new URL(url).pathname !== '/robots.txt') return site.fetchUrl(url, options);
+    if (options.readBody !== false) throw new CheckError('too_large', 'x');
+    return { status: 200, headers: {}, contentType: 'text/plain', text: null };
+  };
+  const res = await createHandler({ ...silent, fetchUrl })(post({ url: 'https://example.com' }));
+  assert.equal(byId((await res.json()).checks).robots.status, 'pass');
+});
+
+test('function: fetch errors map to their status codes', async () => {
+  const expected = { blocked_address: 400, unreachable: 502, too_large: 502, not_html: 502, timeout: 504 };
+  for (const [code, status] of Object.entries(expected)) {
+    const { fetchUrl } = fakeSite({ '/': new CheckError(code, 'Reason.') });
+    const body = await expectError(await createHandler({ ...silent, fetchUrl })(post({ url: 'example.com' })), status, code);
+    assert.equal(body.message, 'Reason.');
+  }
+  const missing = fakeSite({});
+  const body = await expectError(
+    await createHandler({ ...silent, fetchUrl: missing.fetchUrl })(post({ url: 'example.com' })), 502, 'unreachable');
+  assert.match(body.message, /HTTP 404/);
+  assert.equal(missing.calls.length, 1);
+});
+
+test('function: no markup from the page reaches the response', async () => {
+  const { fetchUrl } = fakeSite({
+    '/': htmlPage(page('<title>&lt;script&gt;alert(1)&lt;/script&gt; shop</title>', '<h1>&lt;img src=x onerror=alert(1)&gt;</h1>')),
+  });
+  const raw = await (await createHandler({ ...silent, fetchUrl })(post({ url: 'example.com' }))).text();
+  assert.ok(!raw.includes('<'), raw);
+  assert.equal(byId(JSON.parse(raw).checks).title.params.text, '<script>alert(1)</script> shop');
+});
+
+test('function: hostile markup is cut off instead of hanging the function', async () => {
+  for (const [piece, count] of [['<b>', 500000], ['<!--', 390000]]) {
+    const { fetchUrl } = fakeSite({ '/': htmlPage(piece.repeat(count)) });
+    const started = Date.now();
+    const res = await createHandler({ ...silent, fetchUrl })(post({ url: 'example.com' }));
+    await expectError(res, 504, 'timeout');
+    assert.ok(Date.now() - started < 4000, `${piece} took ${Date.now() - started} ms`);
+  }
+});
+
+test('function: 10 checks an hour per address, then 429 until the window moves on', async () => {
+  let time = 1_000_000;
+  const { fetchUrl } = fakeSite({ '/': htmlPage(page()) });
+  const handler = createHandler({ ...silent, fetchUrl, now: () => time });
+  const check = (ip) => handler(post({ url: 'example.com' }, { ip }));
+
+  await expectError(await handler(post({ url: 'http://10.0.0.5' })), 400, 'blocked_address');
+  for (let i = 0; i < 10; i += 1) {
+    assert.equal((await check('198.51.100.7')).status, 200, `check ${i + 1}`);
+    time += 60_000;
+  }
+  const limited = await check('198.51.100.7');
+  assert.equal(limited.headers.get('retry-after'), String(50 * 60));
+  await expectError(limited, 429, 'rate_limited');
+  assert.equal((await check('198.51.100.8')).status, 200, 'other visitors are not affected');
+
+  time += 50 * 60_000 - 1;
+  assert.equal((await check('198.51.100.7')).status, 429);
+  time += 1;
+  assert.equal((await check('198.51.100.7')).status, 200, 'the oldest check has expired');
+  assert.equal((await check('198.51.100.7')).status, 429, 'the window slides, it does not reset all at once');
+  time += 60 * 60_000;
+  assert.equal((await check('198.51.100.7')).status, 200);
+});
+
+test('function: end to end against the test server', async () => {
+  const handler = createHandler({ ...silent, policy: testPolicy });
+  const ok = await handler(post({ url: `${base}/to-page` }));
+  assert.equal(ok.status, 200);
+  const body = await ok.json();
+  assert.equal(body.finalUrl, `${base}/page`);
+  assert.equal(byId(body.checks).h1.evidence, 'One <h1>: "Hi"');
+  assert.equal(byId(body.checks).robots.evidence, '/robots.txt answers with HTTP 404');
+
+  await expectError(await handler(post({ url: `${base}/to-metadata` })), 400, 'blocked_address');
+  await expectError(await handler(post({ url: `${base}/json` })), 502, 'not_html');
+  const impatient = createHandler({ ...silent, policy: testPolicy, timeoutMs: 300 });
+  await expectError(await impatient(post({ url: `${base}/slow` })), 504, 'timeout');
 });
 
 await run();
