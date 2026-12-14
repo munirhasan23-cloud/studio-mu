@@ -645,11 +645,13 @@
   }
 
   function initialLang() {
+    // Own keys only: "constructor" and the like exist on every object but are not languages.
+    const isKnown = (lang) => Object.hasOwn(translations, lang);
     try {
-      const fromQuery = new URLSearchParams(location.search).get('lang');
-      if (fromQuery && translations[fromQuery]) return fromQuery;
+      const fromQuery = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+      if (isKnown(fromQuery)) return fromQuery;
       const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored && translations[stored]) return stored;
+      if (isKnown(stored)) return stored;
     } catch {
       // Storage access throws in some private-browsing modes; the default language is fine.
     }
