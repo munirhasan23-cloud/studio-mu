@@ -63,6 +63,8 @@ A visitor enters an address, the function opens that page and runs 16 checks, an
 
 `status` is `pass` (full weight), `improve` (half) or `fix` (zero). The weights add up to 100. `verdict` is `strong` from 85, `good_base` from 60 and `needs_work` below that. The checks and their weights are in `netlify/functions/lib/checks.js`.
 
+A check whose side request (`robots.txt`, `sitemap.xml`, `favicon.ico` or the `http://` version) ran out of time is `improve` with `params.case` set to `timeout` and no `evidence`: it is unknown, not missing.
+
 Errors return `{ error, message }`:
 
 | Code | Status |

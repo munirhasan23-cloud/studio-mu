@@ -56,6 +56,16 @@ function ok(fetched) {
   return fetched && !fetched.error && fetched.status >= 200 && fetched.status < 300;
 }
 
+function timedOut(fetched) {
+  return Boolean(fetched) && fetched.error === 'timeout';
+}
+
+// No answer in time says nothing about the site, so it is never reported as missing.
+// There is no evidence to quote either; the browser words this case itself.
+function notInTime() {
+  return { status: 'improve', params: { case: 'timeout' } };
+}
+
 function checkTitle(root) {
   const el = root.querySelectorAll('title').find((t) => !inSvg(t));
   const text = el ? clean(el.text) : '';
@@ -166,6 +176,7 @@ function checkHttps(finalUrl) {
 }
 
 function checkHttpRedirect(http) {
+  if (timedOut(http)) return notInTime();
   if (!http || http.error) {
     return { status: 'improve', evidence: 'The http:// version did not answer', params: { case: 'no_answer' } };
   }
@@ -210,6 +221,7 @@ function checkFavicon(root, faviconIco) {
   if (ok(faviconIco) && !isHtmlType(faviconIco.contentType)) {
     return { status: 'pass', evidence: '/favicon.ico is reachable', params: { case: 'ico' } };
   }
+  if (timedOut(faviconIco)) return notInTime();
   return { status: 'fix', evidence: 'No icon link and no /favicon.ico', params: { case: 'missing' } };
 }
 
@@ -230,6 +242,7 @@ function robotsFile(robots) {
 }
 
 function checkRobots(robots) {
+  if (timedOut(robots)) return notInTime();
   if (robotsFile(robots)) return { status: 'pass', evidence: '/robots.txt found', params: { case: 'found' } };
   if (ok(robots)) {
     return { status: 'fix', evidence: '/robots.txt returns a web page, not a robots file', params: { case: 'html' } };
@@ -252,6 +265,8 @@ function checkSitemap(robots, sitemap) {
   if (ok(sitemap) && /\bxml\b/i.test(sitemap.contentType || '')) {
     return { status: 'pass', evidence: '/sitemap.xml found', params: { case: 'default' } };
   }
+  // The sitemap can be named in either file, so one unanswered request leaves it open.
+  if (timedOut(robots) || timedOut(sitemap)) return notInTime();
   return { status: 'fix', evidence: 'No Sitemap: line in robots.txt and no /sitemap.xml', params: { case: 'missing' } };
 }
 

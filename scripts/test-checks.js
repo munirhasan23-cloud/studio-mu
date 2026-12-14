@@ -575,6 +575,29 @@ test('sitemap.xml counts only when it is served as XML', () => {
   assert.equal(quick(page(), { extras: { sitemap: { status: 404, contentType: 'application/xml' } } }).sitemap.status, 'fix');
 });
 
+test('a timed-out side request is improve, never missing', () => {
+  const timeout = { error: 'timeout' };
+  const unknown = { status: 'improve', params: { case: 'timeout' } };
+  const result = (check) => {
+    const { status, params, ...rest } = check;
+    assert.ok(!('evidence' in rest), `${check.id} has no text of its own`);
+    return { status, params };
+  };
+  const all = quick(page(), { extras: { http: timeout, robots: timeout, sitemap: timeout, faviconIco: timeout } });
+  for (const id of ['http_redirect', 'robots', 'sitemap', 'favicon']) assert.deepEqual(result(all[id]), unknown, id);
+
+  const found = { status: 200, contentType: 'text/plain', text: 'User-agent: *' };
+  const listed = { ...found, text: 'Sitemap: https://x.example/s.xml' };
+  const none = { status: 404, contentType: 'text/html' };
+  const xml = { status: 200, contentType: 'application/xml' };
+  const sitemap = (robots, file) => quick(page(), { extras: { robots, sitemap: file } }).sitemap;
+  assert.deepEqual(result(sitemap(found, timeout)), unknown);
+  assert.deepEqual(result(sitemap(timeout, none)), unknown);
+  assert.equal(sitemap(listed, timeout).status, 'pass');
+  assert.equal(sitemap(timeout, xml).status, 'pass');
+  assert.equal(sitemap(found, none).status, 'fix');
+});
+
 test('HSTS only counts on an https page', () => {
   const headers = { 'strict-transport-security': 'max-age=1' };
   assert.equal(quick(page(), { headers }).hsts.status, 'pass');
@@ -754,7 +777,7 @@ test('function: http redirect and robots edge cases are reported literally', asy
 
   const down = await checksFor({
     'http://example.com/': new CheckError('unreachable', 'x'),
-    '/robots.txt': new CheckError('timeout', 'x'),
+    '/robots.txt': new CheckError('unreachable', 'x'),
   });
   assert.equal(down.http_redirect.status, 'improve');
   assert.equal(down.robots.evidence, '/robots.txt did not answer');
@@ -767,6 +790,24 @@ test('function: http redirect and robots edge cases are reported literally', asy
   };
   const res = await createHandler({ ...silent, fetchUrl })(post({ url: 'https://example.com' }));
   assert.equal(byId((await res.json()).checks).robots.status, 'pass');
+});
+
+test('function: side requests that run out of time are improve, with no missing wording', async () => {
+  // The page answers at once; every side request really waits on a server slower than the deadline.
+  const fetchUrl = async (url, options) => {
+    if (options.requireHtml) {
+      return { url: String(url), finalUrl: String(url), headers: {}, ...htmlPage(page()) };
+    }
+    return safeFetch(`${base}/slow`, { ...options, policy: testPolicy });
+  };
+  const res = await createHandler({ ...silent, fetchUrl, timeoutMs: 300 })(post({ url: 'https://example.com' }));
+  assert.equal(res.status, 200);
+  const checks = byId((await res.json()).checks);
+  for (const id of ['http_redirect', 'robots', 'sitemap', 'favicon']) {
+    assert.equal(checks[id].status, 'improve', id);
+    assert.deepEqual(checks[id].params, { case: 'timeout' }, id);
+    assert.doesNotMatch(JSON.stringify(checks[id]), /missing|not found|did not|\bno\b/i, id);
+  }
 });
 
 test('function: fetch errors map to their status codes', async () => {

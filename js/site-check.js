@@ -49,7 +49,12 @@
     )));
   }
 
+  function isUnknown(check) {
+    return check.params.case === 'timeout';
+  }
+
   function evidenceOf(check, params) {
+    if (isUnknown(check)) return strings.notInTime;
     const texts = strings.checks[check.id];
     const build = texts && texts[check.params.case];
     return build ? build(params) : check.evidence;
@@ -70,10 +75,11 @@
     return item;
   }
 
+  // A check that ran out of time is not a known problem, so it is not offered as one to fix.
   function topIssues(checks) {
     const rank = { fix: 0, improve: 1 };
     return checks
-      .filter((check) => check.status !== 'pass')
+      .filter((check) => check.status !== 'pass' && !isUnknown(check))
       .sort((a, b) => rank[a.status] - rank[b.status] || b.weight - a.weight)
       .slice(0, 3);
   }
