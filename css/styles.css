@@ -577,7 +577,7 @@ html[dir='rtl'] .icon-arrow {
   opacity: .8;
 }
 
-/* Physical on purpose: the top corner stays opposite the Latin-only flip hint in both directions */
+/* Physical on purpose: the top corner stays opposite the flip hint in both directions */
 .corner-top {
   top: 14px;
   right: 14px;
@@ -592,7 +592,7 @@ html[dir='rtl'] .icon-arrow {
   border-top: 0;
 }
 
-/* Physical on purpose: the hint is always Latin text, so it stays top-left in RTL too */
+/* Physical on purpose: the corner mark keeps the top right, so the hint stays top-left in RTL too */
 .flip-hint {
   position: absolute;
   z-index: 2;
@@ -602,7 +602,6 @@ html[dir='rtl'] .icon-arrow {
   font-size: 11px;
   letter-spacing: .2em;
   color: var(--color-cyan);
-  direction: ltr;
 }
 
 .flip-caption {
@@ -1391,6 +1390,7 @@ footer {
 .status-pass { --status: var(--color-pass); }
 .status-improve { --status: var(--color-improve); }
 .status-fix { --status: var(--color-fix); }
+.status-unchecked { --status: var(--color-muted); }
 
 .check-count,
 .check-word {
@@ -1403,6 +1403,12 @@ footer {
   border-radius: 30px;
   border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
   background: color-mix(in srgb, var(--status) 8%, transparent);
+}
+
+.check-retry {
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 15px;
 }
 
 .check-group {
@@ -1505,8 +1511,14 @@ html[lang='ar'] .logo {
 }
 
 /* The mono font has no Arabic letters and its fallback stretches them */
-html[lang='ar'] .check-panel .tag {
+html[lang='ar'] :is(.eyebrow, .kicker, .service-kicker, .flip-hint, .flip-caption small, .footer-row, .check-panel .tag, label) {
   font-family: var(--font-body);
+}
+
+/* Arabic letters join, so spacing them apart breaks words; the script has no capitals either */
+html[lang='ar'] :is(.eyebrow, .kicker, .service-kicker, .location-name, .flip-hint, .flip-caption small, .footer-row, label) {
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 /* Latin words are wider than the Arabic ones, so the display type steps down */

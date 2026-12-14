@@ -9,6 +9,7 @@
     pass: 'm5 12.5 4.5 4.5L19 7.5',
     improve: 'M12 5v8M12 18v.5',
     fix: 'M7 7l10 10M17 7 7 17',
+    unchecked: 'M6 12h12',
   };
 
   const form = document.getElementById('check-form');
@@ -49,12 +50,8 @@
     )));
   }
 
-  function isUnknown(check) {
-    return check.params.case === 'timeout';
-  }
-
   function evidenceOf(check, params) {
-    if (isUnknown(check)) return strings.notInTime;
+    if (check.status === 'unchecked') return strings.notInTime;
     const texts = strings.checks[check.id];
     const build = texts && texts[check.params.case];
     return build ? build(params) : check.evidence;
@@ -75,11 +72,10 @@
     return item;
   }
 
-  // A check that ran out of time is not a known problem, so it is not offered as one to fix.
   function topIssues(checks) {
     const rank = { fix: 0, improve: 1 };
     return checks
-      .filter((check) => check.status !== 'pass' && !isUnknown(check))
+      .filter((check) => check.status in rank)
       .sort((a, b) => rank[a.status] - rank[b.status] || b.weight - a.weight)
       .slice(0, 3);
   }
@@ -94,9 +90,11 @@
       strings.verdicts[verdictId],
       element('span', 'visually-hidden', ` (${strings.score(score)})`),
     );
-    document.getElementById('check-counts').replaceChildren(...Object.keys(counts).map((name) => (
+    const shownCounts = Object.keys(counts).filter((name) => name !== 'unchecked' || counts.unchecked > 0);
+    document.getElementById('check-counts').replaceChildren(...shownCounts.map((name) => (
       element('span', `check-count status-${name}`, strings.counts[name](counts[name]))
     )));
+    document.getElementById('check-retry').classList.toggle('is-hidden', !counts.unchecked);
 
     const inSearch = (check) => SEARCH_GROUPS.includes(check.group);
     document.getElementById('check-list-search').replaceChildren(...checks.filter(inSearch).map(checkItem));
