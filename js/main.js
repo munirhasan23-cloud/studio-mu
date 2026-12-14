@@ -297,8 +297,8 @@
           image_alt: {
             title: 'وصف الصور',
             none: () => 'ما في صور بالصفحة',
-            all: (p) => `صور معها نص بديل alt: ${p.total} من ${p.total}`,
-            missing: (p) => `صور بدون نص بديل alt: ${p.missing} من ${p.total}`,
+            all: (p) => `صور معها نص بديل: ${p.total} من ${p.total}`,
+            missing: (p) => `صور بدون نص بديل: ${p.missing} من ${p.total}`,
           },
           canonical: {
             title: 'الرابط الأساسي canonical',
