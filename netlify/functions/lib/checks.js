@@ -60,10 +60,10 @@ function timedOut(fetched) {
   return Boolean(fetched) && fetched.error === 'timeout';
 }
 
-// No answer in time says nothing about the site, so it is never reported as missing.
-// There is no evidence to quote either; the browser words this case itself.
+// No answer in time says nothing about the site, so it is neither reported as missing
+// nor scored. There is no evidence to quote either; the browser words this case itself.
 function notInTime() {
-  return { status: 'improve', params: { case: 'timeout' } };
+  return { status: 'unchecked', params: { case: 'timeout' } };
 }
 
 function checkTitle(root) {

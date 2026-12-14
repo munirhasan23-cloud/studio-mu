@@ -7,12 +7,17 @@ export function verdictFor(score) {
 }
 
 export function scoreChecks(checks) {
-  const counts = { pass: 0, improve: 0, fix: 0 };
-  let total = 0;
+  const counts = { pass: 0, improve: 0, fix: 0, unchecked: 0 };
+  let earned = 0;
+  let possible = 0;
   for (const check of checks) {
     counts[check.status] += 1;
-    total += check.weight * STATUS_FACTOR[check.status];
+    // What could not be checked leaves the sum entirely, so it neither helps nor hurts.
+    if (check.status !== 'unchecked') {
+      earned += check.weight * STATUS_FACTOR[check.status];
+      possible += check.weight;
+    }
   }
-  const score = Math.round(total);
+  const score = Math.round((100 * earned) / possible);
   return { score, counts, verdict: verdictFor(score) };
 }

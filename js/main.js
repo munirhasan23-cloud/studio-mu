@@ -40,6 +40,7 @@
       check_tag_mobile: 'Mobile',
       check_tag_trust: 'Trust',
       check_tag_contact: 'Contact',
+      check_retry: 'Try again in a moment.',
       check_group_search: 'Search basics',
       check_group_trust: 'Mobile and trust',
       check_offer_h: 'Want these fixed?',
@@ -100,11 +101,11 @@
       whatsappMessage: (name, email, message) => 'Hello, I’m ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
         loading: 'Checking…',
-        notInTime: 'Could not be checked in time. Try again in a moment.',
+        notInTime: 'Could not be checked in time.',
         score: (score) => `${score} out of 100`,
         verdicts: { strong: 'Strong', good_base: 'Good base', needs_work: 'Needs work' },
-        statuses: { pass: 'Passed', improve: 'Improve', fix: 'Fix' },
-        counts: { pass: (n) => `${n} passed`, improve: (n) => `${n} to improve`, fix: (n) => `${n} to fix` },
+        statuses: { pass: 'Passed', improve: 'Improve', fix: 'Fix', unchecked: 'Not checked' },
+        counts: { pass: (n) => `${n} passed`, improve: (n) => `${n} to improve`, fix: (n) => `${n} to fix`, unchecked: (n) => `${n} not checked` },
         errors: {
           invalid_url: 'This does not look like a public web address. Try something like example.com.',
           blocked_address: 'This address points to a private or reserved network, so it cannot be checked.',
@@ -243,6 +244,7 @@
       check_tag_mobile: 'الجوال',
       check_tag_trust: 'الثقة',
       check_tag_contact: 'التواصل',
+      check_retry: 'أعد المحاولة بعد قليل.',
       check_group_search: 'أساسيات البحث',
       check_group_trust: 'الجوال والثقة',
       check_offer_h: 'هل تريد إصلاح هذه النقاط؟',
@@ -305,11 +307,11 @@
       // "http://"), because right-to-left text would move it to the wrong side.
       siteCheck: {
         loading: 'جارٍ الفحص…',
-        notInTime: 'تعذّر الفحص في الوقت المحدد. أعد المحاولة بعد قليل.',
+        notInTime: 'تعذّر الفحص في الوقت المحدد.',
         score: (score) => `${score} من 100`,
         verdicts: { strong: 'ممتاز', good_base: 'أساس جيد', needs_work: 'يحتاج إلى عمل' },
-        statuses: { pass: 'سليم', improve: 'للتحسين', fix: 'للإصلاح' },
-        counts: { pass: (n) => `سليم: ${n}`, improve: (n) => `للتحسين: ${n}`, fix: (n) => `للإصلاح: ${n}` },
+        statuses: { pass: 'سليم', improve: 'للتحسين', fix: 'للإصلاح', unchecked: 'لم يُفحص' },
+        counts: { pass: (n) => `سليم: ${n}`, improve: (n) => `للتحسين: ${n}`, fix: (n) => `للإصلاح: ${n}`, unchecked: (n) => `لم يُفحص: ${n}` },
         errors: {
           invalid_url: 'لا يبدو هذا عنوان موقع عام. جرّب عنوانًا مثل example.com',
           blocked_address: 'يشير هذا العنوان إلى شبكة خاصة أو محجوزة، لذلك لا يمكن فحصه.',
@@ -448,6 +450,7 @@
       check_tag_mobile: 'Mobiel',
       check_tag_trust: 'Vertrouwen',
       check_tag_contact: 'Contact',
+      check_retry: 'Probeer het zo opnieuw.',
       check_group_search: 'Basis voor zoekmachines',
       check_group_trust: 'Mobiel en vertrouwen',
       check_offer_h: 'Wil je dit laten oplossen?',
@@ -508,11 +511,11 @@
       whatsappMessage: (name, email, message) => 'Hallo, ik ben ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
         loading: 'Bezig met controleren…',
-        notInTime: 'Niet op tijd te controleren. Probeer het zo opnieuw.',
+        notInTime: 'Niet op tijd te controleren.',
         score: (score) => `${score} van de 100`,
         verdicts: { strong: 'Sterk', good_base: 'Goede basis', needs_work: 'Kan beter' },
-        statuses: { pass: 'In orde', improve: 'Verbeteren', fix: 'Oplossen' },
-        counts: { pass: (n) => `${n} in orde`, improve: (n) => `${n} te verbeteren`, fix: (n) => `${n} op te lossen` },
+        statuses: { pass: 'In orde', improve: 'Verbeteren', fix: 'Oplossen', unchecked: 'Niet gecontroleerd' },
+        counts: { pass: (n) => `${n} in orde`, improve: (n) => `${n} te verbeteren`, fix: (n) => `${n} op te lossen`, unchecked: (n) => `${n} niet gecontroleerd` },
         errors: {
           invalid_url: 'Dit lijkt geen openbaar webadres. Probeer iets als example.com.',
           blocked_address: 'Dit adres hoort bij een privé- of gereserveerd netwerk en kan niet worden gecontroleerd.',

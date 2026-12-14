@@ -61,9 +61,9 @@ A visitor enters an address, the function opens that page and runs 16 checks, an
 { url, finalUrl, score, verdict, counts, checks: [{ id, group, weight, title, status, evidence, params }] }
 ```
 
-`status` is `pass` (full weight), `improve` (half) or `fix` (zero). The weights add up to 100. `verdict` is `strong` from 85, `good_base` from 60 and `needs_work` below that. The checks and their weights are in `netlify/functions/lib/checks.js`.
+`status` is `pass` (full weight), `improve` (half), `fix` (zero) or `unchecked` (left out). The weights add up to 100, and the score is the share earned of the checks that ran. `verdict` is `strong` from 85, `good_base` from 60 and `needs_work` below that. The checks and their weights are in `netlify/functions/lib/checks.js`.
 
-A check whose side request (`robots.txt`, `sitemap.xml`, `favicon.ico` or the `http://` version) ran out of time is `improve` with `params.case` set to `timeout` and no `evidence`: it is unknown, not missing.
+A check whose side request (`robots.txt`, `sitemap.xml`, `favicon.ico` or the `http://` version) ran out of time is `unchecked`, with `params.case` set to `timeout` and no `evidence`: it is unknown, not missing, and does not count in the score.
 
 Errors return `{ error, message }`:
 

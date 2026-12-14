@@ -1390,6 +1390,7 @@ footer {
 .status-pass { --status: var(--color-pass); }
 .status-improve { --status: var(--color-improve); }
 .status-fix { --status: var(--color-fix); }
+.status-unchecked { --status: var(--color-muted); }
 
 .check-count,
 .check-word {
@@ -1402,6 +1403,12 @@ footer {
   border-radius: 30px;
   border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
   background: color-mix(in srgb, var(--status) 8%, transparent);
+}
+
+.check-retry {
+  margin-top: 10px;
+  color: var(--color-muted);
+  font-size: 15px;
 }
 
 .check-group {

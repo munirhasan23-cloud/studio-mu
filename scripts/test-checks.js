@@ -575,9 +575,9 @@ test('sitemap.xml counts only when it is served as XML', () => {
   assert.equal(quick(page(), { extras: { sitemap: { status: 404, contentType: 'application/xml' } } }).sitemap.status, 'fix');
 });
 
-test('a timed-out side request is improve, never missing', () => {
+test('a timed-out side request is unchecked, never missing', () => {
   const timeout = { error: 'timeout' };
-  const unknown = { status: 'improve', params: { case: 'timeout' } };
+  const unknown = { status: 'unchecked', params: { case: 'timeout' } };
   const result = (check) => {
     const { status, params, ...rest } = check;
     assert.ok(!('evidence' in rest), `${check.id} has no text of its own`);
@@ -609,8 +609,8 @@ test('HSTS only counts on an https page', () => {
 const allWith = (status) => CHECKS.map((c) => ({ ...c, status }));
 
 test('score: all pass is 100, all fix is 0, all improve is 50', () => {
-  assert.deepEqual(scoreChecks(allWith('pass')), { score: 100, counts: { pass: 16, improve: 0, fix: 0 }, verdict: 'strong' });
-  assert.deepEqual(scoreChecks(allWith('fix')), { score: 0, counts: { pass: 0, improve: 0, fix: 16 }, verdict: 'needs_work' });
+  assert.deepEqual(scoreChecks(allWith('pass')), { score: 100, counts: { pass: 16, improve: 0, fix: 0, unchecked: 0 }, verdict: 'strong' });
+  assert.deepEqual(scoreChecks(allWith('fix')), { score: 0, counts: { pass: 0, improve: 0, fix: 16, unchecked: 0 }, verdict: 'needs_work' });
   assert.equal(scoreChecks(allWith('improve')).score, 50);
 });
 
@@ -621,6 +621,19 @@ test('score: improve is half weight, rounded to an integer', () => {
   const one = allWith('pass').map((c) => (c.id === 'hsts' ? { ...c, status: 'improve' } : c));
   // 98.5 rounds up
   assert.equal(scoreChecks(one).score, 99);
+});
+
+test('score: unchecked items count neither for nor against', () => {
+  const set = (statuses, rest) => CHECKS.map((c) => ({ ...c, status: statuses[c.id] || rest }));
+  const side = { http_redirect: 'unchecked', favicon: 'unchecked', robots: 'unchecked', sitemap: 'unchecked' };
+  assert.deepEqual(scoreChecks(set(side, 'pass')), { score: 100, counts: { pass: 12, improve: 0, fix: 0, unchecked: 4 }, verdict: 'strong' });
+  assert.equal(scoreChecks(set(side, 'fix')).score, 0);
+  assert.equal(scoreChecks(set(side, 'improve')).score, 50);
+
+  // Weights 5 + 5 drop out: 80 earned of 90 possible is 89, where counting them as fix gives 80.
+  const two = { robots: 'unchecked', sitemap: 'unchecked', contact: 'fix' };
+  assert.deepEqual(scoreChecks(set(two, 'pass')), { score: 89, counts: { pass: 13, improve: 0, fix: 1, unchecked: 2 }, verdict: 'strong' });
+  assert.deepEqual(scoreChecks(set({ ...two, robots: 'fix', sitemap: 'fix' }, 'pass')).verdict, 'good_base');
 });
 
 test('verdict boundaries: 85+ strong, 60-84 good base, below 60 needs work', () => {
@@ -645,7 +658,7 @@ test('fixture scores', async () => {
   assert.equal(scoreChecks(clean).score, 100);
   const broken = runChecks({ html: await fixture('broken'), finalUrl: 'http://x.example/', extras: {} });
   // improve: title 5 + description 4 + h1 3 + canonical 2 + http_redirect 2.5 + hsts 1.5 + og 2 = 20
-  assert.deepEqual(scoreChecks(broken), { score: 20, counts: { pass: 0, improve: 7, fix: 9 }, verdict: 'needs_work' });
+  assert.deepEqual(scoreChecks(broken), { score: 20, counts: { pass: 0, improve: 7, fix: 9, unchecked: 0 }, verdict: 'needs_work' });
 });
 
 /* ---------- Function ---------- */
@@ -740,7 +753,7 @@ test('function: response shape, headers and log line', async () => {
   assert.deepEqual(Object.keys(body), ['url', 'finalUrl', 'score', 'verdict', 'counts', 'checks']);
   assert.equal(body.url, 'https://example.com/shop?ref=secret');
   assert.equal(body.finalUrl, 'https://www.example.com/shop?ref=secret');
-  assert.deepEqual([body.score, body.verdict, body.counts], [100, 'strong', { pass: 16, improve: 0, fix: 0 }]);
+  assert.deepEqual([body.score, body.verdict, body.counts], [100, 'strong', { pass: 16, improve: 0, fix: 0, unchecked: 0 }]);
   assert.deepEqual(Object.keys(body.checks[0]), ['id', 'group', 'weight', 'title', 'status', 'evidence', 'params']);
   assert.deepEqual(logged, [{ domain: 'www.example.com', score: 100 }]);
 });
@@ -792,7 +805,7 @@ test('function: http redirect and robots edge cases are reported literally', asy
   assert.equal(byId((await res.json()).checks).robots.status, 'pass');
 });
 
-test('function: side requests that run out of time are improve, with no missing wording', async () => {
+test('function: side requests that run out of time are unchecked and not scored', async () => {
   // The page answers at once; every side request really waits on a server slower than the deadline.
   const fetchUrl = async (url, options) => {
     if (options.requireHtml) {
@@ -802,12 +815,15 @@ test('function: side requests that run out of time are improve, with no missing 
   };
   const res = await createHandler({ ...silent, fetchUrl, timeoutMs: 300 })(post({ url: 'https://example.com' }));
   assert.equal(res.status, 200);
-  const checks = byId((await res.json()).checks);
+  const body = await res.json();
+  const checks = byId(body.checks);
   for (const id of ['http_redirect', 'robots', 'sitemap', 'favicon']) {
-    assert.equal(checks[id].status, 'improve', id);
+    assert.equal(checks[id].status, 'unchecked', id);
     assert.deepEqual(checks[id].params, { case: 'timeout' }, id);
     assert.doesNotMatch(JSON.stringify(checks[id]), /missing|not found|did not|\bno\b/i, id);
   }
+  // image_alt 7 + indexable 6 + https 10, half of canonical 4, hsts 3 and og_image 4: 28.5 of 82
+  assert.deepEqual([body.score, body.verdict, body.counts], [35, 'needs_work', { pass: 3, improve: 3, fix: 6, unchecked: 4 }]);
 });
 
 test('function: fetch errors map to their status codes', async () => {
