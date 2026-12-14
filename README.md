@@ -45,7 +45,7 @@ Then open http://localhost:8888/#check.
 
 ## Editing content
 
-- Visible text is translated in `js/main.js` (`translations.en`, `.ar`, `.nl`). Elements in `index.html` point to a key with `data-t` (text or HTML) or `data-tp` (placeholder). Change a string in all three languages.
+- Visible text is translated in `js/main.js` (`translations.en`, `.ar`, `.nl`). Elements in `index.html` point to a key with `data-t` (text or HTML), `data-tp` (placeholder) or `data-ta` (`aria-label`). Change a string in all three languages.
 - The language can be forced with `?lang=ar` or `?lang=nl`; the visitor's choice is remembered in `localStorage`.
 - Arabic switches the page to `dir="rtl"`. Styles use logical properties (`margin-inline`, `inset-inline-end`, …) so the layout mirrors on its own.
 - Colors, fonts and animation durations are CSS custom properties in `:root` at the top of `css/styles.css`.
