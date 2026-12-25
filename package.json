@@ -8,7 +8,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node scripts/test-checks.js"
+    "test": "node scripts/test-checks.js && node scripts/test-site.js"
   },
   "dependencies": {
     "node-html-parser": "9.0.20"

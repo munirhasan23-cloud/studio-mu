@@ -29,8 +29,11 @@
   --color-bg: #070b14;
   --color-surface: #0e1424;
   --color-surface-raised: #121a2e;
-  --color-flip-back-start: #101a30;
-  --color-flip-back-end: #0a1020;
+  /* Aluminium laptop, mixed from the existing greys so it stays in the palette */
+  --color-alu-light: color-mix(in srgb, var(--color-text-soft) 60%, var(--color-text-strong));
+  --color-alu: color-mix(in srgb, var(--color-text-soft) 85%, var(--color-muted));
+  --color-alu-dark: color-mix(in srgb, var(--color-muted) 75%, var(--color-surface));
+  --color-key: color-mix(in srgb, var(--color-surface) 85%, var(--color-muted));
   --color-line: rgba(var(--rgb-white), .08);
 
   --color-text: #e8edf7;
@@ -52,6 +55,7 @@
   --dur-600: .6s;
   --dur-800: .8s;
   --dur-900: .9s;
+  --dur-stagger: .09s;
 }
 
 /* ==========================================================================
@@ -94,16 +98,8 @@ button {
 h1 {
   font-family: var(--font-heading);
   font-weight: 700;
-  font-size: clamp(54px, 15vw, 104px);
-  line-height: 1.15;
-  margin-top: 8px;
-}
-
-h1 span {
-  background: linear-gradient(120deg, var(--color-cyan), var(--color-violet));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  font-size: clamp(52px, 14vw, 88px);
+  line-height: 1.12;
 }
 
 h2 {
@@ -125,6 +121,8 @@ h2 {
   height: 100%;
   z-index: 0;
   pointer-events: none;
+  /* Barely there, so the laptop is the only thing that catches the eye */
+  opacity: .12;
 }
 
 .grid-bg {
@@ -364,98 +362,591 @@ footer {
    ========================================================================== */
 
 .hero {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding: 120px 0 70px;
+  padding: 108px 0 40px;
 }
 
-.hero .container {
+.hero-grid {
   display: grid;
-  gap: 44px;
+  gap: 20px;
   align-items: center;
 }
 
-.eyebrow {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: .32em;
-  color: var(--color-muted);
-  text-transform: uppercase;
-  text-align: start;
-}
-
-.eyebrow-dot {
-  color: var(--color-violet);
-}
-
-.lead {
-  margin-top: 16px;
-  color: var(--color-text-soft);
-  font-size: clamp(16px, 4.2vw, 19px);
-  max-width: 34em;
-}
-
-.lead b {
-  color: var(--color-text-strong);
-  font-weight: 600;
-}
-
-.rotator {
-  position: relative;
-  height: clamp(96px, 26vw, 150px);
-  padding-top: 4px;
-  margin-top: 18px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: clamp(54px, 16vw, 104px);
+.hero-sub {
+  margin-top: 8px;
+  font-size: clamp(19px, 5vw, 26px);
+  font-weight: 500;
   line-height: 1.45;
-  overflow: hidden;
+  color: var(--color-text-soft);
+  text-wrap: balance;
 }
 
-.rotator-word {
-  position: absolute;
-  inset-inline-start: 0;
-  top: 0;
-  opacity: 0;
-  transform: translateY(60%);
-  transition: opacity var(--dur-600), transform var(--dur-600);
-  background: linear-gradient(100deg, var(--color-gold), var(--color-green) 55%, var(--color-cyan));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  white-space: nowrap;
-}
-
-.rotator-word.is-active {
-  opacity: 1;
-  transform: none;
-}
-
-.rotator-dots {
-  display: flex;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.rotator-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9px;
-  background: rgba(var(--rgb-white), .18);
-  transition: var(--dur-400);
-}
-
-.rotator-dot.is-active {
-  width: 30px;
+.hero-rule {
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-top: 22px;
+  border-radius: 3px;
   background: var(--color-cyan);
 }
 
-.cta {
+.hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 30px;
+  margin-top: 26px;
+}
+
+/* Smaller on narrow phones so both buttons share one row */
+.hero-actions .btn {
+  padding: 13px 18px;
+  font-size: 16px;
+}
+
+/* The stage reserves its box up front, so nothing below it moves when the scene paints */
+/* Laptop proportions, all from its width: base thickness and depth, lid height and thickness */
+.hero-stage {
+  --lw: clamp(190px, 52vw, 320px);
+  --bt: calc(var(--lw) * .026);
+  --bd: calc(var(--lw) * .66);
+  --lh: calc(var(--lw) * .63);
+  --lt: calc(var(--lw) * .022);
+  --laptop-shift: calc(var(--lw) * .46);
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  aspect-ratio: 1 / .82;
+  margin-inline: auto;
+  /* A laptop turned to an extreme angle can reach past the stage; the margin matches the page
+     gutter, so it is cut at the screen edge and not visibly inside the page. Chromium honours
+     the margin only when both axes clip, hence clip rather than overflow-x. */
+  overflow: clip;
+  overflow-clip-margin: 20px;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Not preserve-3d: the phone stays painted above the laptop instead of cutting through it */
+.laptop-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+}
+
+/* Sized like the base; the lid sits above it, so the whole is pushed down to look centered,
+   and toward the start so the phone stands clear of the screen at the end */
+.laptop {
+  position: relative;
+  width: var(--lw);
+  height: var(--bt);
+  margin-block-start: calc(var(--lw) * .42);
+  margin-inline-end: var(--laptop-shift);
+  transform-style: preserve-3d;
+  transform: rotateX(-14deg) rotateY(-25deg);
+}
+
+.laptop-base,
+.laptop-lid {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+}
+
+.laptop-base {
+  --w: var(--lw);
+  --h: var(--bt);
+  --d: var(--bd);
+}
+
+/* Hinged on the back edge of the base and opened a little past upright */
+.laptop-lid {
+  --w: var(--lw);
+  --h: var(--lh);
+  --d: var(--lt);
+  transform-origin: 50% 100%;
+  transform: translate3d(0, calc((var(--bt) + var(--lh)) / -2), calc((var(--lt) - var(--bd)) / 2)) rotateX(15deg);
+}
+
+/* Every box face is centered in its box and pushed out to its side */
+.face {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  background: var(--color-alu-dark);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face-front,
+.face-back {
+  width: var(--w);
+  height: var(--h);
+}
+
+.face-left,
+.face-right {
+  width: var(--d);
+  height: var(--h);
+}
+
+.face-top,
+.face-bottom {
+  width: var(--w);
+  height: var(--d);
+}
+
+.face-front { transform: translateZ(calc(var(--d) / 2)); }
+.face-back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); }
+.face-right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); }
+.face-left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); }
+.face-top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); }
+.face-bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); }
+
+.laptop-base .face-top {
+  background: linear-gradient(180deg, var(--color-alu-light), var(--color-alu));
+}
+
+/* A pixel taller than the box so it overlaps the seam with the deck; otherwise the page shows through in dashes */
+.laptop-base .face-front {
+  height: calc(var(--h) + 2px);
+  border-block-end: 1px solid rgba(var(--rgb-white), .35);
+  background: var(--color-alu);
+}
+
+.laptop-base .face-bottom {
+  background: var(--color-alu-dark);
+}
+
+/* The top of the deck face points at the hinge, so the keys sit at its start */
+.laptop-keys {
+  position: absolute;
+  inset-inline: 7%;
+  inset-block-start: 8%;
+  height: 48%;
+  border-radius: 4px;
+  background-color: var(--color-key);
+  background-image:
+    linear-gradient(90deg, var(--color-alu) 2px, transparent 2px),
+    linear-gradient(var(--color-alu) 2px, transparent 2px);
+  background-size: calc(100% / 14) 20%;
+}
+
+.laptop-trackpad {
+  position: absolute;
+  inset-inline: 33%;
+  inset-block: 63% 7%;
+  border-radius: 5px;
+  border: 1px solid rgba(var(--rgb-black), .12);
+  background: rgba(var(--rgb-white), .25);
+}
+
+/* The aluminium rim shows around the black glass, like a real lid */
+.laptop-screen {
+  padding: calc(var(--lw) * .016);
+  border: 2px solid var(--color-alu);
+  border-radius: calc(var(--lw) * .025);
+  background: var(--color-bg);
+}
+
+/* A code editor typing real lines from js/hero-3d.js. Pure CSS, so it plays without the script:
+   one line types per --t, and a mask hides the lines still to come, which also clears the screen
+   when the loop restarts. Only clip-path, transform and opacity are animated. */
+.editor {
+  --t: .9s;
+  --cycle: calc(var(--t) * 18);
+  --row: calc(var(--lw) * .036);
+  --idle-row: 13;
+  --idle-col: 1;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: calc(var(--lw) * .023);
+  line-height: var(--row);
+  /* Ligatures would draw !== as one odd glyph and break the one-character-per-step typing */
+  font-variant-ligatures: none;
+  color: var(--color-text-soft);
+}
+
+.editor-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--lw) * .008);
+  height: calc(var(--lw) * .04);
+  padding-inline: calc(var(--lw) * .014);
+  border-block-end: 1px solid var(--color-line);
+  background: var(--color-surface-raised);
+}
+
+.editor-dot {
+  width: calc(var(--lw) * .009);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(var(--rgb-white), .18);
+}
+
+.editor-tab {
+  margin-inline-start: calc(var(--lw) * .014);
+  padding-inline: calc(var(--lw) * .012);
+  border-block-end: 1px solid var(--color-cyan);
+  font-size: calc(var(--lw) * .019);
+  line-height: calc(var(--lw) * .04 - 1px);
+  color: var(--color-text);
+}
+
+.editor-body {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  padding-block-start: calc(var(--lw) * .012);
+}
+
+.editor-scroll {
+  position: relative;
+}
+
+.code-line {
+  position: relative;
+  display: flex;
+  height: var(--row);
+  white-space: pre;
+}
+
+/* Phones type the first two functions only */
+.code-line:nth-child(n + 15) {
+  display: none;
+}
+
+.ln {
+  flex: none;
+  width: 4ch;
+  padding-inline-end: 1.5ch;
+  text-align: end;
+  color: var(--color-muted);
+  opacity: .45;
+}
+
+.tok-k { color: var(--color-violet); }
+.tok-f { color: var(--color-green); }
+.tok-s,
+.tok-n { color: var(--color-gold); }
+.tok-c { color: var(--color-cyan); }
+
+/* One sliding cover hides the untyped rest of the line, and its leading edge is the caret,
+   so text and caret move in a single transform and can never drift apart. */
+.code-line::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 4ch 0;
+  background: linear-gradient(var(--color-cyan), var(--color-cyan)) 0 50% / .6ch 64% no-repeat, var(--color-surface);
+  opacity: 0;
+  animation: type-lite var(--cycle) steps(var(--chars), end) calc(var(--i) * var(--t)) infinite backwards;
+}
+
+.editor-mask {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  height: calc(var(--row) * 22);
+  background: var(--color-surface);
+  animation: mask-lite var(--cycle) steps(14, end) infinite;
+}
+
+/* Waits at the end of the last line during the pause before the loop restarts */
+.editor-idle {
+  position: absolute;
+  inset-block-start: calc(var(--row) * (var(--idle-row) + .18));
+  inset-inline-start: calc((4 + var(--idle-col)) * 1ch);
+  width: .6ch;
+  height: calc(var(--row) * .64);
+  opacity: 0;
+  animation: idle-lite var(--cycle) linear infinite;
+}
+
+.editor-idle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--color-cyan);
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+
+.hero-stage.is-paused .editor *,
+.hero-stage.is-paused .editor *::after {
+  animation-play-state: paused;
+}
+
+/* Larger screens with a mouse type all 22 lines and scroll the last eight into view */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .hero-stage:not(.is-lite) .editor {
+    --cycle: calc(var(--t) * 26);
+    --idle-row: 21;
+    --idle-col: 1;
+  }
+
+  .hero-stage:not(.is-lite) .code-line:nth-child(n + 15) {
+    display: flex;
+  }
+}
+
+/* Kept apart from the block above: these selectors outrank the reduced-motion reset below */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .hero-stage:not(.is-lite) .code-line::after {
+    animation-name: type-full;
+  }
+
+  .hero-stage:not(.is-lite) .editor-mask {
+    animation-name: mask-full;
+    animation-timing-function: steps(22, end);
+  }
+
+  .hero-stage:not(.is-lite) .editor-scroll {
+    animation: editor-scroll-full var(--cycle) infinite;
+  }
+
+  .hero-stage:not(.is-lite) .editor-idle {
+    animation-name: idle-full;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor *,
+  .editor *::after {
+    animation: none;
+  }
+
+  .editor-mask,
+  .editor-idle {
+    display: none;
+  }
+}
+
+.code-line:nth-child(1) { --i: 0; --chars: 20; }
+.code-line:nth-child(2) { --i: 1; --chars: 12; }
+.code-line:nth-child(3) { --i: 2; --chars: 31; }
+.code-line:nth-child(4) { --i: 3; --chars: 13; }
+.code-line:nth-child(5) { --i: 4; --chars: 11; }
+.code-line:nth-child(6) { --i: 5; --chars: 45; }
+.code-line:nth-child(7) { --i: 6; --chars: 38; }
+.code-line:nth-child(8) { --i: 7; --chars: 1; }
+.code-line:nth-child(9) { --i: 8; --chars: 1; }
+.code-line:nth-child(10) { --i: 9; --chars: 17; }
+.code-line:nth-child(11) { --i: 10; --chars: 32; }
+.code-line:nth-child(12) { --i: 11; --chars: 27; }
+.code-line:nth-child(13) { --i: 12; --chars: 38; }
+.code-line:nth-child(14) { --i: 13; --chars: 1; }
+.code-line:nth-child(15) { --i: 14; --chars: 1; }
+.code-line:nth-child(16) { --i: 15; --chars: 25; }
+.code-line:nth-child(17) { --i: 16; --chars: 41; }
+.code-line:nth-child(18) { --i: 17; --chars: 16; }
+.code-line:nth-child(19) { --i: 18; --chars: 36; }
+.code-line:nth-child(20) { --i: 19; --chars: 40; }
+.code-line:nth-child(21) { --i: 20; --chars: 9; }
+.code-line:nth-child(22) { --i: 21; --chars: 1; }
+
+/* Lite loop: 14 lines plus a pause of 4, so one line is 1/18 of the cycle */
+@keyframes type-lite {
+  0% { opacity: 1; transform: translateX(0); }
+  5.5556% { opacity: 1; transform: translateX(calc(var(--chars) * 1ch)); }
+  5.6%, 100% { opacity: 0; transform: translateX(calc(var(--chars) * 1ch)); }
+}
+
+@keyframes mask-lite {
+  0% { transform: translateY(var(--row)); }
+  77.7778%, 100% { transform: translateY(calc(var(--row) * 15)); }
+}
+
+@keyframes idle-lite {
+  0%, 77.7778% { opacity: 0; }
+  77.8%, 100% { opacity: 1; }
+}
+
+/* Full loop: 22 lines plus a pause of 4, so one line is 1/26 of the cycle */
+@keyframes type-full {
+  0% { opacity: 1; transform: translateX(0); }
+  3.8462% { opacity: 1; transform: translateX(calc(var(--chars) * 1ch)); }
+  3.9%, 100% { opacity: 0; transform: translateX(calc(var(--chars) * 1ch)); }
+}
+
+@keyframes mask-full {
+  0% { transform: translateY(var(--row)); }
+  84.6154%, 100% { transform: translateY(calc(var(--row) * 23)); }
+}
+
+/* Fourteen rows fit, so from line 15 on the view moves up one row as each line starts */
+@keyframes editor-scroll-full {
+  0% { transform: translateY(0); }
+  53.8462% { transform: translateY(0); animation-timing-function: steps(8, start); }
+  84.6154%, 100% { transform: translateY(calc(var(--row) * -8)); }
+}
+
+@keyframes idle-full {
+  0%, 84.6154% { opacity: 0; }
+  84.7%, 100% { opacity: 1; }
+}
+
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+
+
+.laptop-cover {
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(var(--rgb-white), .4);
+  border-radius: calc(var(--lw) * .025);
+  background: linear-gradient(160deg, var(--color-alu-light), var(--color-alu));
+}
+
+.wordmark {
+  width: 42%;
+  height: auto;
+}
+
+/* Engraved look: one quiet tone darker than the metal */
+.wordmark text {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 34px;
+  fill: var(--color-alu-dark);
+}
+
+.float-phone {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 6%;
+  width: 22%;
+  padding: 5px;
+  border-radius: 20px;
+  border: 1px solid rgba(var(--rgb-white), .14);
+  background: var(--color-bg);
+  transform: translateZ(60px);
+}
+
+.phone-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 384 / 832;
+  object-fit: cover;
+  border-radius: 15px;
+  background: var(--color-surface);
+}
+
+.hero-drag-hint {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -4px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--color-muted);
+  opacity: 0;
+  transition: opacity var(--dur-600);
+}
+
+.hero-stage.is-interactive {
+  cursor: grab;
+}
+
+.hero-stage.is-dragging {
+  cursor: grabbing;
+}
+
+.hero-stage.is-interactive .hero-drag-hint {
+  opacity: 1;
+}
+
+/* Soft neutral drop shadow, kept off small and touch screens */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .float-phone {
+    box-shadow: 0 24px 48px rgba(var(--rgb-black), .5);
+  }
+
+}
+
+@media (min-width: 480px) {
+  .hero-actions .btn {
+    padding: 15px 26px;
+    font-size: 17px;
+  }
+}
+
+@media (min-width: 900px) {
+  h1 {
+    font-size: clamp(60px, 6vw, 78px);
+  }
+
+  .hero {
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 120px 0 60px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+    gap: 24px;
+  }
+
+  .hero-sub {
+    font-size: clamp(20px, 1.8vw, 23px);
+  }
+
+  .hero-stage {
+    --lw: clamp(290px, 28vw, 370px);
+    --laptop-shift: calc(var(--lw) * .34);
+    max-width: none;
+  }
+
+  .float-phone {
+    width: 20%;
+  }
+}
+
+/* Plain CSS, so the text still arrives step by step when scripts are blocked.
+   The h1 is the largest paint, so it is there at once and only the lines under it rise in. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-copy > :not(h1) {
+    animation: hero-rise var(--dur-600) cubic-bezier(.2, .7, .2, 1) backwards;
+  }
+
+  .hero-copy > :nth-child(3) {
+    animation-delay: var(--dur-stagger);
+  }
+
+  .hero-copy > :nth-child(4) {
+    animation-delay: calc(var(--dur-stagger) * 2);
+  }
+
+  .hero-stage {
+    animation: hero-fade var(--dur-900) ease-out calc(var(--dur-stagger) * 2) backwards;
+  }
+}
+
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 /* ==========================================================================
@@ -517,214 +1008,34 @@ footer {
   box-shadow: 0 10px 30px rgba(var(--rgb-gold), .2);
 }
 
+.btn-cyan {
+  border-color: var(--color-cyan);
+  background: var(--color-cyan);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+.btn-cyan::before {
+  display: none;
+}
+
+.btn-quiet {
+  border-color: rgba(var(--rgb-white), .18);
+  background: rgba(var(--rgb-white), .04);
+  color: var(--color-text);
+}
+
+.btn-quiet::before {
+  display: none;
+}
+
+.btn-quiet:hover {
+  border-color: rgba(var(--rgb-white), .3);
+  box-shadow: 0 10px 30px rgba(var(--rgb-black), .3);
+}
+
 html[dir='rtl'] .icon-arrow {
   transform: scaleX(-1);
-}
-
-/* ==========================================================================
-   Flip card
-   ========================================================================== */
-
-.flip-card {
-  perspective: 1400px;
-  width: min(400px, 100%);
-  margin-inline: auto;
-}
-
-.flip-card-inner {
-  position: relative;
-  aspect-ratio: 4 / 5;
-  transform-style: preserve-3d;
-  transition: transform var(--dur-900) cubic-bezier(.2, .8, .2, 1);
-  cursor: pointer;
-}
-
-.flip-card-inner.is-flipped {
-  transform: rotateY(180deg);
-}
-
-.flip-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 30px;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  border: 1px solid rgba(var(--rgb-cyan), .25);
-  box-shadow: 0 30px 80px rgba(var(--rgb-black), .5), 0 0 60px rgba(var(--rgb-cyan), .07);
-}
-
-.flip-front img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: saturate(.9) brightness(.92);
-}
-
-.flip-front::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 55%, rgba(var(--rgb-bg), .85));
-}
-
-.corner {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  border: 2px solid var(--color-cyan);
-  z-index: 2;
-  opacity: .8;
-}
-
-/* Physical on purpose: the top corner stays opposite the flip hint in both directions */
-.corner-top {
-  top: 14px;
-  right: 14px;
-  border-left: 0;
-  border-bottom: 0;
-}
-
-.corner-bottom {
-  bottom: 14px;
-  inset-inline-end: 14px;
-  border-inline-start: 0;
-  border-top: 0;
-}
-
-/* Physical on purpose: the corner mark keeps the top right, so the hint stays top-left in RTL too */
-.flip-hint {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  left: 18px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: .2em;
-  color: var(--color-cyan);
-}
-
-.flip-caption {
-  position: absolute;
-  z-index: 2;
-  bottom: 20px;
-  inset-inline: 22px;
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 22px;
-}
-
-.flip-caption small {
-  display: block;
-  font-family: var(--font-mono);
-  font-weight: 400;
-  font-size: 11px;
-  letter-spacing: .2em;
-  color: var(--color-gold);
-  text-align: start;
-}
-
-.flip-back {
-  transform: rotateY(180deg);
-  background: linear-gradient(160deg, var(--color-flip-back-start), var(--color-flip-back-end));
-  padding: 30px 26px;
-  display: flex;
-  flex-direction: column;
-}
-
-.flip-back-title {
-  font-family: var(--font-heading);
-  font-weight: 700;
-  font-size: 26px;
-  color: var(--color-gold);
-}
-
-.flip-back ul {
-  list-style: none;
-  margin: 16px 0;
-  display: grid;
-  gap: 10px;
-}
-
-.flip-back li {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  color: var(--color-text-list);
-  font-size: 16px;
-}
-
-.flip-back li::before {
-  content: '';
-  width: 8px;
-  height: 8px;
-  border-radius: 3px;
-  background: var(--color-cyan);
-  flex: none;
-}
-
-.flip-back li:nth-child(2)::before {
-  background: var(--color-violet);
-}
-
-.flip-back li:nth-child(3)::before {
-  background: var(--color-gold);
-}
-
-.flip-back li:nth-child(4)::before {
-  background: var(--color-green);
-}
-
-.flip-badges {
-  margin-top: auto;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.chip {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: .08em;
-  padding: 5px 12px;
-  border-radius: 30px;
-  border: 1px solid rgba(var(--rgb-cyan), .3);
-  color: var(--color-cyan);
-  background: rgba(var(--rgb-cyan), .06);
-  direction: ltr;
-}
-
-.chip-gold {
-  border-color: rgba(var(--rgb-gold), .35);
-  color: var(--color-gold);
-  background: rgba(var(--rgb-gold), .07);
-}
-
-.chip-violet {
-  border-color: rgba(var(--rgb-violet), .35);
-  color: var(--color-violet);
-  background: rgba(var(--rgb-violet), .07);
-}
-
-.social-links {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  margin-top: 18px;
-  padding: 12px;
-  border-radius: 24px;
-  border: 1px solid var(--color-line);
-  background: rgba(var(--rgb-white), .02);
-}
-
-@media (min-width: 900px) {
-  .hero .container {
-    grid-template-columns: 1.25fr .75fr;
-  }
-
-  .flip-card {
-    margin-inline-end: 0;
-  }
 }
 
 /* ==========================================================================
@@ -836,7 +1147,7 @@ html[dir='rtl'] .icon-arrow {
   aspect-ratio: 16 / 10;
 }
 
-.card-media img {
+.card-media :is(img, video) {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -864,6 +1175,40 @@ html[dir='rtl'] .icon-arrow {
   color: var(--accent, var(--color-cyan));
   border: 1px solid color-mix(in srgb, var(--accent, var(--color-cyan)) 35%, transparent);
   background: color-mix(in srgb, var(--accent, var(--color-cyan)) 8%, transparent);
+}
+
+.preview {
+  position: relative;
+}
+
+.preview-toggle {
+  position: absolute;
+  inset-block-end: 12px;
+  inset-inline-end: 12px;
+  color: var(--color-text-strong);
+  background: rgba(var(--rgb-bg), .6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.preview-toggle .icon-play {
+  fill: currentColor;
+}
+
+.preview-toggle[aria-pressed='true'] .icon-pause,
+.preview-toggle[aria-pressed='false'] .icon-play {
+  display: none;
+}
+
+/* Badges open the card, so they take the spacing the h3 would otherwise have */
+.card-badges {
+  margin-block: 0 14px;
+}
+
+.work-note {
+  margin-top: 18px;
+  color: var(--color-muted);
+  font-size: 14px;
 }
 
 .service-card {
@@ -1228,15 +1573,18 @@ footer {
    Scroll reveal
    ========================================================================== */
 
-.reveal {
-  opacity: 0;
-  transform: translateY(26px);
-  transition: opacity var(--dur-800), transform var(--dur-800);
-}
+/* Hidden only when a script is there to show it again, and only for visitors who accept motion */
+@media (prefers-reduced-motion: no-preference) {
+  .has-js .reveal {
+    opacity: 0;
+    transform: translateY(22px) scale(.985);
+    transition: opacity var(--dur-800), transform var(--dur-800) cubic-bezier(.2, .7, .2, 1);
+  }
 
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
+  .has-js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ==========================================================================
@@ -1511,29 +1859,14 @@ html[lang='ar'] .logo {
 }
 
 /* The mono font has no Arabic letters and its fallback stretches them */
-html[lang='ar'] :is(.eyebrow, .kicker, .service-kicker, .flip-hint, .flip-caption small, .footer-row, .check-panel .tag, label) {
+html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .check-panel .tag, .card-badges .tag, label) {
   font-family: var(--font-body);
 }
 
 /* Arabic letters join, so spacing them apart breaks words; the script has no capitals either */
-html[lang='ar'] :is(.eyebrow, .kicker, .service-kicker, .location-name, .flip-hint, .flip-caption small, .footer-row, label) {
+html[lang='ar'] :is(.kicker, .service-kicker, .location-name, .hero-drag-hint, .footer-row, label) {
   letter-spacing: normal;
   text-transform: none;
-}
-
-/* Latin words are wider than the Arabic ones, so the display type steps down */
-html:not([lang='ar']) .rotator {
-  font-size: clamp(34px, 9.5vw, 68px);
-  height: clamp(60px, 15vw, 100px);
-}
-
-html:not([lang='ar']) h1 {
-  font-size: clamp(54px, 15vw, 96px);
-  line-height: 1.1;
-}
-
-html:not([lang='ar']) .lead {
-  max-width: 36em;
 }
 
 /* ==========================================================================
@@ -1551,9 +1884,9 @@ html:not([lang='ar']) .lead {
     --dur-900: 0s;
   }
 
-  .reveal {
-    opacity: 1;
-    transform: none;
+  /* Previews never play here, so there is nothing to pause */
+  .preview-toggle {
+    display: none;
   }
 }
 

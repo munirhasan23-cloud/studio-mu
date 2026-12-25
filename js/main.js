@@ -1,10 +1,12 @@
 (() => {
   'use strict';
 
+  // Reveal styles hang on this class, so without scripts every section simply stays visible.
+  document.documentElement.classList.add('has-js');
+
   const WHATSAPP_NUMBER = '31617789766';
   const STORAGE_KEY = 'sm-lang';
   const DEFAULT_LANG = 'en';
-  const ROTATE_EVERY_MS = 2400;
 
   const translations = {
     en: {
@@ -16,20 +18,10 @@
       nav_services: 'Services',
       nav_process: 'Process',
       nav_contact: 'Contact',
-      h1: 'Studio <span>Mu</span>',
-      eyebrow: 'WEB <span class="eyebrow-dot">·</span> AI <span class="eyebrow-dot">·</span> ARABIC FIRST',
-      lead: 'I build <b>websites and platforms for Arabic-speaking businesses</b>, coded by hand from idea to launch: restaurants, clinics, shops and small companies.',
-      rotatorWords: ['Websites', 'Stores', 'Platforms', 'Automation'],
-      cta_start: 'Start your project',
-      cta_work: 'See the work',
-      flip_hint: 'TAP TO FLIP',
-      flip_role: 'WEB DEVELOPER · NL',
-      cap: 'The code workshop',
-      back_h: 'What I do',
-      b1: 'Fast business websites',
-      b2: 'Full stores and platforms',
-      b3: 'Automation and AI',
-      b4: 'Support after launch',
+      h1: 'Studio Mu',
+      hero_sub: 'Classic and 3D websites, coded by hand',
+      hero_whatsapp: 'WhatsApp',
+      hero_drag: 'Drag to turn',
       check_kicker: 'FREE TOOL · NO SIGNUP',
       check_h: 'Check your website',
       check_lead: 'Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.',
@@ -47,8 +39,21 @@
       check_whatsapp: 'Send report on WhatsApp',
       work_kicker: 'FEATURED WORK',
       work_h: 'Work',
-      vh_p: 'A Dutch platform for comparing insurance, energy and mobile plans.',
-      mai_p: 'An AI marketing SaaS: campaign plans, social posts, images and marketing emails.',
+      compare_h: 'Comparison platform',
+      compare_alt: 'Comparison platform on a phone: search and comparison categories',
+      compare_p: 'A Dutch platform for comparing insurance, energy and mobile plans.',
+      marketing_h: 'AI marketing platform',
+      marketing_alt: 'AI marketing platform: tools for campaigns, social posts, images and emails',
+      marketing_p: 'An AI marketing SaaS: campaign plans, social posts, images and marketing emails.',
+      badge_estates: '3D Real Estate Website',
+      badge_store: '3D Online Store',
+      concept_tag: 'Concept',
+      estate_h: 'Real estate website',
+      estate_p: 'A real estate website with a rotating 3D property gallery and a tower that builds as you scroll.',
+      fashion_h: 'Women’s fashion website',
+      fashion_p: 'A women’s fashion store with a 3D fitting room: tap a garment to see it on the model.',
+      preview_pause: 'Pause preview',
+      work_note: 'Brand names, photos and prices belong to their owners. Not affiliated.',
       services_kicker: 'WHAT I DO',
       services_h: 'Services',
       s1_k: 'WEBSITES',
@@ -95,8 +100,6 @@
       a5: 'Yes. I stay available for changes and maintenance after the site goes live.',
       aria_language: 'Language',
       aria_menu: 'Menu',
-      aria_call: 'Call',
-      aria_email: 'Email',
       footer: '© <span id="year"></span> Studio Mu · Made by hand in the Netherlands',
       whatsappMessage: (name, email, message) => 'Hello, I’m ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
@@ -220,20 +223,10 @@
       nav_services: 'الخدمات',
       nav_process: 'طريقة العمل',
       nav_contact: 'تواصل',
-      h1: 'ستوديو <span>مو</span>',
-      eyebrow: 'ويب <span class="eyebrow-dot">·</span> ذكاء اصطناعي <span class="eyebrow-dot">·</span> العربية أولاً',
-      lead: 'أبني <b>مواقع ومنصات للشركات الناطقة بالعربية</b> بالكود، من الفكرة للإطلاق: مطاعم وعيادات ومتاجر وشركات صغيرة.',
-      rotatorWords: ['مواقع', 'متاجر', 'منصّات', 'أتمتة'],
-      cta_start: 'ابدأ مشروعك',
-      cta_work: 'شاهد الأعمال',
-      flip_hint: 'اضغط للقلب',
-      flip_role: 'مطوّر ويب · هولندا',
-      cap: 'ورشة الكود',
-      back_h: 'شو بعمل؟',
-      b1: 'مواقع تعريفية سريعة',
-      b2: 'متاجر ومنصات كاملة',
-      b3: 'أتمتة وذكاء اصطناعي',
-      b4: 'دعم بعد الإطلاق',
+      h1: 'ستوديو مو',
+      hero_sub: 'مواقع كلاسيكية وثلاثية الأبعاد، مبرمجة يدوياً',
+      hero_whatsapp: 'واتساب',
+      hero_drag: 'اسحب للتدوير',
       check_kicker: 'أداة مجانية · بدون تسجيل',
       check_h: 'افحص موقعك',
       check_lead: 'أدخل عنوان موقعك. تفتح الأداة صفحتك وتُجري 16 فحصًا للبحث والجوال والثقة والتواصل، ثم تعرض لك ما وجدته بالضبط.',
@@ -251,8 +244,21 @@
       check_whatsapp: 'أرسل التقرير عبر واتساب',
       work_kicker: 'أعمال مختارة',
       work_h: 'الأعمال',
-      vh_p: 'منصة هولندية لمقارنة التأمينات والطاقة واشتراكات الجوال.',
-      mai_p: 'منصة SaaS للتسويق بالذكاء الاصطناعي: خطط حملات، منشورات سوشيال، صور، ورسائل بريد تسويقية.',
+      compare_h: 'منصة مقارنة',
+      compare_alt: 'منصة المقارنة على الهاتف: البحث وفئات المقارنة',
+      compare_p: 'منصة هولندية لمقارنة التأمينات والطاقة واشتراكات الجوال.',
+      marketing_h: 'منصة تسويق بالذكاء الاصطناعي',
+      marketing_alt: 'منصة تسويق بالذكاء الاصطناعي: أدوات للحملات والمنشورات والصور ورسائل البريد',
+      marketing_p: 'منصة SaaS للتسويق بالذكاء الاصطناعي: خطط حملات، منشورات سوشيال، صور، ورسائل بريد تسويقية.',
+      badge_estates: 'موقع عقارات ثلاثي الأبعاد',
+      badge_store: 'متجر إلكتروني ثلاثي الأبعاد',
+      concept_tag: 'تصميم مقترح',
+      estate_h: 'موقع عقاري',
+      estate_p: 'موقع عقاري فيه معرض عقارات ثلاثي الأبعاد يدور، وبرج يُبنى أمامك أثناء التمرير.',
+      fashion_h: 'موقع أزياء نسائية',
+      fashion_p: 'متجر أزياء نسائية فيه غرفة قياس ثلاثية الأبعاد: اضغط على أي قطعة لتراها على العارضة.',
+      preview_pause: 'إيقاف المعاينة مؤقتًا',
+      work_note: 'أسماء العلامات التجارية والصور والأسعار ملك لأصحابها، ولا تربطني بهم أي علاقة رسمية.',
       services_kicker: 'ماذا أقدّم',
       services_h: 'الخدمات',
       s1_k: 'مواقع',
@@ -299,8 +305,6 @@
       a5: 'أكيد، بضل معك للتعديلات والصيانة بعد ما يطلع الموقع.',
       aria_language: 'اللغة',
       aria_menu: 'القائمة',
-      aria_call: 'اتصال',
-      aria_email: 'البريد الإلكتروني',
       footer: '© <span id="year"></span> Studio Mu · صُنع يدوياً في هولندا',
       whatsappMessage: (name, email, message) => 'مرحبا، أنا ' + name + ' (' + email + ')\n' + message,
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
@@ -426,20 +430,10 @@
       nav_services: 'Diensten',
       nav_process: 'Werkwijze',
       nav_contact: 'Contact',
-      h1: 'Studio <span>Mu</span>',
-      eyebrow: 'WEB <span class="eyebrow-dot">·</span> AI <span class="eyebrow-dot">·</span> ARABISCH EERST',
-      lead: 'Ik bouw <b>websites en platforms voor Arabischtalige bedrijven</b>, met de hand gecodeerd van idee tot lancering: restaurants, klinieken, winkels en kleine bedrijven.',
-      rotatorWords: ['Websites', 'Webshops', 'Platforms', 'Automatisering'],
-      cta_start: 'Start je project',
-      cta_work: 'Bekijk het werk',
-      flip_hint: 'TIK OM TE DRAAIEN',
-      flip_role: 'WEBONTWIKKELAAR · NL',
-      cap: 'De codewerkplaats',
-      back_h: 'Wat ik doe',
-      b1: 'Snelle bedrijfswebsites',
-      b2: 'Complete webshops en platforms',
-      b3: 'Automatisering en AI',
-      b4: 'Ondersteuning na de lancering',
+      h1: 'Studio Mu',
+      hero_sub: 'Klassieke en 3D-websites, met de hand gecodeerd',
+      hero_whatsapp: 'WhatsApp',
+      hero_drag: 'Sleep om te draaien',
       check_kicker: 'GRATIS TOOL · GEEN REGISTRATIE',
       check_h: 'Check je website',
       check_lead: 'Plak het adres van je website. De tool opent je pagina, doet 16 controles op vindbaarheid, mobiel, vertrouwen en contact, en laat precies zien wat er is gevonden.',
@@ -457,8 +451,21 @@
       check_whatsapp: 'Stuur rapport via WhatsApp',
       work_kicker: 'UITGELICHT WERK',
       work_h: 'Werk',
-      vh_p: 'Een Nederlands platform om verzekeringen, energie en mobiele abonnementen te vergelijken.',
-      mai_p: 'Een AI-marketing-SaaS: campagneplannen, social posts, afbeeldingen en marketingmails.',
+      compare_h: 'Vergelijkingsplatform',
+      compare_alt: 'Vergelijkingsplatform op een telefoon: zoeken en vergelijkingscategorieën',
+      compare_p: 'Een Nederlands platform om verzekeringen, energie en mobiele abonnementen te vergelijken.',
+      marketing_h: 'AI-marketingplatform',
+      marketing_alt: 'AI-marketingplatform: tools voor campagnes, social posts, afbeeldingen en e-mails',
+      marketing_p: 'Een AI-marketing-SaaS: campagneplannen, social posts, afbeeldingen en marketingmails.',
+      badge_estates: '3D-vastgoedwebsite',
+      badge_store: '3D-webshop',
+      concept_tag: 'Concept',
+      estate_h: 'Vastgoedwebsite',
+      estate_p: 'Een vastgoedwebsite met een draaiende 3D-galerij van panden en een woontoren die tijdens het scrollen verrijst.',
+      fashion_h: 'Website voor damesmode',
+      fashion_p: 'Een webshop voor damesmode met een 3D-paskamer: tik op een kledingstuk en zie het aan het model.',
+      preview_pause: 'Voorbeeld pauzeren',
+      work_note: 'Merknamen, foto’s en prijzen zijn van hun eigenaren. Ik ben niet aan deze merken verbonden.',
       services_kicker: 'WAT IK DOE',
       services_h: 'Diensten',
       s1_k: 'WEBSITES',
@@ -505,8 +512,6 @@
       a5: 'Ja. Ik blijf beschikbaar voor aanpassingen en onderhoud nadat de site live is.',
       aria_language: 'Taal',
       aria_menu: 'Menu',
-      aria_call: 'Bellen',
-      aria_email: 'E-mail',
       footer: '© <span id="year"></span> Studio Mu · Met de hand gemaakt in Nederland',
       whatsappMessage: (name, email, message) => 'Hallo, ik ben ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
@@ -626,7 +631,6 @@
   const root = document.documentElement;
   const langButtons = document.querySelectorAll('#lang-switch button');
   let currentLang = DEFAULT_LANG;
-  let rotatorTimer = null;
 
   // Canvas colors come from the stylesheet so the palette has a single source.
   const cssRgb = (name) => getComputedStyle(root).getPropertyValue(`--rgb-${name}`).trim();
@@ -635,12 +639,9 @@
   function revealEmail() {
     const address = window.SM_MAIL || '';
     if (!address) return;
-    const icon = document.getElementById('mail-icon');
     const text = document.getElementById('mail-text');
-    icon.href = `mailto:${address}`;
     text.href = `mailto:${address}`;
     text.textContent = address;
-    icon.classList.remove('is-hidden');
     text.classList.remove('is-hidden');
   }
 
@@ -656,34 +657,6 @@
       // Storage access throws in some private-browsing modes; the default language is fine.
     }
     return DEFAULT_LANG;
-  }
-
-  function startRotator(words) {
-    const box = document.getElementById('rotator');
-    const dots = document.getElementById('rotator-dots');
-    box.replaceChildren();
-    dots.replaceChildren();
-
-    words.forEach((word, i) => {
-      const wordEl = document.createElement('span');
-      wordEl.className = i === 0 ? 'rotator-word is-active' : 'rotator-word';
-      wordEl.textContent = word;
-      box.append(wordEl);
-
-      const dot = document.createElement('span');
-      dot.className = i === 0 ? 'rotator-dot is-active' : 'rotator-dot';
-      dots.append(dot);
-    });
-
-    let index = 0;
-    clearInterval(rotatorTimer);
-    rotatorTimer = setInterval(() => {
-      box.children[index].classList.remove('is-active');
-      dots.children[index].classList.remove('is-active');
-      index = (index + 1) % words.length;
-      box.children[index].classList.add('is-active');
-      dots.children[index].classList.add('is-active');
-    }, ROTATE_EVERY_MS);
   }
 
   function applyLanguage(lang) {
@@ -714,8 +687,6 @@
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
 
-    startRotator(strings.rotatorWords);
-
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {
@@ -734,12 +705,6 @@
     menu.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => menu.classList.remove('is-open'));
     });
-  }
-
-  // The whole card flips on tap; keyboard users reach the native hint button, whose click bubbles here.
-  function initFlipCard() {
-    const card = document.getElementById('flip-card');
-    card.addEventListener('click', () => card.classList.toggle('is-flipped'));
   }
 
   function startClock() {
@@ -773,7 +738,14 @@
     });
   }
 
+  // Sections already on screen are shown in this same pass, before any paint, so they never
+  // blink out and back in; the rest fade in as they scroll into view.
   function initReveal() {
+    const pending = [...document.querySelectorAll('.reveal')].filter((el) => {
+      if (el.getBoundingClientRect().top >= innerHeight) return true;
+      el.classList.add('is-visible');
+      return false;
+    });
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -782,68 +754,91 @@
         }
       });
     }, { threshold: 0.08 });
-    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    pending.forEach((el) => observer.observe(el));
   }
 
+  // Previews run only while on screen, so off-screen ones cost no bandwidth or battery,
+  // and never for visitors who asked for less motion.
+  function initPreviews() {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const previews = [...document.querySelectorAll('.preview')].map((box) => ({
+      video: box.querySelector('video'),
+      toggle: box.querySelector('.preview-toggle'),
+      visible: false,
+    }));
+
+    const sync = (preview) => {
+      const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
+      if (preview.visible && !pausedByVisitor && !reducedMotion.matches) {
+        // play() rejects when the browser blocks or interrupts playback; the poster is a fine fallback.
+        preview.video.play().catch(() => {});
+      } else {
+        preview.video.pause();
+      }
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const preview = previews.find((p) => p.video === entry.target);
+        preview.visible = entry.isIntersecting;
+        sync(preview);
+      });
+    }, { threshold: 0.25 });
+
+    previews.forEach((preview) => {
+      observer.observe(preview.video);
+      preview.toggle.addEventListener('click', () => {
+        const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
+        preview.toggle.setAttribute('aria-pressed', String(!pausedByVisitor));
+        sync(preview);
+      });
+    });
+
+    reducedMotion.addEventListener('change', () => {
+      previews.forEach((preview) => {
+        sync(preview);
+        // load() brings the poster back, so the card is truly still and not frozen mid-frame.
+        if (reducedMotion.matches) preview.video.load();
+      });
+    });
+  }
+
+  // Drawn once and left still: the hero laptop is the only moving thing near the top.
   function startSky(dpr) {
     const canvas = document.getElementById('sky-canvas');
     const ctx = canvas.getContext('2d');
     const colors = [cssRgb('cyan'), cssRgb('gold'), cssRgb('violet'), cssRgb('white')];
-    const particles = [];
-    let width = 0;
-    let height = 0;
-    let pointerX = 0;
-    let pointerY = 0;
+    // Fewer stars on small screens, so the sky looks as sparse there as on a desktop.
+    const stars = Array.from({ length: innerWidth < 600 ? 70 : 130 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 1.4 + 0.3,
+      alpha: Math.random() * 0.5 + 0.15,
+      color: colors[Math.floor(Math.random() * colors.length)],
+    }));
+    let pending = 0;
 
-    function resize() {
-      width = innerWidth;
-      height = innerHeight;
+    // Resizing a canvas clears it, so every resize draws the same stars again.
+    function draw() {
+      pending = 0;
+      const width = innerWidth;
+      const height = innerHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    addEventListener('resize', resize);
-
-    // Fewer stars on small screens keeps phones smooth.
-    const count = innerWidth < 600 ? 70 : 130;
-    for (let i = 0; i < count; i++) {
-      particles.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: Math.random() * 1.4 + 0.3,
-        speed: Math.random() * 0.00006 + 0.00002,
-        alpha: Math.random() * 0.5 + 0.15,
-        color: colors[Math.floor(Math.random() * colors.length)],
-        phase: Math.random() * 6,
-      });
-    }
-
-    addEventListener('pointermove', (event) => {
-      pointerX = event.clientX / width - 0.5;
-      pointerY = event.clientY / height - 0.5;
-    }, { passive: true });
-
-    // With reduced motion the sky is drawn once and then stays still.
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function frame(time) {
-      ctx.clearRect(0, 0, width, height);
-      particles.forEach((p) => {
-        p.y -= p.speed * 16;
-        if (p.y < -0.02) {
-          p.y = 1.02;
-          p.x = Math.random();
-        }
-        const twinkle = 0.6 + 0.4 * Math.sin(time * 0.001 + p.phase);
-        ctx.fillStyle = `rgba(${p.color},${p.alpha * twinkle})`;
+      stars.forEach((star) => {
+        ctx.fillStyle = `rgba(${star.color},${star.alpha})`;
         ctx.beginPath();
-        ctx.arc(p.x * width + pointerX * p.r * 16, p.y * height + pointerY * p.r * 16, p.r, 0, Math.PI * 2);
+        ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
         ctx.fill();
       });
-      if (!still) requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
+
+    draw();
+    // A drag-resize fires many events; one redraw per frame is plenty.
+    addEventListener('resize', () => {
+      if (!pending) pending = requestAnimationFrame(draw);
+    });
   }
 
   function drawSpirals(dpr) {
@@ -883,10 +878,10 @@
     button.addEventListener('click', () => applyLanguage(button.dataset.lang));
   });
   initMenu();
-  initFlipCard();
   startClock();
   initContactForm();
   initReveal();
+  initPreviews();
 
   const dpr = Math.min(devicePixelRatio || 1, 2);
   startSky(dpr);

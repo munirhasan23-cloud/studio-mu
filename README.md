@@ -17,6 +17,7 @@ js/site-check.js      Site check form and report
 netlify/functions/    Site check function and its modules
 scripts/              Tests and HTML fixtures
 assets/img/           Page images (WebP)
+assets/video/         Card preview videos (MP4)
 assets/logo/          Favicon
 og.jpg                Social preview image (1200×630)
 apple-touch-icon.png  iOS home-screen icon

@@ -1,0 +1,375 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { parse } from 'node-html-parser';
+import {
+  DEG_PER_PX, IDLE_MS, PITCH_LIMIT, REST, SWAY_DEG, SWAY_MAX_DEG_PER_S, TILT_DEG, createMotion,
+} from '../js/hero-motion.js';
+
+const tests = [];
+const FRAME = 16;
+
+function test(name, fn) {
+  tests.push({ name, fn });
+}
+
+// Steps the motion frame by frame from `from` to `to` (ms) and returns the last time used.
+function run(motion, from, to, onFrame = () => {}) {
+  let now = from;
+  while (now + FRAME <= to) {
+    now += FRAME;
+    motion.step(FRAME, now);
+    onFrame(motion.pose(), now);
+  }
+  return now;
+}
+
+// A quick throw to the right: three moves of `dx` px, one frame apart, then release.
+function fling(motion, start, dx) {
+  motion.pointerDown(start);
+  for (let i = 1; i <= 3; i += 1) motion.pointerMove(dx, 0, start + i * FRAME);
+  motion.pointerUp(start + 3 * FRAME);
+  return start + 3 * FRAME;
+}
+
+const angleGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
+const still = { autoRotate: false, tilt: false };
+
+/* ---------- Hero motion ---------- */
+
+test('motion: starts in the static pose of the stylesheet', () => {
+  const { yaw, pitch } = createMotion().pose();
+  assert.equal(yaw, REST.yaw);
+  assert.equal(pitch, REST.pitch);
+});
+
+test('motion: horizontal drag turns the laptop by a fixed angle per pixel', () => {
+  const motion = createMotion(still);
+  motion.pointerDown(0);
+  motion.pointerMove(100, 0, FRAME);
+  assert.equal(motion.pose().yaw, REST.yaw + 100 * DEG_PER_PX);
+});
+
+test('motion: moves without a pressed pointer are ignored', () => {
+  const motion = createMotion(still);
+  motion.pointerMove(300, 300, FRAME);
+  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
+});
+
+test('motion: vertical tilt stays within the pitch limit both ways', () => {
+  const motion = createMotion(still);
+  motion.pointerDown(0);
+  motion.pointerMove(0, -5000, FRAME);
+  assert.equal(motion.pose().pitch, PITCH_LIMIT);
+  motion.pointerMove(0, 10000, 2 * FRAME);
+  assert.equal(motion.pose().pitch, -PITCH_LIMIT);
+});
+
+test('motion: a throw keeps the tilt within the limit while it coasts', () => {
+  const motion = createMotion({ ...still, inertia: true });
+  motion.pointerDown(0);
+  for (let i = 1; i <= 3; i += 1) motion.pointerMove(0, -40, i * FRAME);
+  motion.pointerUp(3 * FRAME);
+  run(motion, 3 * FRAME, 3000, ({ pitch }) => assert.ok(Math.abs(pitch) <= PITCH_LIMIT));
+});
+
+test('motion: drag can turn a full 360 degrees and wraps without a jump', () => {
+  const motion = createMotion(still);
+  motion.pointerDown(0);
+  let previous = motion.pose().yaw;
+  let turned = 0;
+  for (let i = 1; i <= 120; i += 1) {
+    motion.pointerMove(10, 0, i * FRAME);
+    const { yaw } = motion.pose();
+    assert.ok(yaw >= -180 && yaw < 180, `yaw ${yaw} out of range`);
+    assert.ok(angleGap(yaw, previous) < 4, `jump from ${previous} to ${yaw}`);
+    turned += angleGap(yaw, previous);
+    previous = yaw;
+  }
+  assert.ok(turned >= 360, `turned only ${turned} degrees`);
+});
+
+test('motion: a throw coasts on, slows down and comes to a full stop', () => {
+  const motion = createMotion({ ...still, inertia: true });
+  const released = fling(motion, 0, 12);
+  const atRelease = motion.pose().yaw;
+  const steps = [];
+  let previous = atRelease;
+  run(motion, released, released + 4000, ({ yaw }) => {
+    steps.push(angleGap(yaw, previous));
+    previous = yaw;
+  });
+  assert.ok(angleGap(previous, atRelease) > 1, 'no coasting after release');
+  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i] <= steps[i - 1] + 1e-9, 'sped up while coasting');
+  assert.equal(steps.at(-1), 0);
+  assert.equal(motion.isSettled(), true);
+});
+
+test('motion: no coasting when inertia is off', () => {
+  const motion = createMotion({ ...still, inertia: false });
+  const released = fling(motion, 0, 12);
+  const atRelease = motion.pose().yaw;
+  run(motion, released, released + 1000);
+  assert.equal(motion.pose().yaw, atRelease);
+  assert.equal(motion.isSettled(), true);
+});
+
+test('motion: holding still before release leaves the laptop where it was put', () => {
+  const motion = createMotion({ ...still, inertia: true });
+  motion.pointerDown(0);
+  motion.pointerMove(40, 0, FRAME);
+  motion.pointerUp(FRAME + 300);
+  const atRelease = motion.pose().yaw;
+  run(motion, FRAME + 300, 2000);
+  assert.equal(motion.pose().yaw, atRelease);
+});
+
+const maxStep = SWAY_MAX_DEG_PER_S * (FRAME / 1000) + 1e-9;
+
+test('motion: idle sway swings between about -40 and 40 degrees, slowly', () => {
+  const motion = createMotion({ autoRotate: true, tilt: false });
+  let low = Infinity;
+  let high = -Infinity;
+  let previous = motion.pose().yaw;
+  run(motion, 0, 60000, ({ yaw }) => {
+    assert.ok(angleGap(yaw, previous) <= maxStep, `moved ${angleGap(yaw, previous)} in one frame`);
+    low = Math.min(low, yaw);
+    high = Math.max(high, yaw);
+    previous = yaw;
+  });
+  assert.ok(high <= SWAY_DEG && low >= -SWAY_DEG, `swayed from ${low} to ${high}`);
+  assert.ok(high > SWAY_DEG - 3 && low < -SWAY_DEG + 3, `swayed only from ${low} to ${high}`);
+});
+
+test('motion: after a drag to the back, the sway brings the screen gently back into view', () => {
+  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
+  motion.pointerDown(0);
+  motion.pointerMove(195 / DEG_PER_PX, 0, FRAME);
+  motion.pointerUp(1000);
+  const atRelease = motion.pose().yaw;
+  assert.ok(Math.abs(atRelease) > 150, `drag ended at ${atRelease}`);
+  const resumed = run(motion, 1000, 1000 + IDLE_MS);
+  assert.equal(motion.pose().yaw, atRelease);
+  let previous = atRelease;
+  const end = run(motion, resumed, resumed + 15000, ({ yaw }) => {
+    assert.ok(angleGap(yaw, previous) <= maxStep, 'swung back too fast');
+    previous = yaw;
+  });
+  run(motion, end, end + 20000, ({ yaw }) => assert.ok(Math.abs(yaw) <= SWAY_DEG, `left the sway range at ${yaw}`));
+});
+
+test('motion: idle sway stops while dragging', () => {
+  const motion = createMotion({ autoRotate: true, tilt: false });
+  run(motion, 0, 4000);
+  motion.pointerDown(4000);
+  const held = motion.pose().yaw;
+  run(motion, 4000, 9000);
+  assert.equal(motion.pose().yaw, held);
+});
+
+test('motion: idle sway resumes only 2 s after release, and eases in', () => {
+  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
+  motion.pointerDown(0);
+  motion.pointerMove(20, 0, FRAME);
+  motion.pointerUp(1000);
+  const atRelease = motion.pose().yaw;
+  const resumed = run(motion, 1000, 1000 + IDLE_MS);
+  assert.equal(motion.pose().yaw, atRelease, 'moved before the idle delay');
+  let first = null;
+  let previous = atRelease;
+  const speeds = [];
+  run(motion, resumed, resumed + 1500, ({ yaw }) => {
+    const moved = angleGap(yaw, previous);
+    if (moved > 0 && first === null) first = moved;
+    speeds.push(moved);
+    previous = yaw;
+  });
+  assert.ok(first !== null, 'never resumed');
+  assert.ok(first < speeds.at(-1), 'started at full speed instead of easing in');
+});
+
+test('motion: idle sway waits 2 s from the end of a throw, not from the release', () => {
+  const motion = createMotion({ autoRotate: true, inertia: true, tilt: false });
+  const released = fling(motion, 0, 12);
+  let stopped = released;
+  let previous = motion.pose().yaw;
+  run(motion, released, released + 3000, ({ yaw }, now) => {
+    if (angleGap(yaw, previous) > 0) stopped = now;
+    previous = yaw;
+  });
+  assert.ok(stopped > released + 200, 'throw never coasted');
+  const settled = motion.pose().yaw;
+  const resumed = run(motion, released + 3000, stopped + IDLE_MS);
+  assert.equal(motion.pose().yaw, settled);
+  run(motion, resumed, resumed + 1000);
+  assert.notEqual(motion.pose().yaw, settled);
+});
+
+test('motion: with auto rotation off the laptop never moves by itself', () => {
+  const motion = createMotion(still);
+  run(motion, 0, 20000);
+  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
+  assert.equal(motion.isSettled(), true);
+});
+
+test('motion: a long gap between frames moves no more than a normal frame', () => {
+  const motion = createMotion({ autoRotate: true, tilt: false });
+  run(motion, 0, 5000);
+  const before = motion.pose().yaw;
+  motion.step(60000, 65000);
+  assert.ok(angleGap(motion.pose().yaw, before) <= SWAY_MAX_DEG_PER_S * 0.05 + 1e-9);
+});
+
+test('motion: mouse tilt eases toward the pointer and stays within its range', () => {
+  const motion = createMotion({ autoRotate: false, tilt: true });
+  motion.setTilt(5, -5);
+  let previous = motion.pose().yaw;
+  run(motion, 0, 3000, ({ yaw, pitch }) => {
+    assert.ok(yaw >= previous - 1e-9, 'tilt went back');
+    assert.ok(yaw <= REST.yaw + TILT_DEG + 1e-9 && Math.abs(pitch) <= PITCH_LIMIT);
+    previous = yaw;
+  });
+  assert.equal(motion.pose().yaw, REST.yaw + TILT_DEG);
+  assert.equal(motion.pose().pitch, REST.pitch + TILT_DEG);
+  assert.equal(motion.isSettled(), true);
+  motion.setTilt(0, 0);
+  run(motion, 3000, 6000);
+  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
+});
+
+test('motion: mouse tilt does nothing when it is off', () => {
+  const motion = createMotion(still);
+  motion.setTilt(1, 1);
+  run(motion, 0, 2000);
+  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
+});
+
+test('motion: switching modes keeps the current pose and drops a running throw', () => {
+  const motion = createMotion({ ...still, inertia: true });
+  fling(motion, 0, 12);
+  const atSwitch = motion.pose().yaw;
+  motion.configure({ autoRotate: false, tilt: false, inertia: false });
+  run(motion, 3 * FRAME, 2000);
+  assert.equal(motion.pose().yaw, atSwitch);
+});
+
+/* ---------- Markup and translations ---------- */
+
+const readText = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+const html = readText('index.html');
+const page = parse(html);
+const LANGS = ['en', 'ar', 'nl'];
+
+// main.js is a browser script, so only its translations object is cut out and evaluated.
+// The cut relies on the object closing on a line of its own; if that changes, this fails loudly.
+function translationsSource() {
+  const source = readText('js/main.js');
+  const start = source.indexOf('const translations = {');
+  const end = source.indexOf('\n  };\n', start);
+  assert.ok(start >= 0 && end > start, 'translations object not found in js/main.js');
+  return source.slice(start + 'const translations = '.length, end + '\n  }'.length);
+}
+const translationsText = translationsSource();
+const translations = vm.runInNewContext(`(${translationsText})`);
+
+// Changing these is an SEO decision, so a test has to be updated on purpose.
+const TITLE = {
+  en: 'Studio Mu | Websites & AI for Arabic-speaking businesses',
+  ar: 'ستوديو مو | مواقع وذكاء اصطناعي للشركات الناطقة بالعربية',
+  nl: 'Studio Mu | Websites & AI voor Arabischtalige bedrijven',
+};
+const DESCRIPTION = 'Fast websites, platforms and AI automation for Arabic-speaking businesses, in Arabic, English and Dutch. Based in the Netherlands.';
+
+// The Work section describes sites by type; client and brand names stay off the homepage.
+// Plain "Munir" is the owner's name and stays allowed.
+const CLIENT_NAMES = [/sarthak/i, /satvik/i, /vergelijk[\s_-]*hulper/i, /munir[\s_-]*ai/i];
+
+test('markup: no client names in index.html or the translations', () => {
+  const found = [];
+  for (const [where, text] of [['index.html', html], ['translations', translationsText]]) {
+    for (const name of CLIENT_NAMES) {
+      const match = text.match(name);
+      if (match) found.push(`${where}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
+// The real estate and fashion concepts show client names inside their media. The repo root is
+// published, so an unlinked file in assets is still downloadable: these must stay out entirely.
+const REMOVED_CONCEPT_MEDIA = [
+  'assets/video/real-estate-3d-preview.mp4', 'assets/img/work-real-estate.webp',
+  'assets/video/fashion-3d-preview.mp4', 'assets/img/work-fashion-store.webp',
+];
+
+test('markup: the removed concept media are neither in assets nor linked from the page', () => {
+  for (const file of REMOVED_CONCEPT_MEDIA) {
+    assert.ok(!html.includes(file), `${file} is still linked from index.html`);
+    assert.ok(!existsSync(new URL(`../${file}`, import.meta.url)), `${file} is back in assets`);
+  }
+  assert.equal(page.querySelectorAll('#work .card').length, 2);
+});
+
+test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
+  const missing = [];
+  for (const attr of ['data-t', 'data-tp', 'data-ta']) {
+    for (const el of page.querySelectorAll(`[${attr}]`)) {
+      const key = el.getAttribute(attr);
+      for (const lang of LANGS) {
+        if (typeof translations[lang][key] !== 'string') missing.push(`${lang}.${key} (${attr})`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});
+
+test('markup: EN, AR and NL have the same translation keys', () => {
+  const keys = LANGS.map((lang) => Object.keys(translations[lang]).sort());
+  assert.deepEqual(keys[1], keys[0], 'AR differs from EN');
+  assert.deepEqual(keys[2], keys[0], 'NL differs from EN');
+});
+
+test('markup: the page has one h1, and it is in the hero', () => {
+  assert.equal(page.querySelectorAll('h1').length, 1);
+  assert.equal(page.querySelectorAll('.hero h1').length, 1);
+});
+
+test('markup: title and meta description are unchanged', () => {
+  assert.equal(page.querySelector('title').text, TITLE.en);
+  assert.equal(page.querySelector('meta[name="description"]').getAttribute('content'), DESCRIPTION);
+  for (const lang of LANGS) assert.equal(translations[lang].title, TITLE[lang], `${lang} title`);
+});
+
+test('markup: no inline style attributes or inline event handlers', () => {
+  const offenders = page.querySelectorAll('*')
+    .flatMap((el) => Object.keys(el.attributes)
+      .filter((name) => name === 'style' || name.startsWith('on'))
+      .map((name) => `<${el.rawTagName} ${name}>`));
+  assert.deepEqual(offenders, []);
+});
+
+test('markup: every video waits with preload="none"', () => {
+  const videos = page.querySelectorAll('video');
+  assert.ok(videos.length > 0, 'no videos found');
+  for (const video of videos) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
+});
+
+test('markup: every image has alt, width, height and lazy loading', () => {
+  for (const img of page.querySelectorAll('img')) {
+    for (const attr of ['alt', 'width', 'height']) assert.ok(img.hasAttribute(attr), `${img.getAttribute('src')} lacks ${attr}`);
+    assert.equal(img.getAttribute('loading'), 'lazy', img.getAttribute('src'));
+  }
+});
+
+let failed = 0;
+for (const { name, fn } of tests) {
+  try {
+    fn();
+    process.stdout.write(`ok   ${name}\n`);
+  } catch (err) {
+    failed += 1;
+    process.stdout.write(`FAIL ${name}\n     ${String(err && err.stack || err).split('\n').join('\n     ')}\n`);
+  }
+}
+process.stdout.write(`\n${tests.length - failed} passed, ${failed} failed\n`);
+process.exitCode = failed ? 1 : 0;

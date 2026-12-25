@@ -35,6 +35,7 @@
 <script src="js/mail.js" defer></script>
 <script src="js/site-check.js" defer></script>
 <script src="js/main.js" defer></script>
+<script type="module" src="js/hero-3d.js"></script>
 </head>
 <body>
 <canvas class="sky-canvas" id="sky-canvas" aria-hidden="true"></canvas><div class="grid-bg" aria-hidden="true"></div>
@@ -51,33 +52,64 @@
 <div class="mobile-menu" id="mobile-menu"><a href="#check" data-t="nav_check">Free check</a><a href="#work" data-t="nav_work">Work</a><a href="#services" data-t="nav_services">Services</a><a href="#process" data-t="nav_process">Process</a><a href="#contact" data-t="nav_contact">Contact</a></div>
 
 <main id="top">
-<section class="hero"><div class="container">
-  <div>
-    <div class="eyebrow" data-t="eyebrow">WEB <span class="eyebrow-dot">·</span> AI <span class="eyebrow-dot">·</span> ARABIC FIRST</div>
-    <h1 data-t="h1">Studio <span>Mu</span></h1>
-    <p class="lead" data-t="lead">I build <b>websites and platforms for Arabic-speaking businesses</b>, coded by hand from idea to launch: restaurants, clinics, shops and small companies.</p>
-    <div class="rotator" id="rotator" aria-live="off"></div>
-    <div class="rotator-dots" id="rotator-dots"></div>
-    <div class="cta">
-      <a class="btn btn-gold" href="#contact"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="cta_start">Start your project</span></a>
-      <a class="btn" href="#work"><span data-t="cta_work">See the work</span><svg class="icon-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+<section class="hero"><div class="container hero-grid">
+  <div class="hero-copy">
+    <h1 data-t="h1">Studio Mu</h1>
+    <p class="hero-sub" data-t="hero_sub">Classic and 3D websites, coded by hand</p>
+    <span class="hero-rule" aria-hidden="true"></span>
+    <div class="hero-actions">
+      <a class="btn btn-cyan" href="https://wa.me/31617789766" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span data-t="hero_whatsapp">WhatsApp</span></a>
+      <a class="btn btn-quiet" href="#check"><span data-t="nav_check">Free check</span><svg class="icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     </div>
   </div>
-  <div>
-    <div class="flip-card"><div class="flip-card-inner" id="flip-card">
-      <div class="flip-face flip-front"><span class="corner corner-top"></span><span class="corner corner-bottom"></span><button class="flip-hint" type="button" data-t="flip_hint">TAP TO FLIP</button>
-        <img src="assets/img/hero-desk.webp" alt="Developer desk: laptop and a cup of tea" width="640" height="833">
-        <div class="flip-caption"><small data-t="flip_role">WEB DEVELOPER · NL</small><span data-t="cap">The code workshop</span></div></div>
-      <div class="flip-face flip-back"><p class="flip-back-title" data-t="back_h">What I do</p>
-        <ul><li data-t="b1">Fast business websites</li><li data-t="b2">Full stores and platforms</li><li data-t="b3">Automation and AI</li><li data-t="b4">Support after launch</li></ul>
-        <div class="flip-badges"><span class="chip">REACT</span><span class="chip chip-gold">NEXT.JS</span><span class="chip chip-violet">SUPABASE</span></div></div>
-    </div></div>
-    <div class="social-links">
-      <a class="icon-button" href="https://wa.me/31617789766" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></a>
-      <a class="icon-button" href="tel:+31617789766" aria-label="Call" data-ta="aria_call"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg></a>
-      <a class="icon-button is-hidden" id="mail-icon" aria-label="Email" data-ta="aria_email"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></a>
-      <a class="icon-button" href="https://github.com/munirhasan23-cloud" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-6-2m12 4v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.600 11.600 0 0 0-6 0C6.500 3.900 5.500 4.200 5.500 4.200a4.300 4.300 0 0 0-.1 3.200A4.600 4.600 0 0 0 4 10.600c0 4.700 2.800 5.700 5.500 6A2.800 2.800 0 0 0 8.700 18.800V22"/></svg></a>
+  <div class="hero-stage" id="hero-stage" aria-hidden="true">
+    <div class="laptop-scene">
+      <div class="laptop" id="laptop">
+        <div class="laptop-base">
+          <div class="face face-top"><span class="laptop-keys"></span><span class="laptop-trackpad"></span></div>
+          <div class="face face-bottom"></div>
+          <div class="face face-front"></div>
+          <div class="face face-back"></div>
+          <div class="face face-left"></div>
+          <div class="face face-right"></div>
+        </div>
+        <div class="laptop-lid">
+          <div class="face face-front laptop-screen"><div class="editor" dir="ltr"><div class="editor-bar"><span class="editor-dot"></span><span class="editor-dot"></span><span class="editor-dot"></span><span class="editor-tab">hero-3d.js</span></div>
+            <div class="editor-body"><div class="editor-scroll"><div class="editor-lines">
+              <span class="code-line"><span class="ln">49</span><span class="code"><span class="tok-k">function</span> <span class="tok-f">tick</span>(now) {</span></span>
+              <span class="code-line"><span class="ln">50</span><span class="code">  frame = <span class="tok-n">0</span>;</span></span>
+              <span class="code-line"><span class="ln">51</span><span class="code">  motion.<span class="tok-f">step</span>(now - last, now);</span></span>
+              <span class="code-line"><span class="ln">52</span><span class="code">  last = now;</span></span>
+              <span class="code-line"><span class="ln">53</span><span class="code">  <span class="tok-f">render</span>();</span></span>
+              <span class="code-line"><span class="ln">54</span><span class="code">  <span class="tok-k">if</span> (!running || motion.<span class="tok-f">isSettled</span>()) <span class="tok-k">return</span>;</span></span>
+              <span class="code-line"><span class="ln">55</span><span class="code">  frame = <span class="tok-f">requestAnimationFrame</span>(tick);</span></span>
+              <span class="code-line"><span class="ln">56</span><span class="code">}</span></span>
+              <span class="code-line"><span class="ln">57</span><span class="code"></span></span>
+              <span class="code-line"><span class="ln">58</span><span class="code"><span class="tok-k">function</span> <span class="tok-f">wake</span>() {</span></span>
+              <span class="code-line"><span class="ln">59</span><span class="code">  <span class="tok-k">if</span> (frame || !running) <span class="tok-k">return</span>;</span></span>
+              <span class="code-line"><span class="ln">60</span><span class="code">  last = performance.<span class="tok-f">now</span>();</span></span>
+              <span class="code-line"><span class="ln">61</span><span class="code">  frame = <span class="tok-f">requestAnimationFrame</span>(tick);</span></span>
+              <span class="code-line"><span class="ln">62</span><span class="code">}</span></span>
+              <span class="code-line"><span class="ln">63</span><span class="code"></span></span>
+              <span class="code-line"><span class="ln">64</span><span class="code"><span class="tok-k">function</span> <span class="tok-f">endDrag</span>(event) {</span></span>
+              <span class="code-line"><span class="ln">65</span><span class="code">  <span class="tok-k">if</span> (event.pointerId !== dragId) <span class="tok-k">return</span>;</span></span>
+              <span class="code-line"><span class="ln">66</span><span class="code">  dragId = <span class="tok-k">null</span>;</span></span>
+              <span class="code-line"><span class="ln">67</span><span class="code">  motion.<span class="tok-f">pointerUp</span>(event.timeStamp);</span></span>
+              <span class="code-line"><span class="ln">68</span><span class="code">  stage.classList.<span class="tok-f">remove</span>(<span class="tok-s">'is-dragging'</span>);</span></span>
+              <span class="code-line"><span class="ln">69</span><span class="code">  <span class="tok-f">wake</span>();</span></span>
+              <span class="code-line"><span class="ln">70</span><span class="code">}</span></span>
+            </div><span class="editor-mask"></span><span class="editor-idle"></span></div></div>
+          </div></div>
+          <div class="face face-back laptop-cover"><svg class="wordmark" viewBox="0 0 220 60" dir="ltr"><text x="110" y="41" text-anchor="middle">Studio <tspan>Mu</tspan></text></svg></div>
+          <div class="face face-top"></div>
+          <div class="face face-bottom"></div>
+          <div class="face face-left"></div>
+          <div class="face face-right"></div>
+        </div>
+      </div>
+      <div class="float-phone"><video class="phone-video" src="assets/video/hero-phone-preview.webm" poster="assets/img/hero-phone-preview.webp" width="384" height="832" muted loop playsinline preload="none"></video></div>
     </div>
+    <p class="hero-drag-hint" data-t="hero_drag">Drag to turn</p>
   </div>
 </div></section>
 
@@ -122,9 +154,10 @@
 <section class="section" id="work"><div class="container reveal">
   <div class="kicker" data-t="work_kicker">FEATURED WORK</div><h2 data-t="work_h">Work</h2>
   <div class="card-grid card-grid-2">
-    <article class="card accent-gold"><div class="card-media"><img src="assets/img/work-vergelijkhulper.webp" alt="VergelijkHulper" width="620" height="988" loading="lazy" decoding="async"></div><h3>VergelijkHulper</h3><p data-t="vh_p">A Dutch platform for comparing insurance, energy and mobile plans.</p><div class="tag-list"><span class="tag">Web</span><span class="tag">NL</span></div></article>
-    <article class="card accent-violet"><div class="card-media card-media-wide"><img src="assets/img/work-munir-ai.webp" alt="Munir AI" width="1000" height="433" loading="lazy" decoding="async"></div><h3>Munir AI</h3><p data-t="mai_p">An AI marketing SaaS: campaign plans, social posts, images and marketing emails.</p><div class="tag-list"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Supabase</span><span class="tag">Claude API</span></div></article>
+    <article class="card accent-gold"><div class="card-media"><img src="assets/img/work-comparison-platform.webp" alt="Comparison platform on a phone: search and comparison categories" data-ta="compare_alt" width="620" height="988" loading="lazy" decoding="async"></div><h3 data-t="compare_h">Comparison platform</h3><p data-t="compare_p">A Dutch platform for comparing insurance, energy and mobile plans.</p><div class="tag-list"><span class="tag">Web</span><span class="tag">NL</span></div></article>
+    <article class="card accent-violet"><div class="card-media card-media-wide"><img src="assets/img/work-marketing-platform.webp" alt="AI marketing platform: tools for campaigns, social posts, images and emails" data-ta="marketing_alt" width="1000" height="433" loading="lazy" decoding="async"></div><h3 data-t="marketing_h">AI marketing platform</h3><p data-t="marketing_p">An AI marketing SaaS: campaign plans, social posts, images and marketing emails.</p><div class="tag-list"><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Supabase</span><span class="tag">Claude API</span></div></article>
   </div>
+  <p class="work-note" data-t="work_note">Brand names, photos and prices belong to their owners. Not affiliated.</p>
 </div></section>
 
 <div class="divider" aria-hidden="true"><canvas class="divider-canvas"></canvas></div>
