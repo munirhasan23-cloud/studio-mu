@@ -295,6 +295,20 @@ test('markup: no client names in index.html or the translations', () => {
   assert.deepEqual(found, []);
 });
 
+// The site speaks as Studio Mu, so no personal name belongs in the page or its translations.
+const PERSONAL_NAMES = [/munir/i, /منير/];
+
+test('markup: no personal name in index.html or the translations', () => {
+  const found = [];
+  for (const [where, text] of [['index.html', html], ['translations', translationsText]]) {
+    for (const name of PERSONAL_NAMES) {
+      const match = text.match(name);
+      if (match) found.push(`${where}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(found, []);
+});
+
 // The concept videos and the first fashion still show client names. The repo root is published,
 // so an unlinked file in assets is still downloadable: these must stay out entirely.
 const REMOVED_CONCEPT_MEDIA = [
