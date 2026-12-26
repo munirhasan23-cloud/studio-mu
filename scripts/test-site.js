@@ -295,11 +295,12 @@ test('markup: no client names in index.html or the translations', () => {
   assert.deepEqual(found, []);
 });
 
-// The real estate and fashion concepts show client names inside their media. The repo root is
-// published, so an unlinked file in assets is still downloadable: these must stay out entirely.
+// The concept videos and the first fashion still show client names. The repo root is published,
+// so an unlinked file in assets is still downloadable: these must stay out entirely.
 const REMOVED_CONCEPT_MEDIA = [
-  'assets/video/real-estate-3d-preview.mp4', 'assets/img/work-real-estate.webp',
-  'assets/video/fashion-3d-preview.mp4', 'assets/img/work-fashion-store.webp',
+  'assets/video/real-estate-3d-preview.mp4',
+  'assets/video/fashion-3d-preview.mp4',
+  'assets/img/work-fashion-store.webp',
 ];
 
 test('markup: the removed concept media are neither in assets nor linked from the page', () => {
@@ -307,7 +308,15 @@ test('markup: the removed concept media are neither in assets nor linked from th
     assert.ok(!html.includes(file), `${file} is still linked from index.html`);
     assert.ok(!existsSync(new URL(`../${file}`, import.meta.url)), `${file} is back in assets`);
   }
-  assert.equal(page.querySelectorAll('#work .card').length, 2);
+});
+
+test('markup: the Work section has four cards, each with a still image', () => {
+  const cards = page.querySelectorAll('#work .card');
+  assert.equal(cards.length, 4);
+  for (const card of cards) {
+    assert.equal(card.querySelectorAll('.card-media img').length, 1, card.querySelector('h3').text);
+    assert.equal(card.querySelectorAll('video').length, 0, card.querySelector('h3').text);
+  }
 });
 
 test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
