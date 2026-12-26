@@ -337,6 +337,17 @@ test('markup: the Work section has four cards, each with one image in a monitor 
   assert.equal(page.querySelectorAll('#work video').length, 0);
 });
 
+// No badge row sits between screen and title, so the four titles share one line in the grid.
+test('markup: the Work cards carry no Concept badge and every title follows its monitor', () => {
+  for (const card of page.querySelectorAll('#work .card')) {
+    const tags = card.querySelectorAll('.tag').map((tag) => tag.text);
+    assert.ok(!tags.some((tag) => /concept|تصميم مقترح/i.test(tag)), card.querySelector('h3').text);
+    assert.deepEqual(card.childNodes.filter((n) => n.nodeType === 1).slice(0, 2).map((n) => n.tagName), ['DIV', 'H3']);
+    assert.ok(card.childNodes.find((n) => n.nodeType === 1).classList.contains('monitor'));
+  }
+  for (const lang of LANGS) assert.equal(translations[lang].concept_tag, undefined, `${lang}.concept_tag is still there`);
+});
+
 test('markup: the comparison screen stays still and the other three scroll', () => {
   const scrolling = page.querySelectorAll('#work .monitor').map((m) => m.classList.contains('monitor-scroll'));
   assert.deepEqual(scrolling, [false, true, true, true]);

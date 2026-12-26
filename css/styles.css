@@ -1254,11 +1254,6 @@ html[dir='rtl'] .icon-arrow {
   display: none;
 }
 
-/* Badges open the card, so they take the spacing the h3 would otherwise have */
-.card-badges {
-  margin-block: 0 14px;
-}
-
 .work-note {
   margin-top: 18px;
   color: var(--color-muted);
@@ -1913,7 +1908,7 @@ html[lang='ar'] .logo {
 }
 
 /* The mono font has no Arabic letters and its fallback stretches them */
-html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .check-panel .tag, .card-badges .tag, label) {
+html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .check-panel .tag, label) {
   font-family: var(--font-body);
 }
 
