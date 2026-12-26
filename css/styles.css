@@ -55,6 +55,9 @@
   --dur-600: .6s;
   --dur-800: .8s;
   --dur-900: .9s;
+  /* Work screens scroll at about the same pace, so the taller page gets more time */
+  --dur-8000: 8s;
+  --dur-11000: 11s;
   --dur-stagger: .09s;
 }
 
@@ -1137,27 +1140,78 @@ html[dir='rtl'] .icon-arrow {
   font-size: 16px;
 }
 
-/* Grid gives the image a definite box, so its 100% height resolves against the aspect-ratio */
-.card-media {
-  display: grid;
-  border-radius: 18px;
-  margin-bottom: 20px;
-  border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
-  overflow: hidden;
+/* A desktop monitor in the hero laptop's aluminium: bezel with a deeper chin, then neck and foot.
+   The bottom margin leaves room for the stand, which hangs below the bezel. */
+.monitor {
+  --stand-neck: 16px;
+  --stand-foot: 6px;
+  position: relative;
+  padding: 2.4% 2.4% 4.8%;
+  margin-block-end: calc(var(--stand-neck) + var(--stand-foot) + 22px);
+  border: 1px solid rgba(var(--rgb-white), .4);
+  border-radius: 14px;
+  background: linear-gradient(160deg, var(--color-alu-light), var(--color-alu));
+}
+
+/* Both stand parts are inset from both sides, so they stay centred in RTL without a transform */
+.monitor::before,
+.monitor::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 100%;
+}
+
+.monitor::before {
+  inset-inline: 44%;
+  height: var(--stand-neck);
+  background: linear-gradient(180deg, var(--color-alu-dark), var(--color-alu));
+}
+
+.monitor::after {
+  inset-inline: 33%;
+  margin-block-start: var(--stand-neck);
+  height: var(--stand-foot);
+  border-radius: 3px 3px 2px 2px;
+  background: linear-gradient(180deg, var(--color-alu-light), var(--color-alu));
+}
+
+/* The size is fixed by the aspect ratio, so a tall page inside can never shift the layout.
+   Size containment lets the scroll distance be measured against the screen in cqh. */
+.monitor-screen {
   aspect-ratio: 16 / 10;
+  container-type: size;
+  overflow: hidden;
+  border: 1px solid rgba(var(--rgb-black), .35);
+  border-radius: 4px;
+  background: var(--color-bg);
 }
 
-.card-media :is(img, video) {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
+.monitor-page {
   display: block;
+  width: 100%;
+  height: auto;
+  transition: transform var(--dur-900) cubic-bezier(.2, .7, .2, 1);
 }
 
-/* Wide screenshots show their top-right corner, where the product UI is */
-.card-media-wide img {
-  object-position: 100% 0;
+/* A phone screenshot keeps its own width rather than being scaled up to fill the screen.
+   Its top edge cuts a sentence in half, so the still view opens just above the search box. */
+.monitor-still {
+  width: auto;
+  max-width: 100%;
+  margin-inline: auto;
+  translate: 0 -11%;
+}
+
+/* Only a real mouse scrolls the page, and only for visitors who accept motion */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card:hover .monitor-scroll .monitor-page {
+    transform: translateY(calc(100cqh - 100%));
+    transition: transform var(--dur-8000) cubic-bezier(.45, 0, .55, 1);
+  }
+
+  .card:hover .monitor-long .monitor-page {
+    transition-duration: var(--dur-11000);
+  }
 }
 
 .tag-list {
@@ -1882,6 +1936,8 @@ html[lang='ar'] :is(.kicker, .service-kicker, .location-name, .hero-drag-hint, .
     --dur-600: 0s;
     --dur-800: 0s;
     --dur-900: 0s;
+    --dur-8000: 0s;
+    --dur-11000: 0s;
   }
 
   /* Previews never play here, so there is nothing to pause */

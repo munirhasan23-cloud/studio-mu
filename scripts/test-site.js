@@ -324,13 +324,80 @@ test('markup: the removed concept media are neither in assets nor linked from th
   }
 });
 
-test('markup: the Work section has four cards, each with a still image', () => {
+test('markup: the Work section has four cards, each with one image in a monitor and no video', () => {
   const cards = page.querySelectorAll('#work .card');
   assert.equal(cards.length, 4);
   for (const card of cards) {
-    assert.equal(card.querySelectorAll('.card-media img').length, 1, card.querySelector('h3').text);
-    assert.equal(card.querySelectorAll('video').length, 0, card.querySelector('h3').text);
+    const title = card.querySelector('h3').text;
+    assert.equal(card.querySelectorAll('.monitor').length, 1, title);
+    assert.equal(card.querySelectorAll('img').length, 1, title);
+    assert.equal(card.querySelectorAll('.monitor > .monitor-screen > img.monitor-page').length, 1, title);
+    assert.equal(card.querySelectorAll('video').length, 0, title);
   }
+  assert.equal(page.querySelectorAll('#work video').length, 0);
+});
+
+test('markup: the comparison screen stays still and the other three scroll', () => {
+  const scrolling = page.querySelectorAll('#work .monitor').map((m) => m.classList.contains('monitor-scroll'));
+  assert.deepEqual(scrolling, [false, true, true, true]);
+  assert.equal(page.querySelectorAll('#work .monitor-still').length, 1);
+  assert.equal(page.querySelector('#work .monitor-still').getAttribute('src'), 'assets/img/work-comparison-platform.webp');
+});
+
+// The screens react to a mouse only; an extra tab stop would lead keyboard users nowhere.
+test('markup: the Work section adds no tab stops', () => {
+  assert.equal(page.querySelectorAll('#work [tabindex]').length, 0);
+});
+
+// Reads the chunk list and frame size of a lossy WebP.
+function webpInfo(path) {
+  const buf = readFileSync(new URL(`../${path}`, import.meta.url));
+  assert.equal(buf.toString('ascii', 0, 4), 'RIFF', path);
+  assert.equal(buf.toString('ascii', 8, 12), 'WEBP', path);
+  const chunks = [];
+  let size = null;
+  for (let at = 12; at + 8 <= buf.length;) {
+    const id = buf.toString('ascii', at, at + 4);
+    const length = buf.readUInt32LE(at + 4);
+    chunks.push(id);
+    if (id === 'VP8 ') size = { width: buf.readUInt16LE(at + 14) & 0x3fff, height: buf.readUInt16LE(at + 16) & 0x3fff };
+    at += 8 + length + (length & 1);
+  }
+  return { chunks, size };
+}
+
+// Matching sizes let the browser reserve the box before the image loads. A lone VP8 chunk means
+// no EXIF, XMP or colour profile travels with the screenshots.
+test('markup: Work images carry no metadata and their width and height match the file', () => {
+  for (const img of page.querySelectorAll('#work img')) {
+    const src = img.getAttribute('src');
+    const { chunks, size } = webpInfo(src);
+    assert.deepEqual(chunks, ['VP8 '], src);
+    assert.deepEqual([Number(img.getAttribute('width')), Number(img.getAttribute('height'))], [size.width, size.height], src);
+  }
+});
+
+const css = readText('css/styles.css');
+
+// Returns the body of the first block that opens with `prelude`, braces matched.
+function cssBlock(prelude) {
+  const start = css.indexOf(`${prelude} {`);
+  assert.ok(start >= 0, `${prelude} not found in css/styles.css`);
+  let depth = 0;
+  for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+    if (css[i] === '{') depth += 1;
+    if (css[i] === '}' && (depth -= 1) === 0) return { start, end: i };
+  }
+  throw new Error(`${prelude} is never closed`);
+}
+
+test('styles: the screen scroll exists only for a mouse and without reduced motion', () => {
+  const query = cssBlock('@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  const scrolls = [...css.matchAll(/translateY\(calc\(100cqh - 100%\)\)/g)].map((m) => m.index);
+  assert.ok(scrolls.length > 0, 'the screen scroll is missing');
+  for (const at of scrolls) assert.ok(at > query.start && at < query.end, 'a screen scroll sits outside the media query');
+  const screen = cssBlock('.monitor-page');
+  assert.match(css.slice(screen.start, screen.end), /transition: transform /, 'the page should only animate transform');
 });
 
 test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
