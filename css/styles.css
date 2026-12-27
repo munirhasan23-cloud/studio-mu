@@ -1680,10 +1680,10 @@ footer {
   margin-top: 20px;
 }
 
+/* A plain block, not flex: loose text in a flex box becomes an anonymous item, which an iPhone
+   showed left-aligned in Arabic; text-align: start follows the page direction in every engine */
 .check-status {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+  text-align: start;
   margin-top: 14px;
   color: var(--color-text);
   font-size: 16px;
@@ -1700,7 +1700,9 @@ footer {
 
 .check-status.is-loading::before {
   content: '';
-  flex: none;
+  display: inline-block;
+  vertical-align: -2px;
+  margin-inline-end: 10px;
   width: 16px;
   height: 16px;
   border-radius: 50%;

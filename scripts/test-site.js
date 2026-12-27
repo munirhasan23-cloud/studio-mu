@@ -424,14 +424,77 @@ test('styles: the hero stage clips 20 px out through real padding, not a clip ma
   assert.match(css.slice(...Object.values(cssBlock('.hero-drag-hint'))), /inset-inline: var\(--stage-bleed\);/);
 });
 
-// Phones translate the page on their own; brand names, the switch, code and the address must survive it.
-test('markup: only the logo, language switch, laptop code, lid wordmark and email are kept from translation', () => {
-  const kept = page.querySelectorAll('[translate]');
-  assert.ok(kept.every((el) => el.getAttribute('translate') === 'no'));
-  const key = (el) => (el.id ? `#${el.id}` : `.${el.classList.value.join('.')}`);
-  assert.deepEqual(kept.map(key), ['.logo', '#lang-switch', '.editor', '.face.face-back.laptop-cover', '#mail-text']);
-  assert.ok(page.querySelector('.laptop-cover .wordmark'), 'the wordmark sits inside the kept face');
-  for (const tag of ['html', 'body', 'main']) assert.equal(page.querySelector(tag)?.getAttribute('translate'), undefined);
+// The site has its own EN, AR and NL; a browser translating the Arabic text as if it were English turns it into nonsense.
+test('markup: browser translation is off for the whole page, with no leftovers', () => {
+  assert.equal(page.querySelector('html').getAttribute('translate'), 'no');
+  assert.equal(page.querySelectorAll('[translate]').length, 1, 'only <html> needs the attribute');
+  assert.equal(page.querySelector('head meta[name="google"]')?.getAttribute('content'), 'notranslate');
+});
+
+const langInit = readText('js/lang-init.js');
+const mainJs = readText('js/main.js');
+
+// Runs js/lang-init.js against a given address, saved choice and browser language.
+function startLang({ search = '', saved = {}, languages, language = 'en-US', storageThrows = false }) {
+  const root = {};
+  const storage = { getItem: (key) => { if (storageThrows) throw new Error('blocked'); return saved[key] ?? null; } };
+  vm.runInNewContext(langInit, {
+    URLSearchParams, location: { search }, localStorage: storage,
+    navigator: { languages: languages ?? [language], language }, document: { documentElement: root },
+  });
+  return root;
+}
+
+test('language: set in the head before the first paint, by a blocking external script', () => {
+  const head = page.querySelector('head');
+  const scripts = head.querySelectorAll('script[src]');
+  assert.equal(scripts[0].getAttribute('src'), 'js/lang-init.js');
+  for (const attr of ['defer', 'async', 'type']) assert.ok(!scripts[0].hasAttribute(attr), `lang-init must not have ${attr}`);
+  const position = (needle) => html.indexOf(needle);
+  assert.ok(position('js/lang-init.js') < position('rel="stylesheet"'), 'it must run before any stylesheet holds it up');
+  assert.deepEqual(langInit.match(/const LANGS = \[(.*)\];/)[1].split(', ').map((l) => l.slice(1, -1)), LANGS);
+  assert.deepEqual(Object.keys(translations), LANGS);
+});
+
+test('language: the address wins, then a saved manual choice, then the browser language, else English', () => {
+  assert.deepEqual(startLang({ search: '?lang=ar' }), { lang: 'ar', dir: 'rtl' });
+  assert.equal(startLang({ search: '?lang=NL', saved: { 'sm-lang-choice': 'ar' } }).lang, 'nl');
+  assert.deepEqual(startLang({ saved: { 'sm-lang-choice': 'ar' }, language: 'nl-NL' }), { lang: 'ar', dir: 'rtl' });
+  assert.equal(startLang({ saved: { 'sm-lang-choice': 'en' }, language: 'ar' }).lang, 'en');
+  assert.deepEqual(startLang({ languages: ['ar-EG', 'en'] }), { lang: 'ar', dir: 'rtl' });
+  assert.deepEqual(startLang({ languages: ['nl-BE'] }), { lang: 'nl', dir: 'ltr' });
+  assert.deepEqual(startLang({ languages: ['fr-FR', 'ar'] }), { lang: 'en', dir: 'ltr' });
+  assert.equal(startLang({ languages: [], language: 'ar-SA' }).lang, 'ar');
+  assert.equal(startLang({ search: '?lang=constructor', language: 'nl' }).lang, 'nl');
+  assert.equal(startLang({ saved: { 'sm-lang-choice': 'de' }, language: 'en-GB' }).lang, 'en');
+  assert.equal(startLang({ storageThrows: true, language: 'ar' }).lang, 'ar');
+});
+
+// The old key was also written without a click, so it says nothing about what the visitor chose.
+test('language: a choice saved by the old automatic behaviour is ignored', () => {
+  assert.equal(startLang({ saved: { 'sm-lang': 'ar' }, language: 'nl-NL' }).lang, 'nl');
+  assert.equal(startLang({ saved: { 'sm-lang': 'nl' }, language: 'en-US' }).lang, 'en');
+  assert.doesNotMatch(mainJs, /'sm-lang'/);
+});
+
+test('language: only a click on the switch is saved, under the key lang-init reads', () => {
+  const key = (src) => src.match(/const CHOICE_KEY = '([^']+)';/)[1];
+  assert.equal(key(mainJs), key(langInit));
+  assert.equal(mainJs.match(/localStorage\.setItem/g).length, 1);
+  const save = mainJs.indexOf('localStorage.setItem');
+  assert.ok(save > mainJs.indexOf('function saveChoice(') && save < mainJs.indexOf('function applyLanguage('), 'setItem lives only in saveChoice');
+  const calls = [...mainJs.matchAll(/saveChoice\(/g)].map((m) => m.index);
+  assert.equal(calls.length, 2, 'saveChoice is defined once and called once');
+  assert.match(mainJs.slice(calls[1] - 120, calls[1]), /button\.addEventListener\('click'/);
+  assert.match(mainJs, /function initialLang\(\) \{\s*return Object\.hasOwn\(translations, root\.lang\) \? root\.lang : DEFAULT_LANG;/);
+});
+
+test('check: the status text follows the page direction and keeps example.com left to right in Arabic', () => {
+  const status = css.slice(...Object.values(cssBlock('.check-status')));
+  assert.doesNotMatch(status, /display: flex/);
+  assert.match(status, /text-align: start;/);
+  assert.ok(translations.ar.siteCheck.errors.invalid_url.includes('\u2066example.com\u2069'));
+  for (const lang of ['en', 'nl']) assert.ok(!/[\u2066-\u2069]/.test(translations[lang].siteCheck.errors.invalid_url));
 });
 
 // Selectors that keep the mono, display or script face in Arabic: headings, the logo, and text that is never Arabic.

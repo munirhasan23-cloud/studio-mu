@@ -5,7 +5,8 @@
   document.documentElement.classList.add('has-js');
 
   const WHATSAPP_NUMBER = '31617789766';
-  const STORAGE_KEY = 'sm-lang';
+  // Shared with js/lang-init.js, which reads it before the first paint.
+  const CHOICE_KEY = 'sm-lang-choice';
   const DEFAULT_LANG = 'en';
 
   const translations = {
@@ -319,7 +320,8 @@
         statuses: { pass: 'سليم', improve: 'للتحسين', fix: 'للإصلاح', unchecked: 'لم يُفحص' },
         counts: { pass: (n) => `سليم: ${n}`, improve: (n) => `للتحسين: ${n}`, fix: (n) => `للإصلاح: ${n}`, unchecked: (n) => `لم يُفحص: ${n}` },
         errors: {
-          invalid_url: 'لا يبدو هذا عنوان موقع عام. جرّب عنوانًا مثل example.com',
+          // Isolates keep the address left to right inside the Arabic sentence
+          invalid_url: 'لا يبدو هذا عنوان موقع عام. جرّب عنوانًا مثل \u2066example.com\u2069',
           blocked_address: 'يشير هذا العنوان إلى شبكة خاصة أو محجوزة، لذلك لا يمكن فحصه.',
           unreachable: 'تعذّر فتح الموقع. تأكد من العنوان وحاول مرة أخرى.',
           timeout: 'استغرق الفحص وقتًا طويلًا فتوقّف. حاول مرة أخرى لاحقًا.',
@@ -648,18 +650,19 @@
     text.classList.remove('is-hidden');
   }
 
+  // js/lang-init.js already chose the language in the head; if it did not run, the markup's
+  // own lang applies. Own keys only: "constructor" exists on every object but is no language.
   function initialLang() {
-    // Own keys only: "constructor" and the like exist on every object but are not languages.
-    const isKnown = (lang) => Object.hasOwn(translations, lang);
+    return Object.hasOwn(translations, root.lang) ? root.lang : DEFAULT_LANG;
+  }
+
+  // Only a click is remembered, so a link with ?lang= or the browser language never overrides it.
+  function saveChoice(lang) {
     try {
-      const fromQuery = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
-      if (isKnown(fromQuery)) return fromQuery;
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (isKnown(stored)) return stored;
+      localStorage.setItem(CHOICE_KEY, lang);
     } catch {
-      // Storage access throws in some private-browsing modes; the default language is fine.
+      // Not persisting the choice is acceptable when storage is unavailable.
     }
-    return DEFAULT_LANG;
   }
 
   function applyLanguage(lang) {
@@ -689,12 +692,6 @@
     // The footer markup is replaced above, so the year is filled in again.
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
-
-    try {
-      localStorage.setItem(STORAGE_KEY, lang);
-    } catch {
-      // Not persisting the choice is acceptable when storage is unavailable.
-    }
 
     // js/site-check.js builds its report from these strings and redraws it on a switch.
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang, strings } }));
@@ -878,7 +875,10 @@
 
   revealEmail();
   langButtons.forEach((button) => {
-    button.addEventListener('click', () => applyLanguage(button.dataset.lang));
+    button.addEventListener('click', () => {
+      applyLanguage(button.dataset.lang);
+      saveChoice(button.dataset.lang);
+    });
   });
   initMenu();
   startClock();

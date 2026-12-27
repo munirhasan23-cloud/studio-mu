@@ -11,6 +11,7 @@ The site is plain HTML, CSS and JavaScript with no build step. The free site che
 ```
 index.html            Markup and meta tags
 css/styles.css        All styles, design tokens at the top
+js/lang-init.js       Picks the language and direction before the first paint
 js/main.js            Translations (EN / AR / NL) and page behavior
 js/mail.js            Contact email address, kept out of the markup
 js/site-check.js      Site check form and report
