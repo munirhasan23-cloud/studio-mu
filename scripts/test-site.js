@@ -411,6 +411,60 @@ test('styles: the screen scroll exists only for a mouse and without reduced moti
   assert.match(css.slice(screen.start, screen.end), /transition: transform /, 'the page should only animate transform');
 });
 
+// Safari has no overflow-clip-margin, so a stage relying on it cut the phone card on iPhones.
+test('styles: the hero stage clips 20 px out through real padding, not a clip margin', () => {
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /overflow-clip-margin/);
+  const stage = css.slice(...Object.values(cssBlock('.hero-stage')));
+  assert.match(stage, /--stage-bleed: 20px;/);
+  assert.match(stage, /box-sizing: content-box;/, 'the aspect ratio must stay on the inner box');
+  assert.match(stage, /padding: var\(--stage-bleed\);/);
+  assert.match(stage, /margin: calc\(var\(--stage-bleed\) \* -1\);/, 'the padding must be cancelled so the layout stays put');
+  assert.match(stage, /overflow: hidden;\s*overflow: clip;/);
+  assert.match(css.slice(...Object.values(cssBlock('.laptop-scene'))), /inset: var\(--stage-bleed\);/);
+  assert.match(css.slice(...Object.values(cssBlock('.hero-drag-hint'))), /inset-inline: var\(--stage-bleed\);/);
+});
+
+// Phones translate the page on their own; brand names, the switch, code and the address must survive it.
+test('markup: only the logo, language switch, laptop code, lid wordmark and email are kept from translation', () => {
+  const kept = page.querySelectorAll('[translate]');
+  assert.ok(kept.every((el) => el.getAttribute('translate') === 'no'));
+  const key = (el) => (el.id ? `#${el.id}` : `.${el.classList.value.join('.')}`);
+  assert.deepEqual(kept.map(key), ['.logo', '#lang-switch', '.editor', '.face.face-back.laptop-cover', '#mail-text']);
+  assert.ok(page.querySelector('.laptop-cover .wordmark'), 'the wordmark sits inside the kept face');
+  for (const tag of ['html', 'body', 'main']) assert.equal(page.querySelector(tag)?.getAttribute('translate'), undefined);
+});
+
+// Selectors that keep the mono, display or script face in Arabic: headings, the logo, and text that is never Arabic.
+const AR_FACE_KEPT = {
+  heading: ['h1', 'h2', '.card h3', '.contact-form h3', '.check-verdict', '.check-group'],
+  // The country name works as the heading of the location card
+  'location heading': ['.location-name'],
+  logo: ['.logo', '.logo small', '.wordmark text'],
+  latin: ['.lang-switch button', '.editor', '.location-time', '.location-zone', '.call-row a', '.check-score', '.check-score-max'],
+};
+
+test('styles: in Arabic, running text uses the body face and never the mono face', () => {
+  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map(([, selector, body]) => ({ selectors: selector.trim().split(/\s*,\s*/), body }));
+  const arBody = rules.find((r) => r.selectors.join(',').startsWith("html[lang='ar'] :is(") && /font-family: var\(--font-body\)/.test(r.body));
+  assert.ok(arBody, 'the Arabic body-face override is missing');
+  const covered = arBody.selectors.join(', ').match(/:is\((.*)\)/)[1].split(/\s*,\s*/);
+  for (const needed of ['.mobile-menu a', '.about-card q', '.tag', 'label', '.kicker']) assert.ok(covered.includes(needed), `${needed} is not in the Arabic override`);
+  const kept = Object.values(AR_FACE_KEPT).flat();
+  for (const rule of rules.filter((r) => /font-family: var\(--font-(mono|heading|script)\)/.test(r.body))) {
+    for (const selector of rule.selectors) {
+      if (selector === "html[lang='ar'] .logo") continue;
+      assert.ok(covered.includes(selector) || kept.includes(selector), `${selector} would show Arabic text in a non-body face`);
+    }
+  }
+  for (const selector of AR_FACE_KEPT.latin) {
+    for (const el of page.querySelectorAll(selector)) {
+      assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t'), `${selector} is translated, so it can hold Arabic`);
+      assert.doesNotMatch(el.text, /[\u0600-\u06FF]/, `${selector} holds Arabic text`);
+    }
+  }
+});
+
 test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
   const missing = [];
   for (const attr of ['data-t', 'data-tp', 'data-ta']) {

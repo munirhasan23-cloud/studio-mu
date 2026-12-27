@@ -414,16 +414,22 @@ footer {
   --lh: calc(var(--lw) * .63);
   --lt: calc(var(--lw) * .022);
   --laptop-shift: calc(var(--lw) * .46);
+  --stage-bleed: 20px;
   position: relative;
+  justify-self: center;
+  box-sizing: content-box;
   width: 100%;
   max-width: 520px;
   aspect-ratio: 1 / .82;
-  margin-inline: auto;
-  /* A laptop turned to an extreme angle can reach past the stage; the margin matches the page
-     gutter, so it is cut at the screen edge and not visibly inside the page. Chromium honours
-     the margin only when both axes clip, hence clip rather than overflow-x. */
+  /* The phone, the drag hint and a laptop turned to an extreme angle all reach past the stage.
+     Real padding, cancelled by equal negative margins, moves the clip edge out by the page gutter
+     without moving anything in the layout, so on a phone it falls on the screen edge.
+     Safari ignores overflow-clip-margin, so that cannot do this job. */
+  padding: var(--stage-bleed);
+  margin: calc(var(--stage-bleed) * -1);
+  /* hidden first for iOS before 16, which does not know clip and would let the page scroll sideways */
+  overflow: hidden;
   overflow: clip;
-  overflow-clip-margin: 20px;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
@@ -432,7 +438,7 @@ footer {
 /* Not preserve-3d: the phone stays painted above the laptop instead of cutting through it */
 .laptop-scene {
   position: absolute;
-  inset: 0;
+  inset: var(--stage-bleed);
   display: grid;
   place-items: center;
   perspective: 1200px;
@@ -848,8 +854,8 @@ footer {
 
 .hero-drag-hint {
   position: absolute;
-  inset-inline: 0;
-  inset-block-end: -4px;
+  inset-inline: var(--stage-bleed);
+  inset-block-end: calc(var(--stage-bleed) - 4px);
   font-family: var(--font-mono);
   font-size: 11.5px;
   letter-spacing: .2em;
@@ -1907,9 +1913,20 @@ html[lang='ar'] .logo {
   font-size: 26px;
 }
 
-/* The mono font has no Arabic letters and its fallback stretches them */
-html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .check-panel .tag, label) {
+/* The mono font has no Arabic letters and its fallback stretches them; running text in the
+   display and script faces reads as decoration, so in Arabic only headings and the logo keep them */
+html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .tag, label, .mobile-menu a, .about-card q) {
   font-family: var(--font-body);
+}
+
+/* Plex is loaded up to 600, and a slanted Arabic face is a fake one */
+html[lang='ar'] .mobile-menu a {
+  font-weight: 600;
+}
+
+html[lang='ar'] .about-card q {
+  font-style: normal;
+  font-weight: 500;
 }
 
 /* Arabic letters join, so spacing them apart breaks words; the script has no capitals either */
