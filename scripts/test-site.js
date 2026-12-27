@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'node-html-parser';
@@ -386,6 +387,14 @@ test('markup: Work images carry no metadata and their width and height match the
     assert.deepEqual(chunks, ['VP8 '], src);
     assert.deepEqual([Number(img.getAttribute('width')), Number(img.getAttribute('height'))], [size.width, size.height], src);
   }
+});
+
+// The first fashion capture showed the brand's own product photos, names and prices.
+const OLD_FASHION_CAPTURE = '2e52ca5eec427d8d2b18240777a7e60d4eb76eac8f8f7bee3d21c863ea0c8dc2';
+
+test('markup: the fashion screen is not the capture with the brand photos', () => {
+  const file = readFileSync(new URL('../assets/img/work-fashion-fitting-room.webp', import.meta.url));
+  assert.notEqual(createHash('sha256').update(file).digest('hex'), OLD_FASHION_CAPTURE);
 });
 
 const css = readText('css/styles.css');
