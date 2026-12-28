@@ -672,6 +672,17 @@ test('styles: from 760 px the location name scales with its half-width card', ()
   assert.match(css, /@media \(min-width: 760px\) \{\s*\.location-name \{\s*font-size: clamp\(26px, 5\.6vw - 11px, 40px\);\s*\}\s*\}/);
 });
 
+// Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
+const SEARCH_VERIFICATION = 'google344b5851759b6171.html';
+
+test('site: the search engine verification file stays in the root, unchanged and reachable', () => {
+  assert.equal(readText(SEARCH_VERIFICATION), `google-site-verification: ${SEARCH_VERIFICATION}`);
+  const blocked = [...readText('netlify.toml').matchAll(/from = "([^"]+)"/g)]
+    .map((m) => m[1])
+    .filter((from) => new RegExp(`^${from.replace(/[.]/g, '\\.').replace(/\*/g, '.*')}$`).test(`/${SEARCH_VERIFICATION}`));
+  assert.deepEqual(blocked, []);
+});
+
 test('markup: no inline style attributes or inline event handlers', () => {
   const offenders = page.querySelectorAll('*')
     .flatMap((el) => Object.keys(el.attributes)
