@@ -627,6 +627,51 @@ test('markup: the Work grid has no brand-name note', () => {
   for (const lang of LANGS) assert.equal(translations[lang].work_note, undefined, `${lang} work_note`);
 });
 
+const SERVICE_ACCENTS = ['violet', 'cyan', 'gold', 'cyan', 'violet'];
+
+test('markup: Services has five cards in order, each a title and a text in one of the three card colors', () => {
+  const cards = page.querySelectorAll('#services .service-card');
+  assert.equal(cards.length, SERVICE_ACCENTS.length);
+  cards.forEach((card, i) => {
+    const n = i + 1;
+    assert.ok(card.classList.contains(`accent-${SERVICE_ACCENTS[i]}`), `card ${n} color`);
+    assert.equal(card.querySelector('h3').getAttribute('data-t'), `s${n}_h`);
+    assert.equal(card.querySelector('p').getAttribute('data-t'), `s${n}_p`);
+    assert.equal(card.querySelector('.service-kicker'), null, `card ${n} has a kicker`);
+  });
+  for (const lang of LANGS) {
+    for (let n = 1; n <= SERVICE_ACCENTS.length; n += 1) {
+      assert.ok(translations[lang][`s${n}_h`] && translations[lang][`s${n}_p`], `${lang} s${n}`);
+    }
+    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_k$/.test(key)), [], `${lang} kicker keys`);
+  }
+});
+
+test('markup: structured data lists the five services as the cards name them', () => {
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  const services = data.hasOfferCatalog.itemListElement.map((offer) => offer.itemOffered);
+  assert.deepEqual(services.map((s) => s.name), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_h`]));
+  assert.deepEqual(services.map((s) => s.description), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_p`]));
+});
+
+// The hero phone plays a recording of Services, so it has to be recorded again when the section changes.
+const OLD_PHONE_MEDIA = {
+  'assets/video/hero-phone-preview.webm': '5377567cbc23f279051b6a7e8cab44520a4a1028c046b103dff0daabcb0cdd99',
+  'assets/img/hero-phone-preview.webp': 'ff1422a78a07f68b44a7161bb98ede34171706d0f122ef58f50b071976fa84ca',
+};
+
+test('markup: the hero phone video and poster are the recordings of the five-card Services', () => {
+  for (const [path, oldHash] of Object.entries(OLD_PHONE_MEDIA)) {
+    const file = readFileSync(new URL(`../${path}`, import.meta.url));
+    assert.notEqual(createHash('sha256').update(file).digest('hex'), oldHash, `${path} is the three-card recording`);
+  }
+});
+
+// Half the container is narrower than 8vw assumes between 760 and 900 px, and NETHERLANDS ran out of its card.
+test('styles: from 760 px the location name scales with its half-width card', () => {
+  assert.match(css, /@media \(min-width: 760px\) \{\s*\.location-name \{\s*font-size: clamp\(26px, 5\.6vw - 11px, 40px\);\s*\}\s*\}/);
+});
+
 test('markup: no inline style attributes or inline event handlers', () => {
   const offenders = page.querySelectorAll('*')
     .flatMap((el) => Object.keys(el.attributes)
