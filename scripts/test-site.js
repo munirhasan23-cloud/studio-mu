@@ -397,6 +397,13 @@ test('markup: the fashion screen is not the capture with the brand photos', () =
   assert.notEqual(createHash('sha256').update(file).digest('hex'), OLD_FASHION_CAPTURE);
 });
 
+const OLD_ESTATE_CAPTURE = '538cdd61635be6df7eda71ff713fe6723923c7cebd6aadb933f1b248b0c9b5c3';
+
+test('markup: the real estate screen is not the capture from the tower video', () => {
+  const file = readFileSync(new URL('../assets/img/work-real-estate.webp', import.meta.url));
+  assert.notEqual(createHash('sha256').update(file).digest('hex'), OLD_ESTATE_CAPTURE);
+});
+
 const css = readText('css/styles.css');
 
 // Returns the body of the first block that opens with `prelude`, braces matched.
