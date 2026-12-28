@@ -279,7 +279,7 @@ const TITLE = {
   ar: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
   nl: 'Studio Mu | Klassieke en 3D-websites op maat',
 };
-const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic. Try our free website check.';
+const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic.';
 
 // The Work section describes sites by type; client and brand names stay off the homepage.
 // Plain "Munir" is the owner's name and stays allowed.
@@ -580,6 +580,38 @@ test('markup: link previews share the page title and description', () => {
     assert.equal(meta(attr, `${prefix}:title`), TITLE.en, `${prefix}:title`);
     assert.equal(meta(attr, `${prefix}:description`), DESCRIPTION, `${prefix}:description`);
   }
+});
+
+// Link previews cache a picture by its address, so a new picture needs a new file name.
+const SHARE_IMAGE = 'og-studio-mu.jpg';
+
+test('markup: link previews use the share picture, which exists and is 1200x630', () => {
+  const url = `https://studio-mu.netlify.app/${SHARE_IMAGE}`;
+  assert.equal(page.querySelector('meta[property="og:image"]').getAttribute('content'), url);
+  assert.equal(page.querySelector('meta[name="twitter:image"]').getAttribute('content'), url);
+  assert.equal(page.querySelector('meta[property="og:image:width"]').getAttribute('content'), '1200');
+  assert.equal(page.querySelector('meta[property="og:image:height"]').getAttribute('content'), '630');
+  assert.ok(!existsSync(new URL('../og.jpg', import.meta.url)), 'the old share picture is back');
+  const file = readFileSync(new URL(`../${SHARE_IMAGE}`, import.meta.url));
+  assert.ok(file.length < 200 * 1024, `${SHARE_IMAGE} is ${file.length} bytes`);
+  const markers = [];
+  let size = null;
+  for (let p = 2; p < file.length && file[p] === 0xff;) {
+    const marker = file[p + 1];
+    if (marker === 0xda) break;
+    if (marker === 0xc0 || marker === 0xc2) size = [file.readUInt16BE(p + 7), file.readUInt16BE(p + 5)];
+    markers.push(marker);
+    p += 2 + file.readUInt16BE(p + 2);
+  }
+  assert.deepEqual(size, [1200, 630]);
+  // Only the JFIF header may stay; EXIF, colour profiles and comments are metadata.
+  assert.deepEqual(markers.filter((m) => (m >= 0xe1 && m <= 0xef) || m === 0xfe), []);
+});
+
+test('markup: structured data uses the share picture and names no service area', () => {
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  assert.equal(data.image, `https://studio-mu.netlify.app/${SHARE_IMAGE}`);
+  assert.equal(data.areaServed, undefined);
 });
 
 // The studio works for any business, so the page no longer says it is only for Arabic speakers.
