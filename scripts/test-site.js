@@ -275,11 +275,11 @@ const translations = vm.runInNewContext(`(${translationsText})`);
 
 // Changing these is an SEO decision, so a test has to be updated on purpose.
 const TITLE = {
-  en: 'Studio Mu | Websites & AI for Arabic-speaking businesses',
-  ar: 'ستوديو مو | مواقع وذكاء اصطناعي للشركات الناطقة بالعربية',
-  nl: 'Studio Mu | Websites & AI voor Arabischtalige bedrijven',
+  en: 'Studio Mu | Classic and 3D websites, coded by hand',
+  ar: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
+  nl: 'Studio Mu | Klassieke en 3D-websites op maat',
 };
-const DESCRIPTION = 'Fast websites, platforms and AI automation for Arabic-speaking businesses, in Arabic, English and Dutch. Based in the Netherlands.';
+const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic.';
 
 // The Work section describes sites by type; client and brand names stay off the homepage.
 // Plain "Munir" is the owner's name and stays allowed.
@@ -572,6 +572,104 @@ test('markup: title and meta description are unchanged', () => {
   assert.equal(page.querySelector('title').text, TITLE.en);
   assert.equal(page.querySelector('meta[name="description"]').getAttribute('content'), DESCRIPTION);
   for (const lang of LANGS) assert.equal(translations[lang].title, TITLE[lang], `${lang} title`);
+});
+
+test('markup: link previews share the page title and description', () => {
+  const meta = (attr, name) => page.querySelector(`meta[${attr}="${name}"]`).getAttribute('content');
+  for (const [attr, prefix] of [['property', 'og'], ['name', 'twitter']]) {
+    assert.equal(meta(attr, `${prefix}:title`), TITLE.en, `${prefix}:title`);
+    assert.equal(meta(attr, `${prefix}:description`), DESCRIPTION, `${prefix}:description`);
+  }
+});
+
+// Link previews cache a picture by its address, so a new picture needs a new file name.
+const SHARE_IMAGE = 'og-studio-mu.jpg';
+
+test('markup: link previews use the share picture, which exists and is 1200x630', () => {
+  const url = `https://studio-mu.netlify.app/${SHARE_IMAGE}`;
+  assert.equal(page.querySelector('meta[property="og:image"]').getAttribute('content'), url);
+  assert.equal(page.querySelector('meta[name="twitter:image"]').getAttribute('content'), url);
+  assert.equal(page.querySelector('meta[property="og:image:width"]').getAttribute('content'), '1200');
+  assert.equal(page.querySelector('meta[property="og:image:height"]').getAttribute('content'), '630');
+  assert.ok(!existsSync(new URL('../og.jpg', import.meta.url)), 'the old share picture is back');
+  const file = readFileSync(new URL(`../${SHARE_IMAGE}`, import.meta.url));
+  assert.ok(file.length < 200 * 1024, `${SHARE_IMAGE} is ${file.length} bytes`);
+  const markers = [];
+  let size = null;
+  for (let p = 2; p < file.length && file[p] === 0xff;) {
+    const marker = file[p + 1];
+    if (marker === 0xda) break;
+    if (marker === 0xc0 || marker === 0xc2) size = [file.readUInt16BE(p + 7), file.readUInt16BE(p + 5)];
+    markers.push(marker);
+    p += 2 + file.readUInt16BE(p + 2);
+  }
+  assert.deepEqual(size, [1200, 630]);
+  // Only the JFIF header may stay; EXIF, colour profiles and comments are metadata.
+  assert.deepEqual(markers.filter((m) => (m >= 0xe1 && m <= 0xef) || m === 0xfe), []);
+});
+
+test('markup: structured data uses the share picture and names no service area', () => {
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  assert.equal(data.image, `https://studio-mu.netlify.app/${SHARE_IMAGE}`);
+  assert.equal(data.areaServed, undefined);
+});
+
+// The studio works for any business, so the page no longer says it is only for Arabic speakers.
+test('markup: no text says the site is for Arabic-speaking businesses', () => {
+  const old = /arabic-speaking|الناطقة بالعربية|arabischtalig/i;
+  assert.doesNotMatch(html, old);
+  assert.doesNotMatch(translationsText, old);
+});
+
+// No brands are shown in the Work grid any more, so the note about them went with them.
+test('markup: the Work grid has no brand-name note', () => {
+  assert.equal(page.querySelector('.work-note'), null);
+  for (const lang of LANGS) assert.equal(translations[lang].work_note, undefined, `${lang} work_note`);
+});
+
+const SERVICE_ACCENTS = ['violet', 'cyan', 'gold', 'cyan', 'violet'];
+
+test('markup: Services has five cards in order, each a title and a text in one of the three card colors', () => {
+  const cards = page.querySelectorAll('#services .service-card');
+  assert.equal(cards.length, SERVICE_ACCENTS.length);
+  cards.forEach((card, i) => {
+    const n = i + 1;
+    assert.ok(card.classList.contains(`accent-${SERVICE_ACCENTS[i]}`), `card ${n} color`);
+    assert.equal(card.querySelector('h3').getAttribute('data-t'), `s${n}_h`);
+    assert.equal(card.querySelector('p').getAttribute('data-t'), `s${n}_p`);
+    assert.equal(card.querySelector('.service-kicker'), null, `card ${n} has a kicker`);
+  });
+  for (const lang of LANGS) {
+    for (let n = 1; n <= SERVICE_ACCENTS.length; n += 1) {
+      assert.ok(translations[lang][`s${n}_h`] && translations[lang][`s${n}_p`], `${lang} s${n}`);
+    }
+    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_k$/.test(key)), [], `${lang} kicker keys`);
+  }
+});
+
+test('markup: structured data lists the five services as the cards name them', () => {
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  const services = data.hasOfferCatalog.itemListElement.map((offer) => offer.itemOffered);
+  assert.deepEqual(services.map((s) => s.name), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_h`]));
+  assert.deepEqual(services.map((s) => s.description), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_p`]));
+});
+
+// The hero phone plays a recording of Services, so it has to be recorded again when the section changes.
+const OLD_PHONE_MEDIA = {
+  'assets/video/hero-phone-preview.webm': '5377567cbc23f279051b6a7e8cab44520a4a1028c046b103dff0daabcb0cdd99',
+  'assets/img/hero-phone-preview.webp': 'ff1422a78a07f68b44a7161bb98ede34171706d0f122ef58f50b071976fa84ca',
+};
+
+test('markup: the hero phone video and poster are the recordings of the five-card Services', () => {
+  for (const [path, oldHash] of Object.entries(OLD_PHONE_MEDIA)) {
+    const file = readFileSync(new URL(`../${path}`, import.meta.url));
+    assert.notEqual(createHash('sha256').update(file).digest('hex'), oldHash, `${path} is the three-card recording`);
+  }
+});
+
+// Half the container is narrower than 8vw assumes between 760 and 900 px, and NETHERLANDS ran out of its card.
+test('styles: from 760 px the location name scales with its half-width card', () => {
+  assert.match(css, /@media \(min-width: 760px\) \{\s*\.location-name \{\s*font-size: clamp\(26px, 5\.6vw - 11px, 40px\);\s*\}\s*\}/);
 });
 
 test('markup: no inline style attributes or inline event handlers', () => {

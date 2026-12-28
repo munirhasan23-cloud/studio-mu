@@ -1099,10 +1099,6 @@ html[dir='rtl'] .icon-arrow {
 }
 
 @media (min-width: 760px) {
-  .card-grid-3 {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
   .card-grid-2 {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1260,12 +1256,6 @@ html[dir='rtl'] .icon-arrow {
   display: none;
 }
 
-.work-note {
-  margin-top: 18px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
 .service-card {
   padding: 28px;
   background: color-mix(in srgb, var(--accent) 7%, var(--color-surface));
@@ -1276,14 +1266,30 @@ html[dir='rtl'] .icon-arrow {
   display: none;
 }
 
-.service-kicker {
-  font-family: var(--font-mono);
-  font-weight: 500;
-  letter-spacing: .25em;
-  font-size: 13px;
-  color: var(--accent);
-  margin-bottom: 12px;
-  text-align: start;
+/* Five services as a bento: pairs on tablets with the last card wide, then three over two,
+   so the bottom row lines up with the location and about cards below it */
+@media (min-width: 760px) {
+  .card-grid-services {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .card-grid-services > * {
+    grid-column: span 3;
+  }
+
+  .card-grid-services > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1000px) {
+  .card-grid-services > :nth-child(-n + 3) {
+    grid-column: span 2;
+  }
+
+  .card-grid-services > :nth-child(n + 4) {
+    grid-column: span 3;
+  }
 }
 
 .studio-meta {
@@ -1316,6 +1322,14 @@ html[dir='rtl'] .icon-arrow {
   font-size: clamp(26px, 8vw, 40px);
   letter-spacing: .04em;
   text-align: start;
+}
+
+/* From 760px the card is half the container, which is narrower than the 8vw size assumes until about
+   900px; tying the size to the half-width keeps NETHERLANDS inside the card */
+@media (min-width: 760px) {
+  .location-name {
+    font-size: clamp(26px, 5.6vw - 11px, 40px);
+  }
 }
 
 .location-time,
@@ -1917,7 +1931,7 @@ html[lang='ar'] .logo {
 
 /* The mono font has no Arabic letters and its fallback stretches them; running text in the
    display and script faces reads as decoration, so in Arabic only headings and the logo keep them */
-html[lang='ar'] :is(.kicker, .service-kicker, .hero-drag-hint, .footer-row, .tag, label, .mobile-menu a, .about-card q) {
+html[lang='ar'] :is(.kicker, .hero-drag-hint, .footer-row, .tag, label, .mobile-menu a, .about-card q) {
   font-family: var(--font-body);
 }
 
@@ -1932,7 +1946,7 @@ html[lang='ar'] .about-card q {
 }
 
 /* Arabic letters join, so spacing them apart breaks words; the script has no capitals either */
-html[lang='ar'] :is(.kicker, .service-kicker, .location-name, .hero-drag-hint, .footer-row, label) {
+html[lang='ar'] :is(.kicker, .location-name, .hero-drag-hint, .footer-row, label) {
   letter-spacing: normal;
   text-transform: none;
 }
