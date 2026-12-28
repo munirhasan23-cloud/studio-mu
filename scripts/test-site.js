@@ -275,11 +275,11 @@ const translations = vm.runInNewContext(`(${translationsText})`);
 
 // Changing these is an SEO decision, so a test has to be updated on purpose.
 const TITLE = {
-  en: 'Studio Mu | Websites & AI for Arabic-speaking businesses',
-  ar: 'ستوديو مو | مواقع وذكاء اصطناعي للشركات الناطقة بالعربية',
-  nl: 'Studio Mu | Websites & AI voor Arabischtalige bedrijven',
+  en: 'Studio Mu | Classic and 3D websites, coded by hand',
+  ar: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
+  nl: 'Studio Mu | Klassieke en 3D-websites op maat',
 };
-const DESCRIPTION = 'Fast websites, platforms and AI automation for Arabic-speaking businesses, in Arabic, English and Dutch. Based in the Netherlands.';
+const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic. Try our free website check.';
 
 // The Work section describes sites by type; client and brand names stay off the homepage.
 // Plain "Munir" is the owner's name and stays allowed.
@@ -572,6 +572,27 @@ test('markup: title and meta description are unchanged', () => {
   assert.equal(page.querySelector('title').text, TITLE.en);
   assert.equal(page.querySelector('meta[name="description"]').getAttribute('content'), DESCRIPTION);
   for (const lang of LANGS) assert.equal(translations[lang].title, TITLE[lang], `${lang} title`);
+});
+
+test('markup: link previews share the page title and description', () => {
+  const meta = (attr, name) => page.querySelector(`meta[${attr}="${name}"]`).getAttribute('content');
+  for (const [attr, prefix] of [['property', 'og'], ['name', 'twitter']]) {
+    assert.equal(meta(attr, `${prefix}:title`), TITLE.en, `${prefix}:title`);
+    assert.equal(meta(attr, `${prefix}:description`), DESCRIPTION, `${prefix}:description`);
+  }
+});
+
+// The studio works for any business, so the page no longer says it is only for Arabic speakers.
+test('markup: no text says the site is for Arabic-speaking businesses', () => {
+  const old = /arabic-speaking|الناطقة بالعربية|arabischtalig/i;
+  assert.doesNotMatch(html, old);
+  assert.doesNotMatch(translationsText, old);
+});
+
+// No brands are shown in the Work grid any more, so the note about them went with them.
+test('markup: the Work grid has no brand-name note', () => {
+  assert.equal(page.querySelector('.work-note'), null);
+  for (const lang of LANGS) assert.equal(translations[lang].work_note, undefined, `${lang} work_note`);
 });
 
 test('markup: no inline style attributes or inline event handlers', () => {

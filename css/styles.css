@@ -1260,12 +1260,6 @@ html[dir='rtl'] .icon-arrow {
   display: none;
 }
 
-.work-note {
-  margin-top: 18px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
 .service-card {
   padding: 28px;
   background: color-mix(in srgb, var(--accent) 7%, var(--color-surface));

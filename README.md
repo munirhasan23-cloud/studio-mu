@@ -1,6 +1,6 @@
 # Studio Mu
 
-Portfolio site for Studio Mu, a web studio building websites, platforms and automation for Arabic-speaking businesses.
+Portfolio site for Studio Mu, a web studio in the Netherlands that designs and codes classic and 3D websites, online stores and platforms in English, Dutch and Arabic.
 
 Live: https://studio-mu.netlify.app
 

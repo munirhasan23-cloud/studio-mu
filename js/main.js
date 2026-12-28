@@ -11,7 +11,7 @@
 
   const translations = {
     en: {
-      title: 'Studio Mu | Websites & AI for Arabic-speaking businesses',
+      title: 'Studio Mu | Classic and 3D websites, coded by hand',
       logo: 'Studio Mu',
       logo_small: 'WEB STUDIO',
       nav_check: 'Free check',
@@ -55,7 +55,6 @@
       fashion_h: 'Women’s fashion website',
       fashion_p: 'A women’s fashion store with a 3D fitting room: tap a garment to see it on the model.',
       preview_pause: 'Pause preview',
-      work_note: 'Brand names, photos and prices belong to their owners. Not affiliated.',
       services_kicker: 'WHAT WE DO',
       services_h: 'Services',
       s1_k: 'WEBSITES',
@@ -217,7 +216,7 @@
       },
     },
     ar: {
-      title: 'ستوديو مو | مواقع وذكاء اصطناعي للشركات الناطقة بالعربية',
+      title: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
       logo: 'ستوديو مو',
       logo_small: 'STUDIO MU',
       nav_check: 'فحص مجاني',
@@ -261,7 +260,6 @@
       fashion_h: 'موقع أزياء نسائية',
       fashion_p: 'متجر أزياء نسائية فيه غرفة قياس ثلاثية الأبعاد: اضغط على أي قطعة لتراها على العارضة.',
       preview_pause: 'إيقاف المعاينة مؤقتًا',
-      work_note: 'أسماء العلامات التجارية والصور والأسعار ملك لأصحابها، ولا تربطنا بهم أي علاقة رسمية.',
       services_kicker: 'ماذا نقدّم',
       services_h: 'الخدمات',
       s1_k: 'مواقع',
@@ -426,7 +424,7 @@
       },
     },
     nl: {
-      title: 'Studio Mu | Websites & AI voor Arabischtalige bedrijven',
+      title: 'Studio Mu | Klassieke en 3D-websites op maat',
       logo: 'Studio Mu',
       logo_small: 'WEBSTUDIO',
       nav_check: 'Gratis check',
@@ -470,7 +468,6 @@
       fashion_h: 'Website voor damesmode',
       fashion_p: 'Een webshop voor damesmode met een 3D-paskamer: tik op een kledingstuk en zie het aan het model.',
       preview_pause: 'Voorbeeld pauzeren',
-      work_note: 'Merknamen, foto’s en prijzen zijn van hun eigenaren. We zijn niet aan deze merken verbonden.',
       services_kicker: 'WAT WE DOEN',
       services_h: 'Diensten',
       s1_k: 'WEBSITES',
