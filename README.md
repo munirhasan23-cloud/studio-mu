@@ -19,7 +19,7 @@ netlify/functions/    Site check function and its modules
 scripts/              Tests and HTML fixtures
 assets/img/           Page images (WebP)
 assets/logo/          Favicon
-og-studio-mu.jpg      Social preview image (1200×630)
+og-studio-munir.jpg   Social preview image (1200×630)
 apple-touch-icon.png  iOS home-screen icon
 netlify.toml          Security headers, 404 rules, functions directory
 robots.txt, sitemap.xml

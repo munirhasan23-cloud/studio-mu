@@ -56,8 +56,8 @@ test('markup: no client names in index.html or the translations', () => {
 // The site speaks as the company. "Munir" may stand alone only in the sentence that explains
 // what the company name means; anywhere else it would read as a person.
 const PERSONAL_NAMES = [/munir/i, /منير/];
-// The WhatsApp links carry the name URL-encoded.
-const COMPANY_NAMES = /Studio(?: |%20)Munir|ستوديو منير/gi;
+// The WhatsApp links carry the name URL-encoded, the share picture's file name as studio-munir.
+const COMPANY_NAMES = /Studio(?: |%20|-)Munir|ستوديو منير/gi;
 const NAME_MEANING_KEY = 'company_p2';
 
 test('markup: "Munir" appears only in the company name and in what the name means', () => {
@@ -419,7 +419,8 @@ test('markup: link previews share the page title and description', () => {
 });
 
 // Link previews cache a picture by its address, so a new picture needs a new file name.
-const SHARE_IMAGE = 'og-studio-mu.jpg';
+const SHARE_IMAGE = 'og-studio-munir.jpg';
+const OLD_SHARE_IMAGES = ['og.jpg', 'og-studio-mu.jpg'];
 
 test('markup: link previews use the share picture, which exists and is 1200x630', () => {
   const url = `https://studio-mu.netlify.app/${SHARE_IMAGE}`;
@@ -427,7 +428,10 @@ test('markup: link previews use the share picture, which exists and is 1200x630'
   assert.equal(page.querySelector('meta[name="twitter:image"]').getAttribute('content'), url);
   assert.equal(page.querySelector('meta[property="og:image:width"]').getAttribute('content'), '1200');
   assert.equal(page.querySelector('meta[property="og:image:height"]').getAttribute('content'), '630');
-  assert.ok(!existsSync(new URL('../og.jpg', import.meta.url)), 'the old share picture is back');
+  for (const old of OLD_SHARE_IMAGES) {
+    assert.ok(!existsSync(new URL(`../${old}`, import.meta.url)), `the old share picture ${old} is back`);
+    assert.ok(!html.includes(old), `index.html still links ${old}`);
+  }
   const file = readFileSync(new URL(`../${SHARE_IMAGE}`, import.meta.url));
   assert.ok(file.length < 200 * 1024, `${SHARE_IMAGE} is ${file.length} bytes`);
   const markers = [];
@@ -575,6 +579,18 @@ test('styles: every token in :root is used, and every token used is defined', ()
   const setByScript = new Set([...sources.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]));
   assert.deepEqual([...inRoot].filter((name) => !used.has(name)), [], 'defined but unused');
   assert.deepEqual([...used].filter((name) => !declared.has(name) && !setByScript.has(name)), [], 'used but undefined');
+});
+
+// iOS rounds the corners itself, so the icon is the M mark full-bleed; the old file showed the old name.
+const OLD_TOUCH_ICON = '6a10bb3ba544280e7fae43a974e665ddeec0296abcf79e06a73c4b966b0cc86a';
+
+test('markup: the touch icon is a new 180x180 PNG', () => {
+  assert.equal(page.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), '/apple-touch-icon.png');
+  const file = readFileSync(new URL('../apple-touch-icon.png', import.meta.url));
+  assert.equal(file.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(file.toString('ascii', 12, 16), 'IHDR');
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [180, 180]);
+  assert.notEqual(createHash('sha256').update(file).digest('hex'), OLD_TOUCH_ICON);
 });
 
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
