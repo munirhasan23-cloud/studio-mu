@@ -536,6 +536,47 @@ test('markup: the company section is a heading and two paragraphs, with no photo
   for (const lang of LANGS) assert.match(translations[lang][NAME_MEANING_KEY], /Munir|منير/, `${lang} name meaning`);
 });
 
+const SECTION_ORDER = ['section.hero', 'section#work', 'section#check', 'section#services', 'section#process', 'section#company'];
+
+test('markup: the sections follow the design order, with the contact footer last', () => {
+  const sections = page.querySelector('main').childNodes.filter((n) => n.nodeType === 1);
+  assert.equal(sections.length, SECTION_ORDER.length);
+  sections.forEach((section, i) => assert.equal(section, page.querySelector(SECTION_ORDER[i]), SECTION_ORDER[i]));
+  const footer = page.querySelector('body > footer#contact');
+  assert.ok(footer, 'footer#contact');
+  assert.equal(page.querySelector('body').childNodes.filter((n) => n.nodeType === 1).at(-1), footer);
+  for (const link of page.querySelectorAll('.site-nav a')) assert.ok(page.querySelector(link.getAttribute('href')), link.getAttribute('href'));
+});
+
+// A Dutch company site has to show an email address; the footer shows it under the phone number.
+test('markup: the footer shows the phone number left to right and the email address under it', () => {
+  const footer = page.querySelector('footer#contact');
+  const phone = footer.querySelector('a[href^="tel:"]');
+  assert.equal(phone.getAttribute('href'), 'tel:+31617789766');
+  assert.equal(phone.getAttribute('dir'), 'ltr');
+  const mail = footer.querySelector('#mail-text');
+  assert.equal(phone.nextElementSibling, mail);
+  assert.equal(mail.getAttribute('dir'), 'ltr');
+  const mailScript = page.querySelector('script[src="js/mail.js"]');
+  assert.ok(mailScript && mailScript.hasAttribute('defer'), 'js/mail.js is loaded deferred');
+  assert.match(readText('js/mail.js'), /^window\.SM_MAIL='[^'@\s]+@[^'@\s]+\.[a-z]+';\s*$/);
+  assert.match(mainJsSource, /text\.href = `mailto:\$\{address\}`;\s*text\.textContent = address;/);
+});
+
+// Tokens are the palette and timing of the site: a token nobody reads is a leftover, a missing one a typo.
+test('styles: every token in :root is used, and every token used is defined', () => {
+  const root = css.slice(...Object.values(cssBlock(':root')));
+  const inRoot = new Set([...root.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+  // Components may set their own local tokens, such as --status on the check results.
+  const declared = new Set([...cssNoComments.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+  const sources = [cssNoComments, mainJsSource, readText('js/site-check.js')].join('\n');
+  const used = new Set([...sources.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
+  // Set from script with style.setProperty, so it has no default in :root.
+  const setByScript = new Set([...sources.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]));
+  assert.deepEqual([...inRoot].filter((name) => !used.has(name)), [], 'defined but unused');
+  assert.deepEqual([...used].filter((name) => !declared.has(name) && !setByScript.has(name)), [], 'used but undefined');
+});
+
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
 const SEARCH_VERIFICATION = 'google344b5851759b6171.html';
 
@@ -596,7 +637,7 @@ test('markup: the logo is the M mark next to the name Studio Munir', () => {
 });
 
 // Each button opens WhatsApp with a message in the visitor's language; the markup holds the English one.
-const WA_LINKS = ['wa_start', 'wa_launch'];
+const WA_LINKS = ['wa_start', 'wa_launch', 'wa_contact'];
 
 test('markup: the WhatsApp buttons open a chat with a message in the current language', () => {
   const links = page.querySelectorAll('[data-wa]');

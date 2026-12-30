@@ -80,9 +80,12 @@
       company_h: 'One contact, from the first message to launch and after',
       company_p1: 'Studio Munir is a web and software company in Enschede, the Netherlands. We stay available after your project is online, with hosting, updates and fixes.',
       company_p2: 'We work in Dutch, English and Arabic. Munir is an Arabic name that means “the one who gives light”.',
+      contact_h: 'Tell us about your project',
+      contact_whatsapp: 'Message on WhatsApp',
+      wa_contact: 'Hello Studio Munir, I would like to tell you about my project.',
+      footer_place: 'Studio Munir, Enschede',
       aria_language: 'Language',
       aria_nav: 'Main',
-      footer: '© <span id="year"></span> Studio Munir · Enschede, the Netherlands',
       siteCheck: {
         loading: 'Checking…',
         notInTime: 'Could not be checked in time.',
@@ -265,9 +268,12 @@
       company_h: 'جهة تواصل واحدة، من أول رسالة حتى الإطلاق وما بعده',
       company_p1: 'ستوديو منير شركة مواقع وبرمجيات في إنسخيده بهولندا. نبقى متاحين بعد إطلاق مشروعك، للاستضافة والتحديثات والإصلاحات.',
       company_p2: 'نعمل بالعربية والهولندية والإنجليزية. منير اسم عربي يعني «الذي يمنح النور».',
+      contact_h: 'أخبرنا عن مشروعك',
+      contact_whatsapp: 'راسلنا على واتساب',
+      wa_contact: 'مرحباً ستوديو منير، أريد أن أحدثكم عن مشروعي.',
+      footer_place: 'ستوديو منير، إنسخيده',
       aria_language: 'اللغة',
       aria_nav: 'القائمة الرئيسية',
-      footer: '© <span id="year"></span> ستوديو منير · إنسخيده، هولندا',
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
       // "http://"), because right-to-left text would move it to the wrong side.
       siteCheck: {
@@ -453,9 +459,12 @@
       company_h: 'Eén aanspreekpunt, van het eerste bericht tot de lancering en daarna',
       company_p1: 'Studio Munir is een web- en softwarebedrijf in Enschede. We blijven bereikbaar als je project online staat, met hosting, updates en reparaties.',
       company_p2: 'We werken in het Nederlands, Engels en Arabisch. Munir is een Arabische naam die “hij die licht geeft” betekent.',
+      contact_h: 'Vertel ons over je project',
+      contact_whatsapp: 'Stuur een WhatsApp-bericht',
+      wa_contact: 'Hallo Studio Munir, ik wil jullie graag vertellen over mijn project.',
+      footer_place: 'Studio Munir, Enschede',
       aria_language: 'Taal',
       aria_nav: 'Hoofdmenu',
-      footer: '© <span id="year"></span> Studio Munir · Enschede, Nederland',
       siteCheck: {
         loading: 'Bezig met controleren…',
         notInTime: 'Niet op tijd te controleren.',
@@ -626,10 +635,6 @@
     langButtons.forEach((button) => {
       button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
     });
-
-    // The footer markup is replaced above, so the year is filled in again.
-    const year = document.getElementById('year');
-    if (year) year.textContent = new Date().getFullYear();
 
     // js/site-check.js builds its report from these strings and redraws it on a switch.
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang, strings } }));
