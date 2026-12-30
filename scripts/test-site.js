@@ -125,7 +125,7 @@ const REMOVED_FILES = [
   'assets/video/hero-phone-preview.webm',
   'assets/img/hero-phone-preview.webp',
 ];
-const REMOVED_MARKUP = ['#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
+const REMOVED_MARKUP = ['.monitor', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
 
 test('markup: the laptop, particles, labels, FAQ and contact form are gone with their files', () => {
   for (const file of REMOVED_FILES) {
@@ -136,38 +136,35 @@ test('markup: the laptop, particles, labels, FAQ and contact form are gone with 
   assert.doesNotMatch(mainJsSource, /function (startSky|drawSpirals|startClock|initContactForm|initPreviews)\b/);
 });
 
-test('markup: the Work section has four cards, each with one image in a monitor and no video', () => {
-  const cards = page.querySelectorAll('#work .card');
-  assert.equal(cards.length, 4);
-  for (const card of cards) {
-    const title = card.querySelector('h3').text;
-    assert.equal(card.querySelectorAll('.monitor').length, 1, title);
-    assert.equal(card.querySelectorAll('img').length, 1, title);
-    assert.equal(card.querySelectorAll('.monitor > .monitor-screen > img.monitor-page').length, 1, title);
-    assert.equal(card.querySelectorAll('video').length, 0, title);
-  }
+const WORK_ORDER = [
+  ['fashion', 'assets/img/work-fashion-fitting-room.webp'],
+  ['estate', 'assets/img/work-real-estate.webp'],
+  ['marketing', 'assets/img/work-marketing-platform.webp'],
+  ['compare', 'assets/img/work-comparison-platform.webp'],
+];
+
+test('markup: Our work shows four photos in the design order, each one image with a title and a text', () => {
+  const items = page.querySelectorAll('#work figure.work-item');
+  assert.deepEqual(items.map((item) => item.querySelector('img').getAttribute('src')), WORK_ORDER.map(([, src]) => src));
+  items.forEach((item, i) => {
+    const key = WORK_ORDER[i][0];
+    assert.ok(item.classList.contains(`work-${key}`), key);
+    assert.deepEqual(item.childNodes.filter((n) => n.nodeType === 1).map((n) => n.tagName), ['DIV', 'FIGCAPTION'], key);
+    assert.equal(item.querySelectorAll('img').length, 1, key);
+    assert.equal(item.querySelector('.work-media > img').getAttribute('data-ta'), `${key}_alt`);
+    assert.deepEqual(item.querySelector('figcaption').childNodes.filter((n) => n.nodeType === 1)
+      .map((n) => `${n.tagName} ${n.getAttribute('data-t')}`), [`H3 ${key}_h`, `P ${key}_p`]);
+  });
   assert.equal(page.querySelectorAll('#work video').length, 0);
 });
 
-// No badge row sits between screen and title, so the four titles share one line in the grid.
-test('markup: the Work cards carry no Concept badge and every title follows its monitor', () => {
-  for (const card of page.querySelectorAll('#work .card')) {
-    const tags = card.querySelectorAll('.tag').map((tag) => tag.text);
-    assert.ok(!tags.some((tag) => /concept|تصميم مقترح/i.test(tag)), card.querySelector('h3').text);
-    assert.deepEqual(card.childNodes.filter((n) => n.nodeType === 1).slice(0, 2).map((n) => n.tagName), ['DIV', 'H3']);
-    assert.ok(card.childNodes.find((n) => n.nodeType === 1).classList.contains('monitor'));
-  }
+test('markup: Our work carries no Concept badge and no tags', () => {
+  assert.equal(page.querySelectorAll('#work .tag').length, 0);
+  assert.doesNotMatch(page.querySelector('#work').text, /concept|تصميم مقترح/i);
   for (const lang of LANGS) assert.equal(translations[lang].concept_tag, undefined, `${lang}.concept_tag is still there`);
 });
 
-test('markup: the comparison screen stays still and the other three scroll', () => {
-  const scrolling = page.querySelectorAll('#work .monitor').map((m) => m.classList.contains('monitor-scroll'));
-  assert.deepEqual(scrolling, [false, true, true, true]);
-  assert.equal(page.querySelectorAll('#work .monitor-still').length, 1);
-  assert.equal(page.querySelector('#work .monitor-still').getAttribute('src'), 'assets/img/work-comparison-platform.webp');
-});
-
-// The screens react to a mouse only; an extra tab stop would lead keyboard users nowhere.
+// The photos are not links; an extra tab stop would lead keyboard users nowhere.
 test('markup: the Work section adds no tab stops', () => {
   assert.equal(page.querySelectorAll('#work [tabindex]').length, 0);
 });
@@ -230,13 +227,19 @@ function cssBlock(prelude) {
   throw new Error(`${prelude} is never closed`);
 }
 
-test('styles: the screen scroll exists only for a mouse and without reduced motion', () => {
-  const query = cssBlock('@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const scrolls = [...css.matchAll(/translateY\(calc\(100cqh - 100%\)\)/g)].map((m) => m.index);
-  assert.ok(scrolls.length > 0, 'the screen scroll is missing');
-  for (const at of scrolls) assert.ok(at > query.start && at < query.end, 'a screen scroll sits outside the media query');
-  const screen = cssBlock('.monitor-page');
-  assert.match(css.slice(screen.start, screen.end), /transition: transform /, 'the page should only animate transform');
+// Phones get one column; the staggered two columns would leave each photo too narrow.
+test('styles: Our work is one column on phones and two staggered columns from 701 px', () => {
+  const desktop = cssBlock('@media (min-width: 701px) {\n  .work-grid');
+  const body = css.slice(desktop.start, desktop.end);
+  assert.match(body, /grid-template-columns: 7fr 5fr;/);
+  assert.match(body, /\.work-item:nth-child\(even\) \{\s*margin-block-start:/);
+  const base = css.slice(...Object.values(cssBlock('.work-grid')));
+  assert.doesNotMatch(base, /grid-template-columns/);
+  assert.match(css.slice(...Object.values(cssBlock('.work-media img'))), /object-fit: cover;/);
+});
+
+test('styles: the screen monitors and their scroll are gone', () => {
+  assert.doesNotMatch(cssNoComments, /\.monitor|100cqh|--dur-8000|--dur-11000/);
 });
 
 // The site has its own EN, AR and NL; a browser translating the Arabic text as if it were English turns it into nonsense.

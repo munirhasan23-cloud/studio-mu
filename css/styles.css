@@ -57,8 +57,6 @@
   --dur-800: .8s;
   --dur-900: .9s;
   /* Work screens scroll at about the same pace, so the taller page gets more time */
-  --dur-8000: 8s;
-  --dur-11000: 11s;
 }
 
 /* ==========================================================================
@@ -482,16 +480,96 @@ footer {
   text-underline-offset: 6px;
 }
 
-html[dir='rtl'] .icon-arrow {
-  transform: scaleX(-1);
-}
-
 /* ==========================================================================
    Sections
    ========================================================================== */
 
 .section {
-  padding: 90px 0 40px;
+  padding-block: 80px 0;
+}
+
+@media (min-width: 701px) {
+  .section {
+    padding-block-start: 104px;
+  }
+}
+
+/* ==========================================================================
+   Our work
+   ========================================================================== */
+
+.work-grid {
+  display: grid;
+  gap: 46px;
+  margin-block-start: 30px;
+}
+
+.work-media {
+  aspect-ratio: 4 / 3.6;
+  overflow: hidden;
+  background: var(--color-white);
+}
+
+/* The captures are taller than their boxes, so cover crops top to bottom only and the
+   horizontal position does nothing; each crop picks the part of the page worth showing. */
+.work-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+
+.work-estate img {
+  object-position: 50% 34%;
+}
+
+.work-compare img {
+  object-position: 50% 20%;
+}
+
+.work-item figcaption {
+  margin-block-start: 18px;
+}
+
+.work-item h3 {
+  font-size: 26px;
+}
+
+.work-item p {
+  max-width: 30em;
+  margin-block-start: 6px;
+  color: var(--color-soft);
+}
+
+/* Two staggered columns. The box ratios are the design's 1440 px heights over its column
+   widths, so the layout shrinks evenly on tablets instead of turning into tall slivers. */
+@media (min-width: 701px) {
+  .work-grid {
+    grid-template-columns: 7fr 5fr;
+    gap: 64px clamp(28px, 3.9vw, 56px);
+    margin-block-start: 52px;
+  }
+
+  .work-item:nth-child(even) {
+    margin-block-start: clamp(48px, 8.3vw, 120px);
+  }
+
+  .work-item:nth-child(3) {
+    margin-block-start: clamp(-60px, -4.2vw, -24px);
+  }
+
+  .work-fashion .work-media { aspect-ratio: 723 / 560; }
+  .work-estate .work-media { aspect-ratio: 517 / 520; }
+  .work-marketing .work-media { aspect-ratio: 723 / 430; }
+  .work-compare .work-media { aspect-ratio: 517 / 430; }
+}
+
+/* The narrow column on tablets keeps the phone size so short titles stay on one line */
+@media (min-width: 960px) {
+  .work-item h3 {
+    font-size: 30px;
+  }
 }
 
 /* ==========================================================================
@@ -505,12 +583,6 @@ html[dir='rtl'] .icon-arrow {
 .card-grid {
   display: grid;
   gap: 18px;
-}
-
-@media (min-width: 760px) {
-  .card-grid-2 {
-    grid-template-columns: repeat(2, 1fr);
-  }
 }
 
 .card {
@@ -550,80 +622,6 @@ html[dir='rtl'] .icon-arrow {
   font-size: 16px;
 }
 
-/* A desktop monitor in the hero laptop's aluminium: bezel with a deeper chin, then neck and foot.
-   The bottom margin leaves room for the stand, which hangs below the bezel. */
-.monitor {
-  --stand-neck: 16px;
-  --stand-foot: 6px;
-  position: relative;
-  padding: 2.4% 2.4% 4.8%;
-  margin-block-end: calc(var(--stand-neck) + var(--stand-foot) + 22px);
-  border: 1px solid rgba(var(--rgb-white), .4);
-  border-radius: 14px;
-  background: linear-gradient(160deg, var(--color-alu-light), var(--color-alu));
-}
-
-/* Both stand parts are inset from both sides, so they stay centred in RTL without a transform */
-.monitor::before,
-.monitor::after {
-  content: '';
-  position: absolute;
-  inset-block-start: 100%;
-}
-
-.monitor::before {
-  inset-inline: 44%;
-  height: var(--stand-neck);
-  background: linear-gradient(180deg, var(--color-alu-dark), var(--color-alu));
-}
-
-.monitor::after {
-  inset-inline: 33%;
-  margin-block-start: var(--stand-neck);
-  height: var(--stand-foot);
-  border-radius: 3px 3px 2px 2px;
-  background: linear-gradient(180deg, var(--color-alu-light), var(--color-alu));
-}
-
-/* The size is fixed by the aspect ratio, so a tall page inside can never shift the layout.
-   Size containment lets the scroll distance be measured against the screen in cqh. */
-.monitor-screen {
-  aspect-ratio: 16 / 10;
-  container-type: size;
-  overflow: hidden;
-  border: 1px solid rgba(var(--rgb-black), .35);
-  border-radius: 4px;
-  background: var(--color-bg);
-}
-
-.monitor-page {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform var(--dur-900) cubic-bezier(.2, .7, .2, 1);
-}
-
-/* A phone screenshot keeps its own width rather than being scaled up to fill the screen.
-   Its top edge cuts a sentence in half, so the still view opens just above the search box. */
-.monitor-still {
-  width: auto;
-  max-width: 100%;
-  margin-inline: auto;
-  translate: 0 -11%;
-}
-
-/* Only a real mouse scrolls the page, and only for visitors who accept motion */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .card:hover .monitor-scroll .monitor-page {
-    transform: translateY(calc(100cqh - 100%));
-    transition: transform var(--dur-8000) cubic-bezier(.45, 0, .55, 1);
-  }
-
-  .card:hover .monitor-long .monitor-page {
-    transition-duration: var(--dur-11000);
-  }
-}
-
 .tag-list {
   display: flex;
   flex-wrap: wrap;
@@ -638,10 +636,6 @@ html[dir='rtl'] .icon-arrow {
   color: var(--accent, var(--color-cyan));
   border: 1px solid color-mix(in srgb, var(--accent, var(--color-cyan)) 35%, transparent);
   background: color-mix(in srgb, var(--accent, var(--color-cyan)) 8%, transparent);
-}
-
-.preview {
-  position: relative;
 }
 
 .service-card {
@@ -1023,8 +1017,6 @@ footer {
     --dur-300: 0s;
     --dur-800: 0s;
     --dur-900: 0s;
-    --dur-8000: 0s;
-    --dur-11000: 0s;
   }
 }
 
