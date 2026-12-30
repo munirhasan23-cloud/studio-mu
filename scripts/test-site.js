@@ -56,7 +56,8 @@ test('markup: no client names in index.html or the translations', () => {
 // The site speaks as the company. "Munir" may stand alone only in the sentence that explains
 // what the company name means; anywhere else it would read as a person.
 const PERSONAL_NAMES = [/munir/i, /منير/];
-const COMPANY_NAMES = /Studio Munir|ستوديو منير/gi;
+// The WhatsApp links carry the name URL-encoded.
+const COMPANY_NAMES = /Studio(?: |%20)Munir|ستوديو منير/gi;
 const NAME_MEANING_KEY = 'company_p2';
 
 test('markup: "Munir" appears only in the company name and in what the name means', () => {
@@ -338,15 +339,15 @@ test('styles: in Arabic everything uses the Arabic face, except text that is nev
   for (const selector of latin) assert.ok(LATIN_ONLY.includes(selector), `${selector} would show Arabic text in the Latin face`);
   for (const selector of LATIN_ONLY) {
     for (const el of page.querySelectorAll(selector)) {
-      assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t') || translations.ar[el.getAttribute('data-t')] === translations.en[el.getAttribute('data-t')], `${selector} is translated, so it can hold Arabic`);
+      assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t'), `${selector} is translated, so it can hold Arabic`);
       assert.doesNotMatch(el.text, /[\u0600-\u06FF]/, `${selector} holds Arabic text`);
     }
   }
 });
 
-test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
+test('markup: every data-t, data-tp, data-ta and data-wa key exists in EN, AR and NL', () => {
   const missing = [];
-  for (const attr of ['data-t', 'data-tp', 'data-ta']) {
+  for (const attr of ['data-t', 'data-tp', 'data-ta', 'data-wa']) {
     for (const el of page.querySelectorAll(`[${attr}]`)) {
       const key = el.getAttribute(attr);
       for (const lang of LANGS) {
@@ -477,11 +478,56 @@ test('markup: every video waits with preload="none"', () => {
   for (const video of page.querySelectorAll('video')) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
 });
 
-test('markup: every image has alt, width, height and lazy loading', () => {
+// The hero photo and the header logo are on screen at once, so only they load straight away.
+const EAGER_IMAGES = ['.hero-media img', '.site-header .logo img'];
+
+test('markup: every image has alt, width and height, and all but the hero and header logo load lazily', () => {
+  const eager = EAGER_IMAGES.map((selector) => page.querySelector(selector));
+  assert.ok(eager.every(Boolean), 'the hero image or the header logo is missing');
   for (const img of page.querySelectorAll('img')) {
     for (const attr of ['alt', 'width', 'height']) assert.ok(img.hasAttribute(attr), `${img.getAttribute('src')} lacks ${attr}`);
-    assert.equal(img.getAttribute('loading'), 'lazy', img.getAttribute('src'));
+    if (eager.includes(img)) assert.ok(!img.hasAttribute('loading'), `${img.getAttribute('src')} must not wait`);
+    else assert.equal(img.getAttribute('loading'), 'lazy', img.getAttribute('src'));
   }
+});
+
+// The hero photo is the largest paint; the wrapper lets a muted video take its place later.
+test('markup: the hero has one full-size photo, fetched first, in a wrapper ready for a video', () => {
+  const media = page.querySelectorAll('.hero > .hero-media');
+  assert.equal(media.length, 1);
+  const items = media[0].childNodes.filter((n) => n.nodeType === 1);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].getAttribute('src'), 'assets/img/hero.webp');
+  assert.equal(items[0].getAttribute('fetchpriority'), 'high');
+  assert.deepEqual(webpInfo('assets/img/hero.webp'), { chunks: ['VP8 '], size: { width: 1536, height: 864 } });
+  assert.match(css.slice(...Object.values(cssBlock('.hero-media > *'))), /object-fit: cover;/);
+});
+
+// One mark for the company, beside its name, at the top of the page and at the bottom.
+test('markup: the logo is the M mark next to the name Studio Munir', () => {
+  const logos = page.querySelectorAll('.logo');
+  assert.ok(logos.length >= 1);
+  for (const logo of logos) {
+    assert.equal(logo.querySelector('img').getAttribute('src'), 'assets/logo/favicon.svg');
+    assert.equal(logo.querySelector('img').getAttribute('alt'), '');
+    assert.equal(logo.text.trim(), 'Studio Munir');
+  }
+});
+
+// Each button opens WhatsApp with a message in the visitor's language; the markup holds the English one.
+const WA_LINKS = ['wa_start'];
+
+test('markup: the WhatsApp buttons open a chat with a message in the current language', () => {
+  const links = page.querySelectorAll('[data-wa]');
+  assert.deepEqual(links.map((a) => a.getAttribute('data-wa')), WA_LINKS);
+  for (const link of links) {
+    const key = link.getAttribute('data-wa');
+    for (const lang of LANGS) assert.equal(typeof translations[lang][key], 'string', `${lang}.${key}`);
+    assert.equal(link.getAttribute('href'), `https://wa.me/31617789766?text=${encodeURIComponent(translations.en[key])}`);
+    assert.equal(link.getAttribute('target'), '_blank');
+  }
+  assert.match(mainJs, /const WHATSAPP_NUMBER = '31617789766';/);
+  assert.match(mainJs, /link\.href = whatsappLink\(strings\[link\.dataset\.wa\]\);/);
 });
 
 let failed = 0;

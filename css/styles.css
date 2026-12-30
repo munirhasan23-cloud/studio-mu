@@ -49,19 +49,16 @@
   --font-latin: 'Fira Sans', system-ui, sans-serif;
   --font-arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
 
-  /* Side margin of every section: 20 px on phones up to 72 px on wide screens */
-  --page-pad: clamp(20px, 5vw, 72px);
+  /* Side margin of every section: 20 px on most phones, 16 px on the narrowest, up to 72 px */
+  --page-pad: clamp(16px, 6.25vw - 4px, 72px);
 
   --dur-200: .2s;
-  --dur-250: .25s;
   --dur-300: .3s;
-  --dur-600: .6s;
   --dur-800: .8s;
   --dur-900: .9s;
   /* Work screens scroll at about the same pace, so the taller page gets more time */
   --dur-8000: 8s;
   --dur-11000: 11s;
-  --dur-stagger: .09s;
 }
 
 /* ==========================================================================
@@ -153,205 +150,188 @@ footer {
   padding-inline: var(--page-pad);
 }
 
+/* Tablets sit between the phone and desktop sizes of the design */
 @media (min-width: 701px) {
   h1 {
-    font-size: 86px;
+    font-size: clamp(56px, 6vw, 86px);
   }
 
   h2 {
-    font-size: 64px;
+    font-size: clamp(48px, 4.5vw, 64px);
   }
 }
 
 /* ==========================================================================
-   Navigation
+   Header
    ========================================================================== */
 
-.site-nav {
-  position: fixed;
-  top: 14px;
+/* Lies over the hero photo, so its text is light */
+.site-header {
+  position: absolute;
+  inset-block-start: 0;
   inset-inline: 0;
-  z-index: 50;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+  z-index: 5;
+  color: var(--color-white);
 }
 
-.site-nav-inner {
-  pointer-events: auto;
-  width: min(1080px, 100% - 28px);
+.site-header-inner {
+  position: relative;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
   gap: 10px;
-  padding: 8px 10px;
-  border-radius: 22px;
-  background: rgba(var(--rgb-surface), .62);
-  border: 1px solid var(--color-line);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 8px 40px rgba(var(--rgb-black), .35);
+  padding-block-start: 18px;
 }
 
 .logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 22px;
-  color: var(--color-cyan);
-  text-shadow: 0 0 18px rgba(var(--rgb-cyan), .55);
-  line-height: 1;
-}
-
-.icon-button {
-  width: 40px;
-  height: 40px;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--color-line);
-  background: rgba(var(--rgb-white), .03);
-  transition: var(--dur-250);
-}
-
-.icon-button:hover {
-  border-color: rgba(var(--rgb-cyan), .5);
-  background: rgba(var(--rgb-cyan), .08);
-}
-
-.icon-button svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Must follow .icon-button so it wins on source order */
-.nav-whatsapp {
-  display: none;
-}
-
-.nav-actions {
-  display: flex;
   gap: 8px;
-  align-items: center;
+  margin-inline-end: auto;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+  line-height: 1;
+  text-decoration: none;
 }
 
-.nav-links {
-  display: none;
-  gap: 6px;
+.logo img {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 1px rgb(var(--rgb-logo-gold) / .4);
 }
 
-.nav-links a {
-  padding: 8px 14px;
-  border-radius: 12px;
-  font-size: 15px;
-  color: var(--color-muted);
-  transition: var(--dur-200);
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  order: 1;
+  inline-size: 100%;
 }
 
-.nav-links a:hover {
-  color: var(--color-text);
-  background: rgba(var(--rgb-white), .05);
+.site-nav a,
+.menu-button {
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .lang-switch {
   display: flex;
-  gap: 2px;
-  padding: 3px;
-  border-radius: 14px;
-  border: 1px solid var(--color-line);
-  background: rgba(var(--rgb-white), .03);
+  gap: 8px;
   direction: ltr;
 }
 
 .lang-switch button {
-  font-size: 12px;
-  letter-spacing: .06em;
-  padding: 7px 9px;
-  border-radius: 11px;
-  color: var(--color-muted);
-  transition: var(--dur-200);
+  padding-block: 4px;
+  font-weight: 600;
 }
 
-.lang-switch button.is-active {
-  background: rgba(var(--rgb-cyan), .14);
-  color: var(--color-cyan);
+.lang-switch button[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--color-sun);
+  text-underline-offset: 6px;
 }
 
-.mobile-menu {
-  position: fixed;
-  inset: 0;
-  z-index: 45;
-  background: rgba(var(--rgb-bg), .94);
-  backdrop-filter: blur(14px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  opacity: 0;
-  pointer-events: none;
-  transition: var(--dur-300);
+/* Without a script the links simply show under the bar and the button has nothing to do */
+.menu-button {
+  display: none;
 }
 
-.mobile-menu.is-open {
-  opacity: 1;
-  pointer-events: auto;
+.has-js .menu-button {
+  display: block;
+  padding-block: 4px;
 }
 
-.mobile-menu a {
-  font-weight: 700;
-  font-size: 30px;
+.has-js .site-nav {
+  display: none;
+}
+
+.has-js .site-nav.is-open {
+  display: grid;
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline: var(--page-pad);
+  gap: 0;
+  margin-block-start: 12px;
   padding: 8px 20px;
-  color: var(--color-text);
+  border-radius: 4px;
+  background: var(--color-ink);
+  inline-size: auto;
 }
 
-.mobile-menu a:hover {
-  color: var(--color-gold);
+.has-js .site-nav.is-open a {
+  padding-block: 12px;
+  font-size: 22px;
+  border-block-end: 1px solid var(--color-footer-line);
 }
 
-@media (min-width: 480px) {
-  .site-nav-inner {
-    padding: 10px 14px;
+.has-js .site-nav.is-open a:last-child {
+  border-block-end: 0;
+}
+
+.site-header :focus-visible,
+.hero :focus-visible {
+  outline-color: var(--color-sun);
+}
+
+/* The narrowest phones get the smaller bar above, so logo, languages and Menu share one line */
+@media (min-width: 360px) {
+  .site-header-inner {
+    gap: 12px;
   }
 
-  .nav-whatsapp {
-    display: grid;
+  .logo {
+    gap: 9px;
+    font-size: 20px;
+  }
+
+  .logo img {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .lang-switch {
+    gap: 10px;
   }
 }
 
-@media (min-width: 860px) {
-  .nav-links {
+@media (min-width: 701px) {
+  .site-header-inner {
+    gap: 36px;
+    padding-block-start: 28px;
+  }
+
+  .logo {
+    gap: 13px;
+    font-size: 27px;
+  }
+
+  .logo img {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+  }
+
+  .lang-switch {
+    gap: 14px;
+  }
+}
+
+/* Four links, the logo and the language codes need this much room on one line */
+@media (min-width: 960px) {
+  .site-nav,
+  .has-js .site-nav {
     display: flex;
+    order: 0;
+    gap: 36px;
+    inline-size: auto;
   }
 
-  .menu-button {
+  .has-js .menu-button {
     display: none;
-  }
-}
-
-/* Five links only fit next to the logo with tighter spacing until the bar is wider */
-.nav-links {
-  gap: 2px;
-}
-
-.nav-links a {
-  padding-inline: 8px;
-  white-space: nowrap;
-}
-
-@media (min-width: 940px) {
-  .nav-links {
-    gap: 6px;
-  }
-
-  .nav-links a {
-    padding-inline: 14px;
   }
 }
 
@@ -359,96 +339,98 @@ footer {
    Hero
    ========================================================================== */
 
+/* A full-screen photo. Any element in .hero-media fills and crops the same way, so a muted
+   video can take the image's place later without new CSS. */
 .hero {
-  padding: 108px 0 40px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: max(600px, 100svh);
+  overflow: hidden;
+  background: var(--color-hero-bg);
+  color: var(--color-white);
 }
 
-.hero-grid {
-  display: grid;
-  gap: 20px;
-  align-items: center;
+.hero-media,
+.hero::after {
+  position: absolute;
+  inset: 0;
 }
 
-.hero-sub {
-  margin-top: 8px;
-  font-size: clamp(19px, 5vw, 26px);
-  font-weight: 500;
-  line-height: 1.45;
-  color: var(--color-text-soft);
-  text-wrap: balance;
-}
-
-.hero-rule {
+.hero-media > * {
   display: block;
-  width: 56px;
-  height: 3px;
-  margin-top: 22px;
-  border-radius: 3px;
-  background: var(--color-cyan);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 84% 0;
+}
+
+/* Dark at the top for the header and at the bottom for the text, clear across the middle */
+.hero::after {
+  content: '';
+  background: linear-gradient(rgb(var(--rgb-shade) / .66), transparent 18%, transparent 34%, rgb(var(--rgb-shade) / .93) 70%);
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  margin-block-start: auto;
+  padding-block: 120px 32px;
+}
+
+.hero-lead {
+  margin-block: 14px 20px;
+  max-width: 34em;
+  color: var(--color-hero-text);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 26px;
+  align-items: center;
+  gap: 14px 22px;
 }
 
-/* Smaller on narrow phones so both buttons share one row */
-.hero-actions .btn {
-  padding: 13px 18px;
-  font-size: 16px;
-}
-
-@media (min-width: 480px) {
-  .hero-actions .btn {
-    padding: 15px 26px;
-    font-size: 17px;
-  }
-}
-
-@media (min-width: 900px) {
-  h1 {
-    font-size: clamp(60px, 6vw, 78px);
-  }
-
+@media (min-width: 701px) {
   .hero {
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    padding: 120px 0 60px;
+    min-height: max(640px, min(100svh, 880px));
   }
 
-  .hero-grid {
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
-    gap: 24px;
+  .hero-media > * {
+    object-position: 50% 40%;
   }
 
-  .hero-sub {
-    font-size: clamp(20px, 1.8vw, 23px);
-  }
-}
-
-/* Plain CSS, so the text still arrives step by step when scripts are blocked.
-   The h1 is the largest paint, so it is there at once and only the lines under it rise in. */
-@media (prefers-reduced-motion: no-preference) {
-  .hero-copy > :not(h1) {
-    animation: hero-rise var(--dur-600) cubic-bezier(.2, .7, .2, 1) backwards;
+  /* The text sits on the left over the darkest part; the photo stays clear on the right */
+  .hero::after {
+    background:
+      linear-gradient(to right, rgb(var(--rgb-shade) / .6), rgb(var(--rgb-shade) / .25) 46%, transparent 60%),
+      linear-gradient(rgb(var(--rgb-shade) / .8), transparent 22%);
   }
 
-  .hero-copy > :nth-child(3) {
-    animation-delay: var(--dur-stagger);
+  /* Gradients have no logical direction, so in Arabic the dark side follows the text to the right */
+  html[dir='rtl'] .hero::after {
+    background:
+      linear-gradient(to left, rgb(var(--rgb-shade) / .6), rgb(var(--rgb-shade) / .25) 46%, transparent 60%),
+      linear-gradient(rgb(var(--rgb-shade) / .8), transparent 22%);
   }
 
-  .hero-copy > :nth-child(4) {
-    animation-delay: calc(var(--dur-stagger) * 2);
+  .hero-copy {
+    padding-block-end: 78px;
   }
-}
 
-@keyframes hero-rise {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
+  .hero h1 {
+    max-width: 760px;
+    line-height: 1;
+  }
+
+  .hero-lead {
+    max-width: 560px;
+    margin-block: 26px 34px;
+    font-size: 22px;
+  }
+
+  .hero-actions {
+    gap: 28px;
   }
 }
 
@@ -1038,9 +1020,7 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-200: 0s;
-    --dur-250: 0s;
     --dur-300: 0s;
-    --dur-600: 0s;
     --dur-800: 0s;
     --dur-900: 0s;
     --dur-8000: 0s;

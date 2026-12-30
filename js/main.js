@@ -4,6 +4,7 @@
   // Reveal styles hang on this class, so without scripts every section simply stays visible.
   document.documentElement.classList.add('has-js');
 
+  const WHATSAPP_NUMBER = '31617789766';
   // Shared with js/lang-init.js, which reads it before the first paint.
   const CHOICE_KEY = 'sm-lang-choice';
   const DEFAULT_LANG = 'en';
@@ -11,15 +12,16 @@
   const translations = {
     en: {
       title: 'Studio Munir | Websites and software for growing businesses',
-      logo: 'Studio Munir',
-      nav_check: 'Free check',
       nav_work: 'Work',
       nav_services: 'Services',
-      nav_process: 'Process',
+      nav_company: 'Company',
       nav_contact: 'Contact',
-      h1: 'Studio Munir',
-      hero_sub: 'Websites and software for growing businesses',
-      hero_whatsapp: 'WhatsApp',
+      menu: 'Menu',
+      h1: 'Websites and software for growing businesses',
+      hero_p: 'Studio Munir designs and builds websites, online stores and custom software, in English, Dutch and Arabic.',
+      cta_start: 'Start a project',
+      cta_work: 'See our work',
+      wa_start: 'Hello Studio Munir, I would like to start a project.',
       check_h: 'Check your website',
       check_lead: 'Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.',
       check_label: 'Website address',
@@ -60,7 +62,7 @@
       s5_p: 'Hosting, updates and small changes every month, so you can focus on your work.',
       process_h: 'Process',
       aria_language: 'Language',
-      aria_menu: 'Menu',
+      aria_nav: 'Main',
       footer: '© <span id="year"></span> Studio Munir · Enschede, the Netherlands',
       siteCheck: {
         loading: 'Checking…',
@@ -176,15 +178,16 @@
     },
     ar: {
       title: 'ستوديو منير | مواقع وبرمجيات للشركات الطموحة',
-      logo: 'Studio Munir',
-      nav_check: 'فحص مجاني',
-      nav_work: 'الأعمال',
-      nav_services: 'الخدمات',
-      nav_process: 'طريقة العمل',
-      nav_contact: 'تواصل',
-      h1: 'ستوديو منير',
-      hero_sub: 'مواقع وبرمجيات للشركات الطموحة',
-      hero_whatsapp: 'واتساب',
+      nav_work: 'أعمالنا',
+      nav_services: 'خدماتنا',
+      nav_company: 'الشركة',
+      nav_contact: 'تواصل معنا',
+      menu: 'القائمة',
+      h1: 'مواقع وبرمجيات للشركات الطموحة',
+      hero_p: 'ستوديو منير يصمّم ويبني مواقع ومتاجر إلكترونية وبرمجيات حسب الطلب، بالعربية والإنجليزية والهولندية.',
+      cta_start: 'ابدأ مشروعك',
+      cta_work: 'شاهد أعمالنا',
+      wa_start: 'مرحباً ستوديو منير، أريد أن أبدأ مشروعاً.',
       check_h: 'افحص موقعك',
       check_lead: 'أدخل عنوان موقعك. تفتح الأداة صفحتك وتُجري 16 فحصًا للبحث والجوال والثقة والتواصل، ثم تعرض لك ما وجدته بالضبط.',
       check_label: 'عنوان الموقع',
@@ -225,7 +228,7 @@
       s5_p: 'استضافة وتحديثات وتعديلات صغيرة كل شهر، وإنت بتهتم بشغلك.',
       process_h: 'طريقة العمل',
       aria_language: 'اللغة',
-      aria_menu: 'القائمة',
+      aria_nav: 'القائمة الرئيسية',
       footer: '© <span id="year"></span> ستوديو منير · إنسخيده، هولندا',
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
       // "http://"), because right-to-left text would move it to the wrong side.
@@ -344,15 +347,16 @@
     },
     nl: {
       title: 'Studio Munir | Websites en software voor groeiende bedrijven',
-      logo: 'Studio Munir',
-      nav_check: 'Gratis check',
       nav_work: 'Werk',
       nav_services: 'Diensten',
-      nav_process: 'Werkwijze',
+      nav_company: 'Bedrijf',
       nav_contact: 'Contact',
-      h1: 'Studio Munir',
-      hero_sub: 'Websites en software voor groeiende bedrijven',
-      hero_whatsapp: 'WhatsApp',
+      menu: 'Menu',
+      h1: 'Websites en software voor groeiende bedrijven',
+      hero_p: 'Studio Munir ontwerpt en bouwt websites, webshops en software op maat, in het Nederlands, Engels en Arabisch.',
+      cta_start: 'Start een project',
+      cta_work: 'Bekijk ons werk',
+      wa_start: 'Hallo Studio Munir, ik wil graag een project starten.',
       check_h: 'Check je website',
       check_lead: 'Plak het adres van je website. De tool opent je pagina, doet 16 controles op vindbaarheid, mobiel, vertrouwen en contact, en laat precies zien wat er is gevonden.',
       check_label: 'Websiteadres',
@@ -393,7 +397,7 @@
       s5_p: 'Hosting, updates en kleine aanpassingen, elke maand. Jij richt je op je werk.',
       process_h: 'Werkwijze',
       aria_language: 'Taal',
-      aria_menu: 'Menu',
+      aria_nav: 'Hoofdmenu',
       footer: '© <span id="year"></span> Studio Munir · Enschede, Nederland',
       siteCheck: {
         loading: 'Bezig met controleren…',
@@ -512,6 +516,9 @@
   const root = document.documentElement;
   const langButtons = document.querySelectorAll('#lang-switch button');
 
+  // The markup carries the English message, so the links work before and without this script.
+  const whatsappLink = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+
   // The address lives in mail.js so it is not hard-coded in the markup.
   function revealEmail() {
     const address = window.SM_MAIL || '';
@@ -556,8 +563,11 @@
       const value = strings[el.dataset.ta];
       if (value != null) el.setAttribute('aria-label', value);
     });
+    document.querySelectorAll('[data-wa]').forEach((link) => {
+      link.href = whatsappLink(strings[link.dataset.wa]);
+    });
     langButtons.forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.lang === lang);
+      button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
     });
 
     // The footer markup is replaced above, so the year is filled in again.
@@ -568,13 +578,23 @@
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang, strings } }));
   }
 
+  // On small screens the links fold away behind one button; wide screens hide the button in CSS.
   function initMenu() {
-    const menu = document.getElementById('mobile-menu');
-    document.getElementById('menu-button').addEventListener('click', () => {
-      menu.classList.toggle('is-open');
+    const button = document.getElementById('menu-button');
+    const nav = document.getElementById('site-nav');
+    const setOpen = (open) => {
+      button.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
+    };
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    // A link jumps down the page, so the panel would otherwise stay open over the section.
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
     });
-    menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => menu.classList.remove('is-open'));
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+      setOpen(false);
+      button.focus();
     });
   }
 
