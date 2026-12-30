@@ -3,8 +3,7 @@
    ========================================================================== */
 
 :root {
-  /* Channel triplets so translucent variants stay exact: rgb(var(--rgb-ink) / .14) */
-  --rgb-ink: 19 33 28;
+  /* Channel triplets so translucent variants stay exact: rgb(var(--rgb-shade) / .66) */
   --rgb-shade: 12 18 15;
   --rgb-logo-gold: 200 162 75;
 
@@ -27,13 +26,6 @@
   --color-fix: #b3261e;
 
   /* Sections not yet rebuilt still read these; they follow the new palette until they go */
-  --rgb-white: 255, 255, 255;
-  --color-gold: var(--color-ink);
-  --color-cyan: var(--color-ink);
-  --color-violet: var(--color-soft);
-  --color-surface: var(--color-paper);
-  --color-surface-raised: var(--color-paper);
-  --color-line: rgb(var(--rgb-ink) / .14);
   --color-muted: var(--color-soft);
 
   --font-latin: 'Fira Sans', system-ui, sans-serif;
@@ -43,7 +35,6 @@
   --page-pad: clamp(16px, 6.25vw - 4px, 72px);
 
   --dur-200: .2s;
-  --dur-300: .3s;
   --dur-800: .8s;
   --dur-900: .9s;
 }
@@ -558,87 +549,118 @@ footer {
 }
 
 /* ==========================================================================
-   Cards
+   What we build
    ========================================================================== */
 
-.accent-gold { --accent: var(--color-gold); }
-.accent-violet { --accent: var(--color-violet); }
-.accent-cyan { --accent: var(--color-cyan); }
-
-.card-grid {
+.offer {
   display: grid;
-  gap: 18px;
+  gap: 4px;
+  margin-block-start: 20px;
+  padding: 16px 18px;
+  border-radius: 4px;
+  background: var(--color-sun);
 }
 
-.card {
-  position: relative;
-  padding: 34px 28px 28px;
-  border-radius: 28px;
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
-  border: 1px solid var(--color-line);
-  transition: var(--dur-300);
-  overflow: hidden;
+.offer-title {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -.015em;
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(var(--rgb-white), .16);
+html[lang='ar'] .offer-title {
+  letter-spacing: normal;
 }
 
-.card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  inset-inline-start: 28px;
-  width: 56px;
-  height: 3px;
-  border-radius: 3px;
-  background: var(--accent, var(--color-cyan));
+.offer a {
+  justify-self: start;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 5px;
 }
 
-.card h3 {
-  font-weight: 700;
-  font-size: 24px;
-  margin-bottom: 8px;
+.price-list {
+  list-style: none;
+  margin-block-start: 30px;
+  border-block-start: 3px solid var(--color-ink);
 }
 
-.card p {
-  color: var(--color-muted);
-  font-size: 16px;
+/* Phones: title and price share the first line, the text runs full width under them */
+.price-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 18px;
+  align-items: baseline;
+  padding-block: 20px;
+  border-block-end: 1px solid var(--color-rule);
 }
 
-.service-card {
-  padding: 28px;
-  background: color-mix(in srgb, var(--accent) 7%, var(--color-surface));
-  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+.price-list h3 {
+  font-size: 22px;
 }
 
-.service-card::before {
-  display: none;
+.price-list li > p:not(.price) {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  color: var(--color-soft);
 }
 
-/* Five services as a bento: pairs on tablets with the last card wide, then three over two */
-@media (min-width: 760px) {
-  .card-grid-services {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+.price {
+  font-size: 23px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.02em;
+  text-align: end;
+  white-space: nowrap;
+}
+
+html[lang='ar'] .price {
+  letter-spacing: normal;
+}
+
+.price-note {
+  max-width: 44em;
+  margin-block-start: 22px;
+  color: var(--color-soft);
+}
+
+@media (min-width: 701px) {
+  .services-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 40px;
   }
 
-  .card-grid-services > * {
-    grid-column: span 3;
+  .offer {
+    margin-block-start: 0;
+    padding: 20px 26px;
   }
 
-  .card-grid-services > :last-child {
-    grid-column: 1 / -1;
-  }
-}
-
-@media (min-width: 1000px) {
-  .card-grid-services > :nth-child(-n + 3) {
-    grid-column: span 2;
+  .offer-title {
+    font-size: 23px;
   }
 
-  .card-grid-services > :nth-child(n + 4) {
-    grid-column: span 3;
+  .price-list {
+    margin-block-start: 44px;
+  }
+
+  .price-list li {
+    grid-template-columns: 4.2fr 5fr 2.2fr;
+    gap: 32px;
+    padding-block: 25px;
+  }
+
+  .price-list h3 {
+    font-size: 27px;
+  }
+
+  .price-list li > p:not(.price) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .price {
+    font-size: 31px;
   }
 }
 
@@ -984,7 +1006,6 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-200: 0s;
-    --dur-300: 0s;
     --dur-800: 0s;
     --dur-900: 0s;
   }

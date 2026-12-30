@@ -125,7 +125,7 @@ const REMOVED_FILES = [
   'assets/video/hero-phone-preview.webm',
   'assets/img/hero-phone-preview.webp',
 ];
-const REMOVED_MARKUP = ['.monitor', '.tag', '.check-panel', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
+const REMOVED_MARKUP = ['.monitor', '.card', '.service-card', '.tag', '.check-panel', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
 
 test('markup: the laptop, particles, labels, FAQ and contact form are gone with their files', () => {
   for (const file of REMOVED_FILES) {
@@ -463,31 +463,51 @@ test('markup: the Work grid has no brand-name note', () => {
   for (const lang of LANGS) assert.equal(translations[lang].work_note, undefined, `${lang} work_note`);
 });
 
-const SERVICE_ACCENTS = ['violet', 'cyan', 'gold', 'cyan', 'violet'];
+const PRICE_ROWS = 6;
 
-test('markup: Services has five cards in order, each a title and a text in one of the three card colors', () => {
-  const cards = page.querySelectorAll('#services .service-card');
-  assert.equal(cards.length, SERVICE_ACCENTS.length);
-  cards.forEach((card, i) => {
+test('markup: What we build lists six services in order, each a title, a text and a price in EN, AR and NL', () => {
+  const rows = page.querySelectorAll('#services .price-list > li');
+  assert.equal(rows.length, PRICE_ROWS);
+  rows.forEach((row, i) => {
     const n = i + 1;
-    assert.ok(card.classList.contains(`accent-${SERVICE_ACCENTS[i]}`), `card ${n} color`);
-    assert.equal(card.querySelector('h3').getAttribute('data-t'), `s${n}_h`);
-    assert.equal(card.querySelector('p').getAttribute('data-t'), `s${n}_p`);
-    assert.equal(card.querySelector('.service-kicker'), null, `card ${n} has a kicker`);
+    assert.deepEqual(row.childNodes.filter((node) => node.nodeType === 1).map((node) => `${node.tagName} ${node.getAttribute('data-t')}`),
+      [`H3 p${n}_h`, `P p${n}_p`, `P p${n}_price`], `row ${n}`);
+    assert.ok(row.querySelector(`[data-t="p${n}_price"]`).classList.contains('price'), `row ${n} price class`);
   });
   for (const lang of LANGS) {
-    for (let n = 1; n <= SERVICE_ACCENTS.length; n += 1) {
-      assert.ok(translations[lang][`s${n}_h`] && translations[lang][`s${n}_p`], `${lang} s${n}`);
+    for (let n = 1; n <= PRICE_ROWS; n += 1) {
+      for (const field of ['h', 'p', 'price']) assert.ok(translations[lang][`p${n}_${field}`], `${lang} p${n}_${field}`);
     }
-    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_k$/.test(key)), [], `${lang} kicker keys`);
+    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_[hpk]$/.test(key)), [], `${lang} old service keys`);
+    for (const key of ['offer_h', 'offer_link', 'price_note']) assert.ok(translations[lang][key], `${lang} ${key}`);
   }
 });
 
-test('markup: structured data lists the five services as the cards name them', () => {
+// The prices change with the launch offer, so search results get the services without them.
+test('markup: structured data lists the six services as the price list names them, without prices', () => {
   const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
   const services = data.hasOfferCatalog.itemListElement.map((offer) => offer.itemOffered);
-  assert.deepEqual(services.map((s) => s.name), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_h`]));
-  assert.deepEqual(services.map((s) => s.description), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_p`]));
+  const keys = Array.from({ length: PRICE_ROWS }, (_, i) => i + 1);
+  assert.deepEqual(services.map((s) => s.name), keys.map((n) => translations.en[`p${n}_h`]));
+  assert.deepEqual(services.map((s) => s.description), keys.map((n) => translations.en[`p${n}_p`]));
+  for (const offer of data.hasOfferCatalog.itemListElement) {
+    assert.deepEqual(Object.keys(offer).filter((key) => /price/i.test(key)), [], offer.itemOffered.name);
+  }
+  assert.doesNotMatch(JSON.stringify(data.hasOfferCatalog), /€/);
+});
+
+// In right-to-left text a bare "€1,500" can be reordered around its neighbours; an isolate keeps it whole.
+test('markup: Arabic amounts sit in Unicode isolates and Dutch amounts use a point for thousands', () => {
+  const amounts = (text) => text.match(/€[\d.,]+/g) || [];
+  for (let n = 1; n <= PRICE_ROWS; n += 1) {
+    const ar = translations.ar[`p${n}_price`];
+    for (const amount of amounts(ar)) assert.ok(ar.includes(`\u2066${amount}\u2069`), `ar p${n}_price ${amount}`);
+    for (const amount of amounts(translations.nl[`p${n}_price`])) assert.doesNotMatch(amount, /,/, `nl p${n}_price ${amount}`);
+    for (const lang of ['en', 'nl']) assert.doesNotMatch(translations[lang][`p${n}_price`], /[\u2066-\u2069]/, `${lang} p${n}_price`);
+  }
+  const note = translations.ar.price_note;
+  assert.equal(amounts(note).length, 2);
+  for (const amount of amounts(note)) assert.ok(note.includes(`\u2066${amount}\u2069`), `ar price_note ${amount}`);
 });
 
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
@@ -550,7 +570,7 @@ test('markup: the logo is the M mark next to the name Studio Munir', () => {
 });
 
 // Each button opens WhatsApp with a message in the visitor's language; the markup holds the English one.
-const WA_LINKS = ['wa_start'];
+const WA_LINKS = ['wa_start', 'wa_launch'];
 
 test('markup: the WhatsApp buttons open a chat with a message in the current language', () => {
   const links = page.querySelectorAll('[data-wa]');
