@@ -275,14 +275,14 @@ const translations = vm.runInNewContext(`(${translationsText})`);
 
 // Changing these is an SEO decision, so a test has to be updated on purpose.
 const TITLE = {
-  en: 'Studio Mu | Classic and 3D websites, coded by hand',
-  ar: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
-  nl: 'Studio Mu | Klassieke en 3D-websites op maat',
+  en: 'Studio Munir | Websites and software for growing businesses',
+  ar: 'ستوديو منير | مواقع وبرمجيات للشركات الطموحة',
+  nl: 'Studio Munir | Websites en software voor groeiende bedrijven',
 };
-const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic.';
+const DESCRIPTION = 'Studio Munir in Enschede designs and builds websites, online stores and custom software, in English, Dutch and Arabic.';
 
 // The Work section describes sites by type; client and brand names stay off the homepage.
-// Plain "Munir" is the owner's name and stays allowed.
+// "Munir" alone is part of the company name and is covered by the next test.
 const CLIENT_NAMES = [/sarthak/i, /satvik/i, /vergelijk[\s_-]*hulper/i, /munir[\s_-]*ai/i];
 
 test('markup: no client names in index.html or the translations', () => {
@@ -296,18 +296,52 @@ test('markup: no client names in index.html or the translations', () => {
   assert.deepEqual(found, []);
 });
 
-// The site speaks as Studio Mu, so no personal name belongs in the page or its translations.
+// The site speaks as the company. "Munir" may stand alone only in the sentence that explains
+// what the company name means; anywhere else it would read as a person.
 const PERSONAL_NAMES = [/munir/i, /منير/];
+const COMPANY_NAMES = /Studio Munir|ستوديو منير/gi;
+const NAME_MEANING_KEY = 'company_p2';
 
-test('markup: no personal name in index.html or the translations', () => {
+test('markup: "Munir" appears only in the company name and in what the name means', () => {
+  const pageText = html.replace(new RegExp(`<p[^>]*data-t="${NAME_MEANING_KEY}"[^>]*>[\\s\\S]*?</p>`, 'g'), '');
+  const dictionaryText = translationsText.replace(new RegExp(`^\\s*${NAME_MEANING_KEY}: .*$`, 'gm'), '');
   const found = [];
-  for (const [where, text] of [['index.html', html], ['translations', translationsText]]) {
+  for (const [where, text] of [['index.html', pageText], ['translations', dictionaryText]]) {
     for (const name of PERSONAL_NAMES) {
-      const match = text.match(name);
+      const match = text.replace(COMPANY_NAMES, '').match(name);
       if (match) found.push(`${where}: ${match[0]}`);
     }
   }
   assert.deepEqual(found, []);
+});
+
+const readme = readText('README.md');
+const packageJson = readText('package.json');
+
+// The company was renamed; a leftover old name confuses visitors and search engines alike.
+test('markup: the old name Studio Mu is gone from the page, the translations and the README', () => {
+  const oldName = [/studio mu(?!nir)/i, /ستوديو مو(?![\u0600-\u06FF])/];
+  for (const [where, text] of [['index.html', html], ['translations', translationsText], ['README.md', readme], ['package.json', packageJson]]) {
+    for (const name of oldName) assert.doesNotMatch(text, name, where);
+  }
+});
+
+test('markup: the new name is in the title, the link previews, the structured data and the footer', () => {
+  assert.ok(page.querySelector('title').text.startsWith('Studio Munir'));
+  assert.equal(page.querySelector('meta[property="og:site_name"]').getAttribute('content'), 'Studio Munir');
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  assert.equal(data.name, 'Studio Munir');
+  assert.equal(data.alternateName, 'ستوديو منير');
+  assert.match(page.querySelector('footer').text, /Studio Munir/);
+  assert.ok(translations.ar.title.startsWith('ستوديو منير'));
+});
+
+// No text may claim the work is made or coded by hand, in any language.
+test('markup: no text says the websites are made by hand', () => {
+  const byHand = /by hand|hand-?coded|hand-?made|met de hand|handgemaakt|يدوي/i;
+  for (const [where, text] of [['index.html', html], ['translations', translationsText], ['README.md', readme]]) {
+    assert.doesNotMatch(text, byHand, where);
+  }
 });
 
 // The concept videos and the first fashion still show client names. The repo root is published,
