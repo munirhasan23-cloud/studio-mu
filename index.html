@@ -69,21 +69,24 @@
   </div>
 </div></section>
 
-<section class="section" id="check"><div class="container reveal">
-  <h2 data-t="check_h">Check your website</h2>
-  <div class="check-panel">
-    <p class="check-lead" data-t="check_lead">Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.</p>
-    <form class="check-form" id="check-form">
-      <label class="visually-hidden" for="check-url" data-t="check_label">Website address</label>
-      <input id="check-url" type="text" dir="ltr" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="example.com" aria-describedby="check-status">
-      <button class="btn btn-gold btn-solid" id="check-submit" type="submit" data-t="check_button">Check my site</button>
-    </form>
-    <p class="check-status" id="check-status" role="status"></p>
-    <p class="check-privacy" data-t="check_privacy">No signup. We don’t keep your report; only the domain and score are logged.</p>
-    <div class="tag-list"><span class="tag" data-t="check_tag_search">Search</span><span class="tag" data-t="check_tag_mobile">Mobile</span><span class="tag" data-t="check_tag_trust">Trust</span><span class="tag" data-t="check_tag_contact">Contact</span></div>
+<section class="check-band" id="check"><div class="container reveal">
+  <div class="check-intro">
+    <div>
+      <h2 data-t="check_h">Is your website working for you?</h2>
+      <p class="check-lead" data-t="check_lead">A free check of 16 points for Google, phones, trust and contact.</p>
+    </div>
+    <div>
+      <form class="check-form" id="check-form">
+        <label class="visually-hidden" for="check-url" data-t="check_label">Website address</label>
+        <input id="check-url" type="text" dir="ltr" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="2048" placeholder="yourwebsite.com" aria-describedby="check-status">
+        <button class="btn" id="check-submit" type="submit" data-t="check_button">Check my website</button>
+      </form>
+      <p class="check-status" id="check-status" role="status"></p>
+      <p class="check-privacy" data-t="check_privacy">No signup. We don’t keep your report; only the domain and score are logged.</p>
+    </div>
   </div>
   <div class="check-result is-hidden" id="check-result">
-    <div class="check-panel check-summary">
+    <div class="check-summary">
       <div class="check-ring" id="check-ring" aria-hidden="true"><span class="check-score" id="check-score"></span><span class="check-score-max">/100</span></div>
       <div class="check-summary-text">
         <h3 class="check-verdict" id="check-verdict" tabindex="-1"></h3>
@@ -93,12 +96,12 @@
       </div>
     </div>
     <div class="check-columns">
-      <div class="check-panel"><h3 class="check-group" data-t="check_group_search">Search basics</h3><ul class="check-list" id="check-list-search"></ul></div>
-      <div class="check-panel"><h3 class="check-group" data-t="check_group_trust">Mobile and trust</h3><ul class="check-list" id="check-list-trust"></ul></div>
+      <div><h3 class="check-group" data-t="check_group_search">Search basics</h3><ul class="check-list" id="check-list-search"></ul></div>
+      <div><h3 class="check-group" data-t="check_group_trust">Mobile and trust</h3><ul class="check-list" id="check-list-trust"></ul></div>
     </div>
-    <div class="check-panel check-offer" id="check-offer">
+    <div class="check-offer" id="check-offer">
       <h3 class="check-group" data-t="check_offer_h">Want these fixed?</h3>
-      <a class="btn btn-gold btn-solid" id="check-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" data-t="check_whatsapp">Send report on WhatsApp</a>
+      <a class="btn" id="check-whatsapp" href="https://wa.me/31617789766" target="_blank" rel="noopener" data-t="check_whatsapp">Send report on WhatsApp</a>
     </div>
   </div>
 </div></section>

@@ -21,29 +21,19 @@
   --color-footer-text: #dfe8e4;
   --color-footer-muted: #b4c3bc;
   --color-footer-line: #3a4b44;
-
-  /* Sections not yet rebuilt still read these; they follow the new palette until they go */
-  --rgb-white: 255, 255, 255;
-  --rgb-black: 0, 0, 0;
-  --rgb-cyan: 19, 33, 28;
-  --rgb-gold: 19, 33, 28;
-  --color-gold: var(--color-ink);
-  --color-cyan: var(--color-ink);
-  --color-violet: var(--color-soft);
+  /* Site check results: each reads at 4.5:1 or more on paper, also on its own tinted chip */
   --color-pass: #1d7a4c;
   --color-improve: #8a5a00;
   --color-fix: #b3261e;
-  --color-on-gold: var(--color-white);
-  --color-bg: var(--color-wall);
+
+  /* Sections not yet rebuilt still read these; they follow the new palette until they go */
+  --rgb-white: 255, 255, 255;
+  --color-gold: var(--color-ink);
+  --color-cyan: var(--color-ink);
+  --color-violet: var(--color-soft);
   --color-surface: var(--color-paper);
   --color-surface-raised: var(--color-paper);
-  --color-alu-light: var(--color-white);
-  --color-alu: var(--color-paper);
-  --color-alu-dark: var(--color-rule);
   --color-line: rgb(var(--rgb-ink) / .14);
-  --color-text: var(--color-ink);
-  --color-text-strong: var(--color-ink);
-  --color-text-soft: var(--color-soft);
   --color-muted: var(--color-soft);
 
   --font-latin: 'Fira Sans', system-ui, sans-serif;
@@ -56,7 +46,6 @@
   --dur-300: .3s;
   --dur-800: .8s;
   --dur-900: .9s;
-  /* Work screens scroll at about the same pace, so the taller page gets more time */
 }
 
 /* ==========================================================================
@@ -454,14 +443,10 @@ footer {
   background: var(--color-soft);
 }
 
-.btn svg {
-  width: 20px;
-  height: 20px;
-  stroke: currentColor;
-  fill: none;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
+/* The site check disables its button while a check runs */
+.btn:disabled {
+  opacity: .6;
+  cursor: progress;
 }
 
 .btn-sun {
@@ -622,22 +607,6 @@ footer {
   font-size: 16px;
 }
 
-.tag-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 18px;
-}
-
-.tag {
-  font-size: 12.5px;
-  padding: 5px 13px;
-  border-radius: 30px;
-  color: var(--accent, var(--color-cyan));
-  border: 1px solid color-mix(in srgb, var(--accent, var(--color-cyan)) 35%, transparent);
-  background: color-mix(in srgb, var(--accent, var(--color-cyan)) 8%, transparent);
-}
-
 .service-card {
   padding: 28px;
   background: color-mix(in srgb, var(--accent) 7%, var(--color-surface));
@@ -671,40 +640,6 @@ footer {
   .card-grid-services > :nth-child(n + 4) {
     grid-column: span 3;
   }
-}
-
-label {
-  display: block;
-  font-size: 12px;
-  letter-spacing: .22em;
-  color: var(--color-muted);
-  margin: 16px 0 8px;
-  text-align: start;
-}
-
-input,
-textarea {
-  width: 100%;
-  padding: 15px 16px;
-  border-radius: 16px;
-  border: 1px solid var(--color-line);
-  background: rgba(var(--rgb-white), .035);
-  color: var(--color-text);
-  font: inherit;
-  font-size: 17px;
-  outline: 0;
-  transition: var(--dur-200);
-}
-
-input:focus,
-textarea:focus {
-  border-color: rgba(var(--rgb-cyan), .55);
-  box-shadow: 0 0 0 4px rgba(var(--rgb-cyan), .08);
-}
-
-textarea {
-  min-height: 130px;
-  resize: vertical;
 }
 
 /* ==========================================================================
@@ -751,52 +686,72 @@ footer {
    Site check
    ========================================================================== */
 
-.btn-solid {
-  justify-content: center;
-  border-color: var(--color-gold);
-  background: var(--color-gold);
-  color: var(--color-on-gold);
+.check-band {
+  margin-block-start: 80px;
+  padding-block: 48px;
+  background: var(--color-paper);
 }
 
-.btn-solid:disabled {
-  opacity: .6;
-  cursor: progress;
-  transform: none;
-  box-shadow: none;
+.check-band h2 {
+  font-size: 33px;
 }
 
-.check-panel {
-  min-width: 0;
-  padding: 26px 22px;
-  border-radius: 28px;
-  border: 1px solid var(--color-line);
-  background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+/* minmax(0, …) lets the columns shrink below the field's built-in width, which follows the
+   font and is widest in the Arabic face */
+.check-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 26px;
 }
 
 .check-lead {
-  max-width: 40em;
-  color: var(--color-text-soft);
-  font-size: 17px;
+  margin-block-start: 10px;
+  color: var(--color-soft);
 }
 
+/* One bordered box holds the field and the button; on phones the button sits under the field */
 .check-form {
-  display: grid;
-  gap: 12px;
-  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid var(--color-ink);
+  border-radius: 4px;
+  background: var(--color-white);
+}
+
+.check-form:has(#check-url:focus) {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+#check-url {
+  flex: 1;
+  min-width: 0;
+  padding: 17px 20px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  outline: 0;
+}
+
+#check-url::placeholder {
+  color: var(--color-soft);
+}
+
+.check-form .btn {
+  border-radius: 0;
 }
 
 /* A plain block, not flex: loose text in a flex box becomes an anonymous item, which an iPhone
    showed left-aligned in Arabic; text-align: start follows the page direction in every engine */
 .check-status {
   text-align: start;
-  margin-top: 14px;
-  color: var(--color-text);
-  font-size: 16px;
+  margin-block-start: 14px;
 }
 
 /* Stays in the page while empty: a live region has to exist before its text changes */
 .check-status:empty {
-  margin-top: 0;
+  margin-block-start: 0;
 }
 
 .check-status.is-error {
@@ -811,13 +766,13 @@ footer {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 2px solid rgba(var(--rgb-gold), .3);
-  border-top-color: var(--color-gold);
+  border: 2px solid var(--color-rule);
+  border-block-start-color: var(--color-ink);
 }
 
 .check-privacy {
-  margin-top: 14px;
-  color: var(--color-muted);
+  margin-block-start: 14px;
+  color: var(--color-soft);
   font-size: 15px;
 }
 
@@ -825,11 +780,13 @@ footer {
 .check-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 40px;
 }
 
 .check-result {
-  margin-top: 18px;
+  margin-block-start: 44px;
+  padding-block-start: 28px;
+  border-block-start: 3px solid var(--color-ink);
 }
 
 .check-summary {
@@ -839,7 +796,7 @@ footer {
   align-items: center;
 }
 
-/* --score is set by js/site-check.js */
+/* --score is set by js/site-check.js. The ink arc is the score, the sun the points still open. */
 .check-ring {
   display: grid;
   place-content: center;
@@ -848,33 +805,30 @@ footer {
   height: 132px;
   border-radius: 50%;
   background:
-    radial-gradient(circle, var(--color-surface) 62%, transparent 63%),
-    conic-gradient(var(--color-gold) calc(var(--score, 0) * 1%), rgba(var(--rgb-white), .08) 0);
+    radial-gradient(circle, var(--color-paper) 62%, transparent 63%),
+    conic-gradient(var(--color-ink) calc(var(--score, 0) * 1%), var(--color-sun) 0);
   direction: ltr;
 }
 
 .check-score {
-  font-weight: 700;
+  font-weight: 500;
   font-size: 40px;
   line-height: 1;
-  color: var(--color-text-strong);
 }
 
 .check-score-max {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
-  color: var(--color-muted);
+  color: var(--color-soft);
 }
 
 .check-summary-text {
   min-width: 0;
 }
 
-/* The fixed navigation would cover the heading when focus scrolls to it */
 .check-verdict {
-  scroll-margin-top: 110px;
-  font-size: 30px;
-  line-height: 1.4;
+  font-size: 28px;
+  line-height: 1.25;
 }
 
 /* Focus is moved here by script only to announce the result; it is not a control */
@@ -883,7 +837,8 @@ footer {
 }
 
 .check-address {
-  color: var(--color-text-soft);
+  margin-block-start: 6px;
+  color: var(--color-soft);
   overflow-wrap: anywhere;
 }
 
@@ -891,58 +846,57 @@ footer {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 12px;
+  margin-block-start: 12px;
 }
 
 .status-pass { --status: var(--color-pass); }
 .status-improve { --status: var(--color-improve); }
 .status-fix { --status: var(--color-fix); }
-.status-unchecked { --status: var(--color-muted); }
+.status-unchecked { --status: var(--color-soft); }
 
 .check-count,
 .check-word {
   color: var(--status);
-  font-size: 14px;
+  font-size: 15px;
+  font-weight: 500;
 }
 
 .check-count {
   padding: 3px 12px;
-  border-radius: 30px;
+  border-radius: 4px;
   border: 1px solid color-mix(in srgb, var(--status) 35%, transparent);
   background: color-mix(in srgb, var(--status) 8%, transparent);
 }
 
 .check-retry {
-  margin-top: 10px;
-  color: var(--color-muted);
+  margin-block-start: 10px;
+  color: var(--color-soft);
   font-size: 15px;
 }
 
 .check-group {
-  font-size: 22px;
+  font-size: 23px;
 }
 
+/* Ruled like the price list: a strong line on top, a thin one under every row */
 .check-list {
   list-style: none;
-  margin-top: 8px;
+  margin-block-start: 14px;
+  border-block-start: 2px solid var(--color-ink);
 }
 
 .check-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   column-gap: 12px;
-  padding: 12px 0;
-  border-top: 1px solid var(--color-line);
-}
-
-.check-item:first-child {
-  border-top: 0;
+  padding-block: 14px;
+  border-block-end: 1px solid var(--color-rule);
 }
 
 .check-icon {
   width: 20px;
   height: 20px;
-  margin-top: 5px;
+  margin-block-start: 4px;
   stroke: var(--status);
   fill: none;
   stroke-width: 2.4;
@@ -956,7 +910,7 @@ footer {
 
 .check-evidence {
   grid-column: 2 / -1;
-  color: var(--color-muted);
+  color: var(--color-soft);
   font-size: 15px;
   overflow-wrap: anywhere;
 }
@@ -965,26 +919,41 @@ footer {
   display: grid;
   gap: 16px;
   justify-items: start;
+  padding: 20px 22px;
+  border-radius: 4px;
+  background: var(--color-sun);
 }
 
 @media (min-width: 640px) {
-  .check-form {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
   .check-summary {
     grid-template-columns: auto minmax(0, 1fr);
   }
 }
 
-@media (min-width: 760px) {
-  .check-panel {
-    padding: 30px;
+@media (min-width: 701px) {
+  .check-band {
+    margin-block-start: 130px;
+    padding-block: 58px;
+  }
+
+  .check-band h2 {
+    font-size: 42px;
+  }
+
+  .check-intro {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 56px;
+    align-items: center;
+  }
+
+  .check-form {
+    flex-direction: row;
   }
 
   .check-offer {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
+    padding: 22px 26px;
   }
 }
 
@@ -992,6 +961,7 @@ footer {
   .check-columns {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
+    gap: 56px;
   }
 }
 

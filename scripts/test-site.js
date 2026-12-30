@@ -125,7 +125,7 @@ const REMOVED_FILES = [
   'assets/video/hero-phone-preview.webm',
   'assets/img/hero-phone-preview.webp',
 ];
-const REMOVED_MARKUP = ['.monitor', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
+const REMOVED_MARKUP = ['.monitor', '.tag', '.check-panel', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
 
 test('markup: the laptop, particles, labels, FAQ and contact form are gone with their files', () => {
   for (const file of REMOVED_FILES) {
@@ -313,6 +313,38 @@ test('check: the status text follows the page direction and keeps example.com le
   assert.match(status, /text-align: start;/);
   assert.ok(translations.ar.siteCheck.errors.invalid_url.includes('\u2066example.com\u2069'));
   for (const lang of ['en', 'nl']) assert.ok(!/[\u2066-\u2069]/.test(translations[lang].siteCheck.errors.invalid_url));
+});
+
+// site-check.js finds its form, status line and report by ID; a rename in the markup would break it silently.
+test('check: every element site-check.js looks up is on the page', () => {
+  const ids = [...readText('js/site-check.js').matchAll(/getElementById\('([\w-]+)'\)/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 15, 'fewer lookups than expected');
+  for (const id of ids) assert.ok(page.querySelector(`#check #${id}`), `#${id} is missing from the check section`);
+});
+
+// WCAG relative luminance of a #rrggbb colour.
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const token = (name) => cssNoComments.match(new RegExp(`${name}: (#[0-9a-f]{6});`))[1];
+
+// The status words are small text, so they need 4.5:1 on the paper band and on the chips tinted with them.
+test('check: the status colours read at 4.5:1 on the paper band and on their own chips', () => {
+  const paper = token('--color-paper');
+  for (const name of ['pass', 'improve', 'fix']) {
+    const color = token(`--color-${name}`);
+    const tint = '#' + [1, 3, 5].map((i) => Math.round(parseInt(color.slice(i, i + 2), 16) * 0.08
+      + parseInt(paper.slice(i, i + 2), 16) * 0.92).toString(16).padStart(2, '0')).join('');
+    assert.ok(contrast(color, paper) >= 4.5, `${name} on paper`);
+    assert.ok(contrast(color, tint) >= 4.5, `${name} on its chip`);
+  }
+  assert.match(cssNoComments, /\.check-count \{[^}]*color-mix\(in srgb, var\(--status\) 8%, transparent\)/);
 });
 
 // Two faces only: Fira Sans for English and Dutch, IBM Plex Sans Arabic for Arabic.
