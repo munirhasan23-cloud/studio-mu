@@ -4,7 +4,6 @@
   // Reveal styles hang on this class, so without scripts every section simply stays visible.
   document.documentElement.classList.add('has-js');
 
-  const WHATSAPP_NUMBER = '31617789766';
   // Shared with js/lang-init.js, which reads it before the first paint.
   const CHOICE_KEY = 'sm-lang-choice';
   const DEFAULT_LANG = 'en';
@@ -13,7 +12,6 @@
     en: {
       title: 'Studio Munir | Websites and software for growing businesses',
       logo: 'Studio Munir',
-      logo_small: 'WEB STUDIO',
       nav_check: 'Free check',
       nav_work: 'Work',
       nav_services: 'Services',
@@ -22,8 +20,6 @@
       h1: 'Studio Munir',
       hero_sub: 'Websites and software for growing businesses',
       hero_whatsapp: 'WhatsApp',
-      hero_drag: 'Drag to turn',
-      check_kicker: 'FREE TOOL · NO SIGNUP',
       check_h: 'Check your website',
       check_lead: 'Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.',
       check_label: 'Website address',
@@ -38,7 +34,6 @@
       check_group_trust: 'Mobile and trust',
       check_offer_h: 'Want these fixed?',
       check_whatsapp: 'Send report on WhatsApp',
-      work_kicker: 'FEATURED WORK',
       work_h: 'Work',
       compare_h: 'Comparison platform',
       compare_alt: 'Comparison platform on a phone: search and comparison categories',
@@ -46,16 +41,12 @@
       marketing_h: 'AI marketing platform',
       marketing_alt: 'AI marketing platform: tools for campaigns, social posts, images and emails',
       marketing_p: 'An AI marketing SaaS: campaign plans, social posts, images and marketing emails.',
-      badge_estates: '3D Real Estate Website',
-      badge_store: '3D Online Store',
       estate_alt: 'Real estate website homepage: a residential tower rising from an empty plot to a finished glass building',
       estate_h: 'Real estate website',
       estate_p: 'A real estate website with a rotating 3D property gallery and a tower that builds as you scroll.',
       fashion_alt: 'Women’s fashion website homepage: a 3D fitting room and a wall of garments with prices',
       fashion_h: 'Women’s fashion website',
       fashion_p: 'A women’s fashion store with a 3D fitting room: tap a garment to see it on the model.',
-      preview_pause: 'Pause preview',
-      services_kicker: 'WHAT WE DO',
       services_h: 'Services',
       s1_h: 'Business websites',
       s1_p: 'A fast, tidy website for your restaurant, clinic or company that works great on phones.',
@@ -67,43 +58,10 @@
       s4_p: 'We fix errors, slow pages and mobile problems. Your logo and design stay.',
       s5_h: 'Hosting and care',
       s5_p: 'Hosting, updates and small changes every month, so you can focus on your work.',
-      location_kicker: 'LOCATION',
-      country: 'NETHERLANDS',
-      about: 'We are <b>Studio Munir</b>, a web and software company in Enschede, the Netherlands. We design and build clean, fast websites, and we care about the details because your website is <b>the face of your business</b>.',
-      quote: 'Where Arabic script meets technology.',
-      process_kicker: 'HOW WE WORK',
-      workflow_kicker: 'WORKFLOW',
       process_h: 'Process',
-      st1: 'Idea',
-      st2: 'Plan',
-      st3: 'Design',
-      st4: 'Code',
-      st5: 'Review',
-      st6: 'Launch',
-      stepnote: 'You see and approve every step before we move on to the next.',
-      form_h: 'Send us a message',
-      label_name: 'NAME',
-      label_email: 'EMAIL',
-      label_message: 'MESSAGE',
-      ph_name: 'Your name',
-      ph_msg: 'Tell us about your project...',
-      send: 'Send via WhatsApp',
-      call: 'Or call directly:',
-      faq_kicker: 'FAQ',
-      q1: 'How long does a website take?',
-      a1: 'A simple business website usually takes about a week. Larger platforms take several weeks. We confirm the timeline in writing before we start.',
-      q2: 'How is the price decided?',
-      a2: 'Tell us about your idea and we send a clear quote for what you need, with no surprises.',
-      q3: 'Will the site work well on phones?',
-      a3: 'Yes. We design for phones first, then scale up to bigger screens.',
-      q4: 'Do you support Arabic and right-to-left layouts?',
-      a4: 'Yes. Arabic sites come out native, with proper fonts, direction and spacing, and can be bilingual or trilingual.',
-      q5: 'Is there support after launch?',
-      a5: 'Yes. We stay available for changes and maintenance after the site goes live.',
       aria_language: 'Language',
       aria_menu: 'Menu',
       footer: '© <span id="year"></span> Studio Munir · Enschede, the Netherlands',
-      whatsappMessage: (name, email, message) => 'Hello, I’m ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
         loading: 'Checking…',
         notInTime: 'Could not be checked in time.',
@@ -219,7 +177,6 @@
     ar: {
       title: 'ستوديو منير | مواقع وبرمجيات للشركات الطموحة',
       logo: 'Studio Munir',
-      logo_small: 'WEB STUDIO',
       nav_check: 'فحص مجاني',
       nav_work: 'الأعمال',
       nav_services: 'الخدمات',
@@ -228,8 +185,6 @@
       h1: 'ستوديو منير',
       hero_sub: 'مواقع وبرمجيات للشركات الطموحة',
       hero_whatsapp: 'واتساب',
-      hero_drag: 'اسحب للتدوير',
-      check_kicker: 'أداة مجانية · بدون تسجيل',
       check_h: 'افحص موقعك',
       check_lead: 'أدخل عنوان موقعك. تفتح الأداة صفحتك وتُجري 16 فحصًا للبحث والجوال والثقة والتواصل، ثم تعرض لك ما وجدته بالضبط.',
       check_label: 'عنوان الموقع',
@@ -244,7 +199,6 @@
       check_group_trust: 'الجوال والثقة',
       check_offer_h: 'هل تريد إصلاح هذه النقاط؟',
       check_whatsapp: 'أرسل التقرير عبر واتساب',
-      work_kicker: 'أعمال مختارة',
       work_h: 'الأعمال',
       compare_h: 'منصة مقارنة',
       compare_alt: 'منصة المقارنة على الهاتف: البحث وفئات المقارنة',
@@ -252,16 +206,12 @@
       marketing_h: 'منصة تسويق بالذكاء الاصطناعي',
       marketing_alt: 'منصة تسويق بالذكاء الاصطناعي: أدوات للحملات والمنشورات والصور ورسائل البريد',
       marketing_p: 'منصة SaaS للتسويق بالذكاء الاصطناعي: خطط حملات، منشورات سوشيال، صور، ورسائل بريد تسويقية.',
-      badge_estates: 'موقع عقارات ثلاثي الأبعاد',
-      badge_store: 'متجر إلكتروني ثلاثي الأبعاد',
       estate_alt: 'الصفحة الرئيسية لموقع عقاري: برج سكني يرتفع من أرض فارغة حتى مبنى زجاجي مكتمل',
       estate_h: 'موقع عقاري',
       estate_p: 'موقع عقاري فيه معرض عقارات ثلاثي الأبعاد يدور، وبرج يُبنى أمامك أثناء التمرير.',
       fashion_alt: 'الصفحة الرئيسية لموقع أزياء نسائية: غرفة قياس ثلاثية الأبعاد وجدار من الملابس بأسعارها',
       fashion_h: 'موقع أزياء نسائية',
       fashion_p: 'متجر أزياء نسائية فيه غرفة قياس ثلاثية الأبعاد: اضغط على أي قطعة لتراها على العارضة.',
-      preview_pause: 'إيقاف المعاينة مؤقتًا',
-      services_kicker: 'ماذا نقدّم',
       services_h: 'الخدمات',
       s1_h: 'مواقع تعريفية',
       s1_p: 'موقع سريع ومرتّب لمطعمك أو عيادتك أو شركتك، بيشتغل ممتاز على الجوال.',
@@ -273,43 +223,10 @@
       s4_p: 'منصلّح الأخطاء والبطء ومشاكل الجوال، وبيضل شعارك وتصميمك.',
       s5_h: 'استضافة وصيانة',
       s5_p: 'استضافة وتحديثات وتعديلات صغيرة كل شهر، وإنت بتهتم بشغلك.',
-      location_kicker: 'الموقع',
-      country: 'هولندا',
-      about: 'نحن <b>ستوديو منير</b>، شركة مواقع وبرمجيات في إنسخيده بهولندا. بنصمّم وبنبرمج مواقع نظيفة وسريعة، وبنهتم بالتفاصيل لأن الموقع <b>واجهة شغلك</b>.',
-      quote: 'حيث الحرف العربي يلتقي بالتقنية.',
-      process_kicker: 'كيف نعمل',
-      workflow_kicker: 'سير العمل',
       process_h: 'طريقة العمل',
-      st1: 'فكرة',
-      st2: 'تخطيط',
-      st3: 'تصميم',
-      st4: 'كود',
-      st5: 'مراجعة',
-      st6: 'إطلاق',
-      stepnote: 'كل خطوة بتشوفها وبتوافق عليها قبل ما نكمل للي بعدها.',
-      form_h: 'ابعتلنا رسالة',
-      label_name: 'الاسم',
-      label_email: 'البريد الإلكتروني',
-      label_message: 'الرسالة',
-      ph_name: 'اسمك',
-      ph_msg: 'احكيلنا عن مشروعك...',
-      send: 'إرسال عبر واتساب',
-      call: 'أو اتصل مباشرة:',
-      faq_kicker: 'الأسئلة الشائعة',
-      q1: 'كم بياخد تنفيذ الموقع؟',
-      a1: 'موقع الأعمال البسيط بياخد غالباً حوالي أسبوع، والمنصات الأكبر بتاخد عدة أسابيع. بنأكّد لك المدة كتابياً قبل ما نبدأ.',
-      q2: 'كيف بتتحدد التكلفة؟',
-      a2: 'بتحكيلنا عن فكرتك وبنعطيك عرض واضح حسب المطلوب، بدون مفاجآت.',
-      q3: 'هل الموقع بيشتغل ممتاز على الجوال؟',
-      a3: 'أكيد، بنصمّم للجوال أولاً وبعدين بنوسّعه للشاشات الكبيرة.',
-      q4: 'بتدعموا اللغة العربية والاتجاه من اليمين؟',
-      a4: 'أكيد. المواقع العربية بتطلع أصلية بخطوط واتجاه وتنسيق مظبوط، وممكن تكون ثنائية أو ثلاثية اللغة.',
-      q5: 'في دعم بعد الإطلاق؟',
-      a5: 'أكيد، بنضل معك للتعديلات والصيانة بعد ما يطلع الموقع.',
       aria_language: 'اللغة',
       aria_menu: 'القائمة',
       footer: '© <span id="year"></span> ستوديو منير · إنسخيده، هولندا',
-      whatsappMessage: (name, email, message) => 'مرحبا، أنا ' + name + ' (' + email + ')\n' + message,
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
       // "http://"), because right-to-left text would move it to the wrong side.
       siteCheck: {
@@ -428,7 +345,6 @@
     nl: {
       title: 'Studio Munir | Websites en software voor groeiende bedrijven',
       logo: 'Studio Munir',
-      logo_small: 'WEBSTUDIO',
       nav_check: 'Gratis check',
       nav_work: 'Werk',
       nav_services: 'Diensten',
@@ -437,8 +353,6 @@
       h1: 'Studio Munir',
       hero_sub: 'Websites en software voor groeiende bedrijven',
       hero_whatsapp: 'WhatsApp',
-      hero_drag: 'Sleep om te draaien',
-      check_kicker: 'GRATIS TOOL · GEEN REGISTRATIE',
       check_h: 'Check je website',
       check_lead: 'Plak het adres van je website. De tool opent je pagina, doet 16 controles op vindbaarheid, mobiel, vertrouwen en contact, en laat precies zien wat er is gevonden.',
       check_label: 'Websiteadres',
@@ -453,7 +367,6 @@
       check_group_trust: 'Mobiel en vertrouwen',
       check_offer_h: 'Wil je dit laten oplossen?',
       check_whatsapp: 'Stuur rapport via WhatsApp',
-      work_kicker: 'UITGELICHT WERK',
       work_h: 'Werk',
       compare_h: 'Vergelijkingsplatform',
       compare_alt: 'Vergelijkingsplatform op een telefoon: zoeken en vergelijkingscategorieën',
@@ -461,16 +374,12 @@
       marketing_h: 'AI-marketingplatform',
       marketing_alt: 'AI-marketingplatform: tools voor campagnes, social posts, afbeeldingen en e-mails',
       marketing_p: 'Een AI-marketing-SaaS: campagneplannen, social posts, afbeeldingen en marketingmails.',
-      badge_estates: '3D-vastgoedwebsite',
-      badge_store: '3D-webshop',
       estate_alt: 'Homepage van een vastgoedwebsite: een woontoren die van leeg terrein uitgroeit tot een glazen gebouw',
       estate_h: 'Vastgoedwebsite',
       estate_p: 'Een vastgoedwebsite met een draaiende 3D-galerij van panden en een woontoren die tijdens het scrollen verrijst.',
       fashion_alt: 'Homepage van een website voor damesmode: een 3D-paskamer en een wand met kleding en prijzen',
       fashion_h: 'Website voor damesmode',
       fashion_p: 'Een webshop voor damesmode met een 3D-paskamer: tik op een kledingstuk en zie het aan het model.',
-      preview_pause: 'Voorbeeld pauzeren',
-      services_kicker: 'WAT WE DOEN',
       services_h: 'Diensten',
       s1_h: 'Bedrijfswebsites',
       s1_p: 'Een snelle, verzorgde website voor je restaurant, praktijk of bedrijf, die perfect werkt op mobiel.',
@@ -482,43 +391,10 @@
       s4_p: 'We lossen fouten, trage pagina\'s en mobiele problemen op. Je logo en ontwerp blijven.',
       s5_h: 'Hosting en onderhoud',
       s5_p: 'Hosting, updates en kleine aanpassingen, elke maand. Jij richt je op je werk.',
-      location_kicker: 'LOCATIE',
-      country: 'NEDERLAND',
-      about: 'Wij zijn <b>Studio Munir</b>, een web- en softwarebedrijf in Enschede. We ontwerpen en bouwen strakke, snelle websites met oog voor detail, want je website is <b>het gezicht van je bedrijf</b>.',
-      quote: 'Waar het Arabische schrift technologie ontmoet.',
-      process_kicker: 'HOE WE WERKEN',
-      workflow_kicker: 'WERKWIJZE',
       process_h: 'Werkwijze',
-      st1: 'Idee',
-      st2: 'Plan',
-      st3: 'Ontwerp',
-      st4: 'Code',
-      st5: 'Review',
-      st6: 'Lancering',
-      stepnote: 'Je ziet en keurt elke stap goed voordat we doorgaan naar de volgende.',
-      form_h: 'Stuur ons een bericht',
-      label_name: 'NAAM',
-      label_email: 'E-MAIL',
-      label_message: 'BERICHT',
-      ph_name: 'Je naam',
-      ph_msg: 'Vertel ons over je project...',
-      send: 'Verstuur via WhatsApp',
-      call: 'Of bel direct:',
-      faq_kicker: 'VEELGESTELDE VRAGEN',
-      q1: 'Hoe lang duurt het maken van een website?',
-      a1: 'Een eenvoudige bedrijfswebsite duurt meestal ongeveer een week. Grotere platforms duren enkele weken. We bevestigen de planning schriftelijk voordat we beginnen.',
-      q2: 'Hoe wordt de prijs bepaald?',
-      a2: 'Vertel ons je idee en we sturen een duidelijke offerte voor wat je nodig hebt, zonder verrassingen.',
-      q3: 'Werkt de website goed op mobiel?',
-      a3: 'Ja. We ontwerpen eerst voor mobiel en schalen daarna op naar grotere schermen.',
-      q4: 'Ondersteunen jullie Arabisch en rechts-naar-links teksten?',
-      a4: 'Ja. Arabische sites worden native opgebouwd, met de juiste lettertypen, richting en spatiëring, en kunnen twee- of drietalig zijn.',
-      q5: 'Is er ondersteuning na de lancering?',
-      a5: 'Ja. We blijven beschikbaar voor aanpassingen en onderhoud nadat de site live is.',
       aria_language: 'Taal',
       aria_menu: 'Menu',
       footer: '© <span id="year"></span> Studio Munir · Enschede, Nederland',
-      whatsappMessage: (name, email, message) => 'Hallo, ik ben ' + name + ' (' + email + ')\n' + message,
       siteCheck: {
         loading: 'Bezig met controleren…',
         notInTime: 'Niet op tijd te controleren.',
@@ -635,10 +511,6 @@
 
   const root = document.documentElement;
   const langButtons = document.querySelectorAll('#lang-switch button');
-  let currentLang = DEFAULT_LANG;
-
-  // Canvas colors come from the stylesheet so the palette has a single source.
-  const cssRgb = (name) => getComputedStyle(root).getPropertyValue(`--rgb-${name}`).trim();
 
   // The address lives in mail.js so it is not hard-coded in the markup.
   function revealEmail() {
@@ -666,7 +538,6 @@
   }
 
   function applyLanguage(lang) {
-    currentLang = lang;
     const strings = translations[lang];
 
     root.lang = lang;
@@ -707,37 +578,6 @@
     });
   }
 
-  function startClock() {
-    const clock = document.getElementById('clock');
-    const tick = () => {
-      try {
-        clock.textContent = new Intl.DateTimeFormat('en-GB', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          timeZone: 'Europe/Amsterdam',
-        }).format(new Date());
-      } catch {
-        // Browsers without time-zone support keep the placeholder.
-      }
-    };
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  function initContactForm() {
-    const form = document.getElementById('contact-form');
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const text = translations[currentLang].whatsappMessage(
-        document.getElementById('contact-name').value,
-        document.getElementById('contact-email').value,
-        document.getElementById('contact-message').value,
-      );
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
-    });
-  }
-
   // Sections already on screen are shown in this same pass, before any paint, so they never
   // blink out and back in; the rest fade in as they scroll into view.
   function initReveal() {
@@ -757,122 +597,6 @@
     pending.forEach((el) => observer.observe(el));
   }
 
-  // Previews run only while on screen, so off-screen ones cost no bandwidth or battery,
-  // and never for visitors who asked for less motion.
-  function initPreviews() {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const previews = [...document.querySelectorAll('.preview')].map((box) => ({
-      video: box.querySelector('video'),
-      toggle: box.querySelector('.preview-toggle'),
-      visible: false,
-    }));
-
-    const sync = (preview) => {
-      const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
-      if (preview.visible && !pausedByVisitor && !reducedMotion.matches) {
-        // play() rejects when the browser blocks or interrupts playback; the poster is a fine fallback.
-        preview.video.play().catch(() => {});
-      } else {
-        preview.video.pause();
-      }
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const preview = previews.find((p) => p.video === entry.target);
-        preview.visible = entry.isIntersecting;
-        sync(preview);
-      });
-    }, { threshold: 0.25 });
-
-    previews.forEach((preview) => {
-      observer.observe(preview.video);
-      preview.toggle.addEventListener('click', () => {
-        const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
-        preview.toggle.setAttribute('aria-pressed', String(!pausedByVisitor));
-        sync(preview);
-      });
-    });
-
-    reducedMotion.addEventListener('change', () => {
-      previews.forEach((preview) => {
-        sync(preview);
-        // load() brings the poster back, so the card is truly still and not frozen mid-frame.
-        if (reducedMotion.matches) preview.video.load();
-      });
-    });
-  }
-
-  // Drawn once and left still: the hero laptop is the only moving thing near the top.
-  function startSky(dpr) {
-    const canvas = document.getElementById('sky-canvas');
-    const ctx = canvas.getContext('2d');
-    const colors = [cssRgb('cyan'), cssRgb('gold'), cssRgb('violet'), cssRgb('white')];
-    // Fewer stars on small screens, so the sky looks as sparse there as on a desktop.
-    const stars = Array.from({ length: innerWidth < 600 ? 70 : 130 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.4 + 0.3,
-      alpha: Math.random() * 0.5 + 0.15,
-      color: colors[Math.floor(Math.random() * colors.length)],
-    }));
-    let pending = 0;
-
-    // Resizing a canvas clears it, so every resize draws the same stars again.
-    function draw() {
-      pending = 0;
-      const width = innerWidth;
-      const height = innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars.forEach((star) => {
-        ctx.fillStyle = `rgba(${star.color},${star.alpha})`;
-        ctx.beginPath();
-        ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    draw();
-    // A drag-resize fires many events; one redraw per frame is plenty.
-    addEventListener('resize', () => {
-      if (!pending) pending = requestAnimationFrame(draw);
-    });
-  }
-
-  function drawSpirals(dpr) {
-    const size = 340;
-    const cyan = cssRgb('cyan');
-    const gold = cssRgb('gold');
-
-    document.querySelectorAll('.divider-canvas').forEach((canvas) => {
-      canvas.width = size * dpr;
-      canvas.height = size * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      glow.addColorStop(0, `rgba(${cyan},.28)`);
-      glow.addColorStop(0.5, `rgba(${cyan},.06)`);
-      glow.addColorStop(1, `rgba(${cyan},0)`);
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, size, size);
-
-      for (let j = 0; j < 260; j++) {
-        const angle = j * 0.23;
-        const radius = 2 + j * 0.6;
-        const x = size / 2 + Math.cos(angle) * radius + (Math.random() - 0.5) * 8;
-        // Flattening the y radius tilts the spiral into a galaxy-like ellipse.
-        const y = size / 2 + Math.sin(angle) * radius * 0.62 + (Math.random() - 0.5) * 8;
-        ctx.fillStyle = `rgba(${j % 5 === 0 ? gold : cyan},${0.15 + Math.random() * 0.5})`;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.random() * 1.3 + 0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-  }
-
   revealEmail();
   langButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -881,13 +605,7 @@
     });
   });
   initMenu();
-  startClock();
-  initContactForm();
   initReveal();
-  initPreviews();
 
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  startSky(dpr);
-  drawSpirals(dpr);
   applyLanguage(initialLang());
 })();

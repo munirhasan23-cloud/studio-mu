@@ -3,256 +3,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'node-html-parser';
-import {
-  DEG_PER_PX, IDLE_MS, PITCH_LIMIT, REST, SWAY_DEG, SWAY_MAX_DEG_PER_S, TILT_DEG, createMotion,
-} from '../js/hero-motion.js';
 
 const tests = [];
-const FRAME = 16;
 
 function test(name, fn) {
   tests.push({ name, fn });
 }
-
-// Steps the motion frame by frame from `from` to `to` (ms) and returns the last time used.
-function run(motion, from, to, onFrame = () => {}) {
-  let now = from;
-  while (now + FRAME <= to) {
-    now += FRAME;
-    motion.step(FRAME, now);
-    onFrame(motion.pose(), now);
-  }
-  return now;
-}
-
-// A quick throw to the right: three moves of `dx` px, one frame apart, then release.
-function fling(motion, start, dx) {
-  motion.pointerDown(start);
-  for (let i = 1; i <= 3; i += 1) motion.pointerMove(dx, 0, start + i * FRAME);
-  motion.pointerUp(start + 3 * FRAME);
-  return start + 3 * FRAME;
-}
-
-const angleGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-const still = { autoRotate: false, tilt: false };
-
-/* ---------- Hero motion ---------- */
-
-test('motion: starts in the static pose of the stylesheet', () => {
-  const { yaw, pitch } = createMotion().pose();
-  assert.equal(yaw, REST.yaw);
-  assert.equal(pitch, REST.pitch);
-});
-
-test('motion: horizontal drag turns the laptop by a fixed angle per pixel', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  motion.pointerMove(100, 0, FRAME);
-  assert.equal(motion.pose().yaw, REST.yaw + 100 * DEG_PER_PX);
-});
-
-test('motion: moves without a pressed pointer are ignored', () => {
-  const motion = createMotion(still);
-  motion.pointerMove(300, 300, FRAME);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: vertical tilt stays within the pitch limit both ways', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  motion.pointerMove(0, -5000, FRAME);
-  assert.equal(motion.pose().pitch, PITCH_LIMIT);
-  motion.pointerMove(0, 10000, 2 * FRAME);
-  assert.equal(motion.pose().pitch, -PITCH_LIMIT);
-});
-
-test('motion: a throw keeps the tilt within the limit while it coasts', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  motion.pointerDown(0);
-  for (let i = 1; i <= 3; i += 1) motion.pointerMove(0, -40, i * FRAME);
-  motion.pointerUp(3 * FRAME);
-  run(motion, 3 * FRAME, 3000, ({ pitch }) => assert.ok(Math.abs(pitch) <= PITCH_LIMIT));
-});
-
-test('motion: drag can turn a full 360 degrees and wraps without a jump', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  let previous = motion.pose().yaw;
-  let turned = 0;
-  for (let i = 1; i <= 120; i += 1) {
-    motion.pointerMove(10, 0, i * FRAME);
-    const { yaw } = motion.pose();
-    assert.ok(yaw >= -180 && yaw < 180, `yaw ${yaw} out of range`);
-    assert.ok(angleGap(yaw, previous) < 4, `jump from ${previous} to ${yaw}`);
-    turned += angleGap(yaw, previous);
-    previous = yaw;
-  }
-  assert.ok(turned >= 360, `turned only ${turned} degrees`);
-});
-
-test('motion: a throw coasts on, slows down and comes to a full stop', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  const released = fling(motion, 0, 12);
-  const atRelease = motion.pose().yaw;
-  const steps = [];
-  let previous = atRelease;
-  run(motion, released, released + 4000, ({ yaw }) => {
-    steps.push(angleGap(yaw, previous));
-    previous = yaw;
-  });
-  assert.ok(angleGap(previous, atRelease) > 1, 'no coasting after release');
-  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i] <= steps[i - 1] + 1e-9, 'sped up while coasting');
-  assert.equal(steps.at(-1), 0);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: no coasting when inertia is off', () => {
-  const motion = createMotion({ ...still, inertia: false });
-  const released = fling(motion, 0, 12);
-  const atRelease = motion.pose().yaw;
-  run(motion, released, released + 1000);
-  assert.equal(motion.pose().yaw, atRelease);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: holding still before release leaves the laptop where it was put', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  motion.pointerDown(0);
-  motion.pointerMove(40, 0, FRAME);
-  motion.pointerUp(FRAME + 300);
-  const atRelease = motion.pose().yaw;
-  run(motion, FRAME + 300, 2000);
-  assert.equal(motion.pose().yaw, atRelease);
-});
-
-const maxStep = SWAY_MAX_DEG_PER_S * (FRAME / 1000) + 1e-9;
-
-test('motion: idle sway swings between about -40 and 40 degrees, slowly', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  let low = Infinity;
-  let high = -Infinity;
-  let previous = motion.pose().yaw;
-  run(motion, 0, 60000, ({ yaw }) => {
-    assert.ok(angleGap(yaw, previous) <= maxStep, `moved ${angleGap(yaw, previous)} in one frame`);
-    low = Math.min(low, yaw);
-    high = Math.max(high, yaw);
-    previous = yaw;
-  });
-  assert.ok(high <= SWAY_DEG && low >= -SWAY_DEG, `swayed from ${low} to ${high}`);
-  assert.ok(high > SWAY_DEG - 3 && low < -SWAY_DEG + 3, `swayed only from ${low} to ${high}`);
-});
-
-test('motion: after a drag to the back, the sway brings the screen gently back into view', () => {
-  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
-  motion.pointerDown(0);
-  motion.pointerMove(195 / DEG_PER_PX, 0, FRAME);
-  motion.pointerUp(1000);
-  const atRelease = motion.pose().yaw;
-  assert.ok(Math.abs(atRelease) > 150, `drag ended at ${atRelease}`);
-  const resumed = run(motion, 1000, 1000 + IDLE_MS);
-  assert.equal(motion.pose().yaw, atRelease);
-  let previous = atRelease;
-  const end = run(motion, resumed, resumed + 15000, ({ yaw }) => {
-    assert.ok(angleGap(yaw, previous) <= maxStep, 'swung back too fast');
-    previous = yaw;
-  });
-  run(motion, end, end + 20000, ({ yaw }) => assert.ok(Math.abs(yaw) <= SWAY_DEG, `left the sway range at ${yaw}`));
-});
-
-test('motion: idle sway stops while dragging', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  run(motion, 0, 4000);
-  motion.pointerDown(4000);
-  const held = motion.pose().yaw;
-  run(motion, 4000, 9000);
-  assert.equal(motion.pose().yaw, held);
-});
-
-test('motion: idle sway resumes only 2 s after release, and eases in', () => {
-  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
-  motion.pointerDown(0);
-  motion.pointerMove(20, 0, FRAME);
-  motion.pointerUp(1000);
-  const atRelease = motion.pose().yaw;
-  const resumed = run(motion, 1000, 1000 + IDLE_MS);
-  assert.equal(motion.pose().yaw, atRelease, 'moved before the idle delay');
-  let first = null;
-  let previous = atRelease;
-  const speeds = [];
-  run(motion, resumed, resumed + 1500, ({ yaw }) => {
-    const moved = angleGap(yaw, previous);
-    if (moved > 0 && first === null) first = moved;
-    speeds.push(moved);
-    previous = yaw;
-  });
-  assert.ok(first !== null, 'never resumed');
-  assert.ok(first < speeds.at(-1), 'started at full speed instead of easing in');
-});
-
-test('motion: idle sway waits 2 s from the end of a throw, not from the release', () => {
-  const motion = createMotion({ autoRotate: true, inertia: true, tilt: false });
-  const released = fling(motion, 0, 12);
-  let stopped = released;
-  let previous = motion.pose().yaw;
-  run(motion, released, released + 3000, ({ yaw }, now) => {
-    if (angleGap(yaw, previous) > 0) stopped = now;
-    previous = yaw;
-  });
-  assert.ok(stopped > released + 200, 'throw never coasted');
-  const settled = motion.pose().yaw;
-  const resumed = run(motion, released + 3000, stopped + IDLE_MS);
-  assert.equal(motion.pose().yaw, settled);
-  run(motion, resumed, resumed + 1000);
-  assert.notEqual(motion.pose().yaw, settled);
-});
-
-test('motion: with auto rotation off the laptop never moves by itself', () => {
-  const motion = createMotion(still);
-  run(motion, 0, 20000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: a long gap between frames moves no more than a normal frame', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  run(motion, 0, 5000);
-  const before = motion.pose().yaw;
-  motion.step(60000, 65000);
-  assert.ok(angleGap(motion.pose().yaw, before) <= SWAY_MAX_DEG_PER_S * 0.05 + 1e-9);
-});
-
-test('motion: mouse tilt eases toward the pointer and stays within its range', () => {
-  const motion = createMotion({ autoRotate: false, tilt: true });
-  motion.setTilt(5, -5);
-  let previous = motion.pose().yaw;
-  run(motion, 0, 3000, ({ yaw, pitch }) => {
-    assert.ok(yaw >= previous - 1e-9, 'tilt went back');
-    assert.ok(yaw <= REST.yaw + TILT_DEG + 1e-9 && Math.abs(pitch) <= PITCH_LIMIT);
-    previous = yaw;
-  });
-  assert.equal(motion.pose().yaw, REST.yaw + TILT_DEG);
-  assert.equal(motion.pose().pitch, REST.pitch + TILT_DEG);
-  assert.equal(motion.isSettled(), true);
-  motion.setTilt(0, 0);
-  run(motion, 3000, 6000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: mouse tilt does nothing when it is off', () => {
-  const motion = createMotion(still);
-  motion.setTilt(1, 1);
-  run(motion, 0, 2000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: switching modes keeps the current pose and drops a running throw', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  fling(motion, 0, 12);
-  const atSwitch = motion.pose().yaw;
-  motion.configure({ autoRotate: false, tilt: false, inertia: false });
-  run(motion, 3 * FRAME, 2000);
-  assert.equal(motion.pose().yaw, atSwitch);
-});
 
 /* ---------- Markup and translations ---------- */
 
@@ -271,6 +27,7 @@ function translationsSource() {
   return source.slice(start + 'const translations = '.length, end + '\n  }'.length);
 }
 const translationsText = translationsSource();
+const mainJsSource = readText('js/main.js');
 const translations = vm.runInNewContext(`(${translationsText})`);
 
 // Changing these is an SEO decision, so a test has to be updated on purpose.
@@ -357,6 +114,25 @@ test('markup: the removed concept media are neither in assets nor linked from th
     assert.ok(!html.includes(file), `${file} is still linked from index.html`);
     assert.ok(!existsSync(new URL(`../${file}`, import.meta.url)), `${file} is back in assets`);
   }
+});
+
+// The laptop, the particles, the small labels, the FAQ and the contact form left with the redesign.
+// The repo root is published, so their files must be gone too, not just unlinked.
+const REMOVED_FILES = [
+  'js/hero-3d.js',
+  'js/hero-motion.js',
+  'assets/video/hero-phone-preview.webm',
+  'assets/img/hero-phone-preview.webp',
+];
+const REMOVED_MARKUP = ['#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
+
+test('markup: the laptop, particles, labels, FAQ and contact form are gone with their files', () => {
+  for (const file of REMOVED_FILES) {
+    assert.ok(!html.includes(file), `${file} is still linked from index.html`);
+    assert.ok(!existsSync(new URL(`../${file}`, import.meta.url)), `${file} is back`);
+  }
+  for (const selector of REMOVED_MARKUP) assert.equal(page.querySelectorAll(selector).length, 0, selector);
+  assert.doesNotMatch(mainJsSource, /function (startSky|drawSpirals|startClock|initContactForm|initPreviews)\b/);
 });
 
 test('markup: the Work section has four cards, each with one image in a monitor and no video', () => {
@@ -461,19 +237,6 @@ test('styles: the screen scroll exists only for a mouse and without reduced moti
   assert.match(css.slice(screen.start, screen.end), /transition: transform /, 'the page should only animate transform');
 });
 
-// Safari has no overflow-clip-margin, so a stage relying on it cut the phone card on iPhones.
-test('styles: the hero stage clips 20 px out through real padding, not a clip margin', () => {
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /overflow-clip-margin/);
-  const stage = css.slice(...Object.values(cssBlock('.hero-stage')));
-  assert.match(stage, /--stage-bleed: 20px;/);
-  assert.match(stage, /box-sizing: content-box;/, 'the aspect ratio must stay on the inner box');
-  assert.match(stage, /padding: var\(--stage-bleed\);/);
-  assert.match(stage, /margin: calc\(var\(--stage-bleed\) \* -1\);/, 'the padding must be cancelled so the layout stays put');
-  assert.match(stage, /overflow: hidden;\s*overflow: clip;/);
-  assert.match(css.slice(...Object.values(cssBlock('.laptop-scene'))), /inset: var\(--stage-bleed\);/);
-  assert.match(css.slice(...Object.values(cssBlock('.hero-drag-hint'))), /inset-inline: var\(--stage-bleed\);/);
-});
-
 // The site has its own EN, AR and NL; a browser translating the Arabic text as if it were English turns it into nonsense.
 test('markup: browser translation is off for the whole page, with no leftovers', () => {
   assert.equal(page.querySelector('html').getAttribute('translate'), 'no');
@@ -549,11 +312,9 @@ test('check: the status text follows the page direction and keeps example.com le
 
 // Selectors that keep the mono, display or script face in Arabic: headings, the logo, and text that is never Arabic.
 const AR_FACE_KEPT = {
-  heading: ['h1', 'h2', '.card h3', '.contact-form h3', '.check-verdict', '.check-group'],
-  // The country name works as the heading of the location card
-  'location heading': ['.location-name'],
-  logo: ['.logo', '.logo small', '.wordmark text'],
-  latin: ['.lang-switch button', '.editor', '.location-time', '.location-zone', '.call-row a', '.check-score', '.check-score-max'],
+  heading: ['h1', 'h2', '.card h3', '.check-verdict', '.check-group'],
+  logo: ['.logo'],
+  latin: ['.lang-switch button', '.footer-contact a', '.check-score', '.check-score-max'],
 };
 
 test('styles: in Arabic, running text uses the body face and never the mono face', () => {
@@ -562,7 +323,7 @@ test('styles: in Arabic, running text uses the body face and never the mono face
   const arBody = rules.find((r) => r.selectors.join(',').startsWith("html[lang='ar'] :is(") && /font-family: var\(--font-body\)/.test(r.body));
   assert.ok(arBody, 'the Arabic body-face override is missing');
   const covered = arBody.selectors.join(', ').match(/:is\((.*)\)/)[1].split(/\s*,\s*/);
-  for (const needed of ['.mobile-menu a', '.about-card q', '.tag', 'label', '.kicker']) assert.ok(covered.includes(needed), `${needed} is not in the Arabic override`);
+  for (const needed of ['.mobile-menu a', '.tag', 'label']) assert.ok(covered.includes(needed), `${needed} is not in the Arabic override`);
   const kept = Object.values(AR_FACE_KEPT).flat();
   for (const rule of rules.filter((r) => /font-family: var\(--font-(mono|heading|script)\)/.test(r.body))) {
     for (const selector of rule.selectors) {
@@ -688,24 +449,6 @@ test('markup: structured data lists the five services as the cards name them', (
   assert.deepEqual(services.map((s) => s.description), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_p`]));
 });
 
-// The hero phone plays a recording of Services, so it has to be recorded again when the section changes.
-const OLD_PHONE_MEDIA = {
-  'assets/video/hero-phone-preview.webm': '5377567cbc23f279051b6a7e8cab44520a4a1028c046b103dff0daabcb0cdd99',
-  'assets/img/hero-phone-preview.webp': 'ff1422a78a07f68b44a7161bb98ede34171706d0f122ef58f50b071976fa84ca',
-};
-
-test('markup: the hero phone video and poster are the recordings of the five-card Services', () => {
-  for (const [path, oldHash] of Object.entries(OLD_PHONE_MEDIA)) {
-    const file = readFileSync(new URL(`../${path}`, import.meta.url));
-    assert.notEqual(createHash('sha256').update(file).digest('hex'), oldHash, `${path} is the three-card recording`);
-  }
-});
-
-// Half the container is narrower than 8vw assumes between 760 and 900 px, and NETHERLANDS ran out of its card.
-test('styles: from 760 px the location name scales with its half-width card', () => {
-  assert.match(css, /@media \(min-width: 760px\) \{\s*\.location-name \{\s*font-size: clamp\(26px, 5\.6vw - 11px, 40px\);\s*\}\s*\}/);
-});
-
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
 const SEARCH_VERIFICATION = 'google344b5851759b6171.html';
 
@@ -726,9 +469,7 @@ test('markup: no inline style attributes or inline event handlers', () => {
 });
 
 test('markup: every video waits with preload="none"', () => {
-  const videos = page.querySelectorAll('video');
-  assert.ok(videos.length > 0, 'no videos found');
-  for (const video of videos) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
+  for (const video of page.querySelectorAll('video')) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
 });
 
 test('markup: every image has alt, width, height and lazy loading', () => {
