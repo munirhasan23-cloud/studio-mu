@@ -215,6 +215,7 @@ test('markup: the real estate screen is not the capture from the tower video', (
 });
 
 const css = readText('css/styles.css');
+const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // Returns the body of the first block that opens with `prelude`, braces matched.
 function cssBlock(prelude) {
@@ -310,30 +311,34 @@ test('check: the status text follows the page direction and keeps example.com le
   for (const lang of ['en', 'nl']) assert.ok(!/[\u2066-\u2069]/.test(translations[lang].siteCheck.errors.invalid_url));
 });
 
-// Selectors that keep the mono, display or script face in Arabic: headings, the logo, and text that is never Arabic.
-const AR_FACE_KEPT = {
-  heading: ['h1', 'h2', '.card h3', '.check-verdict', '.check-group'],
-  logo: ['.logo'],
-  latin: ['.lang-switch button', '.footer-contact a', '.check-score', '.check-score-max'],
-};
+// Two faces only: Fira Sans for English and Dutch, IBM Plex Sans Arabic for Arabic.
+const FONT_FAMILIES = ['Fira Sans', 'IBM Plex Sans Arabic'];
+// Text that is never Arabic keeps the Latin face in every language.
+const LATIN_ONLY = ['.logo', '.lang-switch button'];
 
-test('styles: in Arabic, running text uses the body face and never the mono face', () => {
-  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+test('styles: the page loads Fira Sans and IBM Plex Sans Arabic and no other font', () => {
+  const links = page.querySelectorAll('link[rel="stylesheet"]').map((l) => l.getAttribute('href')).filter((href) => href.startsWith('https://fonts.googleapis.com/'));
+  assert.equal(links.length, 1);
+  const families = [...links[0].matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, ' '));
+  assert.deepEqual(families, FONT_FAMILIES);
+  const declared = [...cssNoComments.matchAll(/--font-\w+: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(declared, FONT_FAMILIES);
+});
+
+test('styles: in Arabic everything uses the Arabic face, except text that is never Arabic', () => {
+  const rules = [...cssNoComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, selector, body]) => ({ selectors: selector.trim().split(/\s*,\s*/), body }));
-  const arBody = rules.find((r) => r.selectors.join(',').startsWith("html[lang='ar'] :is(") && /font-family: var\(--font-body\)/.test(r.body));
-  assert.ok(arBody, 'the Arabic body-face override is missing');
-  const covered = arBody.selectors.join(', ').match(/:is\((.*)\)/)[1].split(/\s*,\s*/);
-  for (const needed of ['.mobile-menu a', '.tag', 'label']) assert.ok(covered.includes(needed), `${needed} is not in the Arabic override`);
-  const kept = Object.values(AR_FACE_KEPT).flat();
-  for (const rule of rules.filter((r) => /font-family: var\(--font-(mono|heading|script)\)/.test(r.body))) {
-    for (const selector of rule.selectors) {
-      if (selector === "html[lang='ar'] .logo") continue;
-      assert.ok(covered.includes(selector) || kept.includes(selector), `${selector} would show Arabic text in a non-body face`);
-    }
+  const faces = rules.filter((r) => /font-family:/.test(r.body));
+  for (const rule of faces) {
+    const value = rule.body.match(/font-family: ([^;]+);/)[1];
+    assert.match(value, /^var\(--font-(latin|arabic)\)$/, `${rule.selectors.join(', ')} sets its own font`);
   }
-  for (const selector of AR_FACE_KEPT.latin) {
+  assert.ok(faces.some((r) => r.selectors.join() === "html[lang='ar'] body" && /var\(--font-arabic\)/.test(r.body)), 'the Arabic face switch is missing');
+  const latin = faces.filter((r) => /var\(--font-latin\)/.test(r.body)).flatMap((r) => r.selectors).filter((sel) => sel !== 'body');
+  for (const selector of latin) assert.ok(LATIN_ONLY.includes(selector), `${selector} would show Arabic text in the Latin face`);
+  for (const selector of LATIN_ONLY) {
     for (const el of page.querySelectorAll(selector)) {
-      assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t'), `${selector} is translated, so it can hold Arabic`);
+      assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t') || translations.ar[el.getAttribute('data-t')] === translations.en[el.getAttribute('data-t')], `${selector} is translated, so it can hold Arabic`);
       assert.doesNotMatch(el.text, /[\u0600-\u06FF]/, `${selector} holds Arabic text`);
     }
   }
