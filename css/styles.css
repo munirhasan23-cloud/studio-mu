@@ -665,6 +665,120 @@ html[lang='ar'] .price {
 }
 
 /* ==========================================================================
+   How it works
+   ========================================================================== */
+
+.steps {
+  list-style: none;
+  display: grid;
+  gap: 36px;
+  margin-block-start: 30px;
+}
+
+/* Phones: the number sits in its own narrow column beside the step */
+.steps li {
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+}
+
+.step-number {
+  font-size: 46px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.032em;
+}
+
+.steps h3 {
+  font-size: 23px;
+  margin-block-end: 8px;
+}
+
+.steps p {
+  color: var(--color-soft);
+}
+
+/* A highlighter stroke under the payment line, in the sun colour */
+.steps .step-pay {
+  display: inline-block;
+  margin-block-start: 12px;
+  color: var(--color-ink);
+  font-weight: 600;
+  background: linear-gradient(transparent 58%, var(--color-sun) 58%);
+}
+
+@media (min-width: 701px) {
+  .steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(28px, 3.6vw, 52px);
+    margin-block-start: 44px;
+  }
+
+  .steps li {
+    display: block;
+  }
+
+  .step-number {
+    display: block;
+    margin-block-end: 14px;
+    font-size: 74px;
+  }
+
+  .steps h3 {
+    font-size: 27px;
+  }
+}
+
+/* ==========================================================================
+   Company
+   ========================================================================== */
+
+.company {
+  margin-block-start: 80px;
+  background: var(--color-sun);
+}
+
+.company-inner {
+  display: grid;
+  gap: 20px;
+  padding-block: 64px;
+}
+
+.company h2 {
+  font-size: 36px;
+}
+
+.company p {
+  max-width: 27em;
+  margin-block-start: 14px;
+  font-size: 20px;
+  color: var(--color-sun-text);
+}
+
+.company p:first-child {
+  margin-block-start: 0;
+}
+
+@media (min-width: 701px) {
+  .company {
+    margin-block-start: 110px;
+  }
+
+  .company-inner {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 80px;
+    padding-block: 100px;
+  }
+
+  .company h2 {
+    font-size: clamp(44px, 3.9vw, 56px);
+  }
+
+  .company p:first-child {
+    margin-block-start: 4px;
+  }
+}
+
+/* ==========================================================================
    Footer
    ========================================================================== */
 

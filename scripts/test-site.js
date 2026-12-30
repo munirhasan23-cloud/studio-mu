@@ -510,6 +510,32 @@ test('markup: Arabic amounts sit in Unicode isolates and Dutch amounts use a poi
   for (const amount of amounts(note)) assert.ok(note.includes(`\u2066${amount}\u2069`), `ar price_note ${amount}`);
 });
 
+// The payment lines tell visitors when they pay; only the design and the launch step carry one.
+test('markup: How it works has three numbered steps, and steps 2 and 3 say when half is paid', () => {
+  const steps = page.querySelectorAll('#process ol.steps > li');
+  assert.deepEqual(steps.map((li) => li.querySelector('.step-number').text), ['1', '2', '3']);
+  steps.forEach((li, i) => {
+    const n = i + 1;
+    assert.equal(li.querySelector('h3').getAttribute('data-t'), `step${n}_h`);
+    assert.equal(li.querySelector('p:not(.step-pay)').getAttribute('data-t'), `step${n}_p`);
+    assert.deepEqual(li.querySelectorAll('.step-pay').map((p) => p.getAttribute('data-t')), n === 1 ? [] : [`step${n}_pay`]);
+  });
+  for (const lang of LANGS) {
+    for (const key of ['step2_pay', 'step3_pay']) assert.match(translations[lang][key], /50%/, `${lang} ${key}`);
+  }
+  // Right to left, a bare 50% reads as %50
+  for (const key of ['step2_pay', 'step3_pay']) assert.ok(translations.ar[key].includes('\u206650%\u2069'), `ar ${key}`);
+});
+
+// The company speaks as "we": a heading and two paragraphs, with no personal photo.
+test('markup: the company section is a heading and two paragraphs, with no photo', () => {
+  const section = page.querySelector('section#company');
+  assert.equal(section.querySelector('h2').getAttribute('data-t'), 'company_h');
+  assert.deepEqual(section.querySelectorAll('p').map((p) => p.getAttribute('data-t')), ['company_p1', NAME_MEANING_KEY]);
+  assert.equal(section.querySelectorAll('img, picture, video').length, 0);
+  for (const lang of LANGS) assert.match(translations[lang][NAME_MEANING_KEY], /Munir|منير/, `${lang} name meaning`);
+});
+
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
 const SEARCH_VERIFICATION = 'google344b5851759b6171.html';
 
