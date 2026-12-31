@@ -335,6 +335,12 @@ html[lang='ar'] :is(h1, h2, h3) {
   object-position: 84% 0;
 }
 
+/* The Arabic text sits on the right; mirroring the photo puts its dark wall behind the text
+   and the bright window on the other side, as in the left-to-right layout */
+html[dir='rtl'] .hero-media > * {
+  transform: scaleX(-1);
+}
+
 /* Dark at the top for the header and at the bottom for the text, clear across the middle */
 .hero::after {
   content: '';

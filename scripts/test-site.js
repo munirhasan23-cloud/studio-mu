@@ -642,6 +642,18 @@ test('markup: the hero has one full-size photo, fetched first, in a wrapper read
 });
 
 // One mark for the company, beside its name, at the top of the page and at the bottom.
+// One photo serves both directions: Arabic mirrors it so the dark wall stays behind the text,
+// and the gradient's dark side follows the text there too.
+test('styles: in Arabic the hero photo is mirrored and the gradient darkens the text side', () => {
+  const rtl = cssBlock("html[dir='rtl'] .hero-media > *");
+  assert.match(css.slice(rtl.start, rtl.end), /transform: scaleX\(-1\);/);
+  assert.equal((cssNoComments.match(/scaleX\(-1\)/g) || []).length, 1, 'only the Arabic rule mirrors');
+  assert.doesNotMatch(css.slice(...Object.values(cssBlock('.hero-media > *'))), /transform/);
+  const gradient = css.slice(...Object.values(cssBlock("  html[dir='rtl'] .hero::after")));
+  assert.match(gradient, /linear-gradient\(to left, rgb\(var\(--rgb-shade\) \/ \.6\)/);
+  assert.equal(page.querySelectorAll('.hero-media > *').length, 1);
+});
+
 test('markup: the logo is the M mark next to the name Studio Munir', () => {
   const logos = page.querySelectorAll('.logo');
   assert.ok(logos.length >= 1);
