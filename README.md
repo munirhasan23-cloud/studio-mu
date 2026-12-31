@@ -1,6 +1,6 @@
-# Studio Mu
+# Studio Munir
 
-Portfolio site for Studio Mu, a web studio in the Netherlands that designs and codes classic and 3D websites, online stores and platforms in English, Dutch and Arabic.
+Website of Studio Munir, a web and software company in Enschede, the Netherlands. We design and build websites, online stores and custom software in English, Dutch and Arabic.
 
 Live: https://studio-mu.netlify.app
 
@@ -18,9 +18,8 @@ js/site-check.js      Site check form and report
 netlify/functions/    Site check function and its modules
 scripts/              Tests and HTML fixtures
 assets/img/           Page images (WebP)
-assets/video/         Hero phone preview video (WebM)
 assets/logo/          Favicon
-og-studio-mu.jpg      Social preview image (1200×630)
+og-studio-munir.jpg   Social preview image (1200×630)
 apple-touch-icon.png  iOS home-screen icon
 netlify.toml          Security headers, 404 rules, functions directory
 robots.txt, sitemap.xml

@@ -3,256 +3,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { parse } from 'node-html-parser';
-import {
-  DEG_PER_PX, IDLE_MS, PITCH_LIMIT, REST, SWAY_DEG, SWAY_MAX_DEG_PER_S, TILT_DEG, createMotion,
-} from '../js/hero-motion.js';
 
 const tests = [];
-const FRAME = 16;
 
 function test(name, fn) {
   tests.push({ name, fn });
 }
-
-// Steps the motion frame by frame from `from` to `to` (ms) and returns the last time used.
-function run(motion, from, to, onFrame = () => {}) {
-  let now = from;
-  while (now + FRAME <= to) {
-    now += FRAME;
-    motion.step(FRAME, now);
-    onFrame(motion.pose(), now);
-  }
-  return now;
-}
-
-// A quick throw to the right: three moves of `dx` px, one frame apart, then release.
-function fling(motion, start, dx) {
-  motion.pointerDown(start);
-  for (let i = 1; i <= 3; i += 1) motion.pointerMove(dx, 0, start + i * FRAME);
-  motion.pointerUp(start + 3 * FRAME);
-  return start + 3 * FRAME;
-}
-
-const angleGap = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-const still = { autoRotate: false, tilt: false };
-
-/* ---------- Hero motion ---------- */
-
-test('motion: starts in the static pose of the stylesheet', () => {
-  const { yaw, pitch } = createMotion().pose();
-  assert.equal(yaw, REST.yaw);
-  assert.equal(pitch, REST.pitch);
-});
-
-test('motion: horizontal drag turns the laptop by a fixed angle per pixel', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  motion.pointerMove(100, 0, FRAME);
-  assert.equal(motion.pose().yaw, REST.yaw + 100 * DEG_PER_PX);
-});
-
-test('motion: moves without a pressed pointer are ignored', () => {
-  const motion = createMotion(still);
-  motion.pointerMove(300, 300, FRAME);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: vertical tilt stays within the pitch limit both ways', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  motion.pointerMove(0, -5000, FRAME);
-  assert.equal(motion.pose().pitch, PITCH_LIMIT);
-  motion.pointerMove(0, 10000, 2 * FRAME);
-  assert.equal(motion.pose().pitch, -PITCH_LIMIT);
-});
-
-test('motion: a throw keeps the tilt within the limit while it coasts', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  motion.pointerDown(0);
-  for (let i = 1; i <= 3; i += 1) motion.pointerMove(0, -40, i * FRAME);
-  motion.pointerUp(3 * FRAME);
-  run(motion, 3 * FRAME, 3000, ({ pitch }) => assert.ok(Math.abs(pitch) <= PITCH_LIMIT));
-});
-
-test('motion: drag can turn a full 360 degrees and wraps without a jump', () => {
-  const motion = createMotion(still);
-  motion.pointerDown(0);
-  let previous = motion.pose().yaw;
-  let turned = 0;
-  for (let i = 1; i <= 120; i += 1) {
-    motion.pointerMove(10, 0, i * FRAME);
-    const { yaw } = motion.pose();
-    assert.ok(yaw >= -180 && yaw < 180, `yaw ${yaw} out of range`);
-    assert.ok(angleGap(yaw, previous) < 4, `jump from ${previous} to ${yaw}`);
-    turned += angleGap(yaw, previous);
-    previous = yaw;
-  }
-  assert.ok(turned >= 360, `turned only ${turned} degrees`);
-});
-
-test('motion: a throw coasts on, slows down and comes to a full stop', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  const released = fling(motion, 0, 12);
-  const atRelease = motion.pose().yaw;
-  const steps = [];
-  let previous = atRelease;
-  run(motion, released, released + 4000, ({ yaw }) => {
-    steps.push(angleGap(yaw, previous));
-    previous = yaw;
-  });
-  assert.ok(angleGap(previous, atRelease) > 1, 'no coasting after release');
-  for (let i = 1; i < steps.length; i += 1) assert.ok(steps[i] <= steps[i - 1] + 1e-9, 'sped up while coasting');
-  assert.equal(steps.at(-1), 0);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: no coasting when inertia is off', () => {
-  const motion = createMotion({ ...still, inertia: false });
-  const released = fling(motion, 0, 12);
-  const atRelease = motion.pose().yaw;
-  run(motion, released, released + 1000);
-  assert.equal(motion.pose().yaw, atRelease);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: holding still before release leaves the laptop where it was put', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  motion.pointerDown(0);
-  motion.pointerMove(40, 0, FRAME);
-  motion.pointerUp(FRAME + 300);
-  const atRelease = motion.pose().yaw;
-  run(motion, FRAME + 300, 2000);
-  assert.equal(motion.pose().yaw, atRelease);
-});
-
-const maxStep = SWAY_MAX_DEG_PER_S * (FRAME / 1000) + 1e-9;
-
-test('motion: idle sway swings between about -40 and 40 degrees, slowly', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  let low = Infinity;
-  let high = -Infinity;
-  let previous = motion.pose().yaw;
-  run(motion, 0, 60000, ({ yaw }) => {
-    assert.ok(angleGap(yaw, previous) <= maxStep, `moved ${angleGap(yaw, previous)} in one frame`);
-    low = Math.min(low, yaw);
-    high = Math.max(high, yaw);
-    previous = yaw;
-  });
-  assert.ok(high <= SWAY_DEG && low >= -SWAY_DEG, `swayed from ${low} to ${high}`);
-  assert.ok(high > SWAY_DEG - 3 && low < -SWAY_DEG + 3, `swayed only from ${low} to ${high}`);
-});
-
-test('motion: after a drag to the back, the sway brings the screen gently back into view', () => {
-  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
-  motion.pointerDown(0);
-  motion.pointerMove(195 / DEG_PER_PX, 0, FRAME);
-  motion.pointerUp(1000);
-  const atRelease = motion.pose().yaw;
-  assert.ok(Math.abs(atRelease) > 150, `drag ended at ${atRelease}`);
-  const resumed = run(motion, 1000, 1000 + IDLE_MS);
-  assert.equal(motion.pose().yaw, atRelease);
-  let previous = atRelease;
-  const end = run(motion, resumed, resumed + 15000, ({ yaw }) => {
-    assert.ok(angleGap(yaw, previous) <= maxStep, 'swung back too fast');
-    previous = yaw;
-  });
-  run(motion, end, end + 20000, ({ yaw }) => assert.ok(Math.abs(yaw) <= SWAY_DEG, `left the sway range at ${yaw}`));
-});
-
-test('motion: idle sway stops while dragging', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  run(motion, 0, 4000);
-  motion.pointerDown(4000);
-  const held = motion.pose().yaw;
-  run(motion, 4000, 9000);
-  assert.equal(motion.pose().yaw, held);
-});
-
-test('motion: idle sway resumes only 2 s after release, and eases in', () => {
-  const motion = createMotion({ autoRotate: true, inertia: false, tilt: false });
-  motion.pointerDown(0);
-  motion.pointerMove(20, 0, FRAME);
-  motion.pointerUp(1000);
-  const atRelease = motion.pose().yaw;
-  const resumed = run(motion, 1000, 1000 + IDLE_MS);
-  assert.equal(motion.pose().yaw, atRelease, 'moved before the idle delay');
-  let first = null;
-  let previous = atRelease;
-  const speeds = [];
-  run(motion, resumed, resumed + 1500, ({ yaw }) => {
-    const moved = angleGap(yaw, previous);
-    if (moved > 0 && first === null) first = moved;
-    speeds.push(moved);
-    previous = yaw;
-  });
-  assert.ok(first !== null, 'never resumed');
-  assert.ok(first < speeds.at(-1), 'started at full speed instead of easing in');
-});
-
-test('motion: idle sway waits 2 s from the end of a throw, not from the release', () => {
-  const motion = createMotion({ autoRotate: true, inertia: true, tilt: false });
-  const released = fling(motion, 0, 12);
-  let stopped = released;
-  let previous = motion.pose().yaw;
-  run(motion, released, released + 3000, ({ yaw }, now) => {
-    if (angleGap(yaw, previous) > 0) stopped = now;
-    previous = yaw;
-  });
-  assert.ok(stopped > released + 200, 'throw never coasted');
-  const settled = motion.pose().yaw;
-  const resumed = run(motion, released + 3000, stopped + IDLE_MS);
-  assert.equal(motion.pose().yaw, settled);
-  run(motion, resumed, resumed + 1000);
-  assert.notEqual(motion.pose().yaw, settled);
-});
-
-test('motion: with auto rotation off the laptop never moves by itself', () => {
-  const motion = createMotion(still);
-  run(motion, 0, 20000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-  assert.equal(motion.isSettled(), true);
-});
-
-test('motion: a long gap between frames moves no more than a normal frame', () => {
-  const motion = createMotion({ autoRotate: true, tilt: false });
-  run(motion, 0, 5000);
-  const before = motion.pose().yaw;
-  motion.step(60000, 65000);
-  assert.ok(angleGap(motion.pose().yaw, before) <= SWAY_MAX_DEG_PER_S * 0.05 + 1e-9);
-});
-
-test('motion: mouse tilt eases toward the pointer and stays within its range', () => {
-  const motion = createMotion({ autoRotate: false, tilt: true });
-  motion.setTilt(5, -5);
-  let previous = motion.pose().yaw;
-  run(motion, 0, 3000, ({ yaw, pitch }) => {
-    assert.ok(yaw >= previous - 1e-9, 'tilt went back');
-    assert.ok(yaw <= REST.yaw + TILT_DEG + 1e-9 && Math.abs(pitch) <= PITCH_LIMIT);
-    previous = yaw;
-  });
-  assert.equal(motion.pose().yaw, REST.yaw + TILT_DEG);
-  assert.equal(motion.pose().pitch, REST.pitch + TILT_DEG);
-  assert.equal(motion.isSettled(), true);
-  motion.setTilt(0, 0);
-  run(motion, 3000, 6000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: mouse tilt does nothing when it is off', () => {
-  const motion = createMotion(still);
-  motion.setTilt(1, 1);
-  run(motion, 0, 2000);
-  assert.deepEqual([motion.pose().yaw, motion.pose().pitch], [REST.yaw, REST.pitch]);
-});
-
-test('motion: switching modes keeps the current pose and drops a running throw', () => {
-  const motion = createMotion({ ...still, inertia: true });
-  fling(motion, 0, 12);
-  const atSwitch = motion.pose().yaw;
-  motion.configure({ autoRotate: false, tilt: false, inertia: false });
-  run(motion, 3 * FRAME, 2000);
-  assert.equal(motion.pose().yaw, atSwitch);
-});
 
 /* ---------- Markup and translations ---------- */
 
@@ -271,18 +27,19 @@ function translationsSource() {
   return source.slice(start + 'const translations = '.length, end + '\n  }'.length);
 }
 const translationsText = translationsSource();
+const mainJsSource = readText('js/main.js');
 const translations = vm.runInNewContext(`(${translationsText})`);
 
 // Changing these is an SEO decision, so a test has to be updated on purpose.
 const TITLE = {
-  en: 'Studio Mu | Classic and 3D websites, coded by hand',
-  ar: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
-  nl: 'Studio Mu | Klassieke en 3D-websites op maat',
+  en: 'Studio Munir | Websites and software for growing businesses',
+  ar: 'ستوديو منير | مواقع وبرمجيات للشركات الطموحة',
+  nl: 'Studio Munir | Websites en software voor groeiende bedrijven',
 };
-const DESCRIPTION = 'Studio Mu is a web studio in the Netherlands. We design and code fast websites, online stores and platforms in English, Dutch and Arabic.';
+const DESCRIPTION = 'Studio Munir in Enschede designs and builds websites, online stores and custom software, in English, Dutch and Arabic.';
 
 // The Work section describes sites by type; client and brand names stay off the homepage.
-// Plain "Munir" is the owner's name and stays allowed.
+// "Munir" alone is part of the company name and is covered by the next test.
 const CLIENT_NAMES = [/sarthak/i, /satvik/i, /vergelijk[\s_-]*hulper/i, /munir[\s_-]*ai/i];
 
 test('markup: no client names in index.html or the translations', () => {
@@ -296,18 +53,53 @@ test('markup: no client names in index.html or the translations', () => {
   assert.deepEqual(found, []);
 });
 
-// The site speaks as Studio Mu, so no personal name belongs in the page or its translations.
+// The site speaks as the company. "Munir" may stand alone only in the sentence that explains
+// what the company name means; anywhere else it would read as a person.
 const PERSONAL_NAMES = [/munir/i, /منير/];
+// The WhatsApp links carry the name URL-encoded, the share picture's file name as studio-munir.
+const COMPANY_NAMES = /Studio(?: |%20|-)Munir|ستوديو منير/gi;
+const NAME_MEANING_KEY = 'company_p2';
 
-test('markup: no personal name in index.html or the translations', () => {
+test('markup: "Munir" appears only in the company name and in what the name means', () => {
+  const pageText = html.replace(new RegExp(`<p[^>]*data-t="${NAME_MEANING_KEY}"[^>]*>[\\s\\S]*?</p>`, 'g'), '');
+  const dictionaryText = translationsText.replace(new RegExp(`^\\s*${NAME_MEANING_KEY}: .*$`, 'gm'), '');
   const found = [];
-  for (const [where, text] of [['index.html', html], ['translations', translationsText]]) {
+  for (const [where, text] of [['index.html', pageText], ['translations', dictionaryText]]) {
     for (const name of PERSONAL_NAMES) {
-      const match = text.match(name);
+      const match = text.replace(COMPANY_NAMES, '').match(name);
       if (match) found.push(`${where}: ${match[0]}`);
     }
   }
   assert.deepEqual(found, []);
+});
+
+const readme = readText('README.md');
+const packageJson = readText('package.json');
+
+// The company was renamed; a leftover old name confuses visitors and search engines alike.
+test('markup: the old name Studio Mu is gone from the page, the translations and the README', () => {
+  const oldName = [/studio mu(?!nir)/i, /ستوديو مو(?![\u0600-\u06FF])/];
+  for (const [where, text] of [['index.html', html], ['translations', translationsText], ['README.md', readme], ['package.json', packageJson]]) {
+    for (const name of oldName) assert.doesNotMatch(text, name, where);
+  }
+});
+
+test('markup: the new name is in the title, the link previews, the structured data and the footer', () => {
+  assert.ok(page.querySelector('title').text.startsWith('Studio Munir'));
+  assert.equal(page.querySelector('meta[property="og:site_name"]').getAttribute('content'), 'Studio Munir');
+  const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
+  assert.equal(data.name, 'Studio Munir');
+  assert.equal(data.alternateName, 'ستوديو منير');
+  assert.match(page.querySelector('footer').text, /Studio Munir/);
+  assert.ok(translations.ar.title.startsWith('ستوديو منير'));
+});
+
+// No text may claim the work is made or coded by hand, in any language.
+test('markup: no text says the websites are made by hand', () => {
+  const byHand = /by hand|hand-?coded|hand-?made|met de hand|handgemaakt|يدوي/i;
+  for (const [where, text] of [['index.html', html], ['translations', translationsText], ['README.md', readme]]) {
+    assert.doesNotMatch(text, byHand, where);
+  }
 });
 
 // The concept videos and the first fashion still show client names. The repo root is published,
@@ -325,38 +117,54 @@ test('markup: the removed concept media are neither in assets nor linked from th
   }
 });
 
-test('markup: the Work section has four cards, each with one image in a monitor and no video', () => {
-  const cards = page.querySelectorAll('#work .card');
-  assert.equal(cards.length, 4);
-  for (const card of cards) {
-    const title = card.querySelector('h3').text;
-    assert.equal(card.querySelectorAll('.monitor').length, 1, title);
-    assert.equal(card.querySelectorAll('img').length, 1, title);
-    assert.equal(card.querySelectorAll('.monitor > .monitor-screen > img.monitor-page').length, 1, title);
-    assert.equal(card.querySelectorAll('video').length, 0, title);
+// The laptop, the particles, the small labels, the FAQ and the contact form left with the redesign.
+// The repo root is published, so their files must be gone too, not just unlinked.
+const REMOVED_FILES = [
+  'js/hero-3d.js',
+  'js/hero-motion.js',
+  'assets/video/hero-phone-preview.webm',
+  'assets/img/hero-phone-preview.webp',
+];
+const REMOVED_MARKUP = ['.monitor', '.card', '.service-card', '.tag', '.check-panel', '#hero-stage', '.laptop', '.float-phone', 'canvas', '.divider', '.kicker', 'details', '#contact-form', '.studio-meta', '.process-steps'];
+
+test('markup: the laptop, particles, labels, FAQ and contact form are gone with their files', () => {
+  for (const file of REMOVED_FILES) {
+    assert.ok(!html.includes(file), `${file} is still linked from index.html`);
+    assert.ok(!existsSync(new URL(`../${file}`, import.meta.url)), `${file} is back`);
   }
+  for (const selector of REMOVED_MARKUP) assert.equal(page.querySelectorAll(selector).length, 0, selector);
+  assert.doesNotMatch(mainJsSource, /function (startSky|drawSpirals|startClock|initContactForm|initPreviews)\b/);
+});
+
+const WORK_ORDER = [
+  ['fashion', 'assets/img/work-fashion-fitting-room.webp'],
+  ['estate', 'assets/img/work-real-estate.webp'],
+  ['marketing', 'assets/img/work-marketing-platform.webp'],
+  ['compare', 'assets/img/work-comparison-platform.webp'],
+];
+
+test('markup: Our work shows four photos in the design order, each one image with a title and a text', () => {
+  const items = page.querySelectorAll('#work figure.work-item');
+  assert.deepEqual(items.map((item) => item.querySelector('img').getAttribute('src')), WORK_ORDER.map(([, src]) => src));
+  items.forEach((item, i) => {
+    const key = WORK_ORDER[i][0];
+    assert.ok(item.classList.contains(`work-${key}`), key);
+    assert.deepEqual(item.childNodes.filter((n) => n.nodeType === 1).map((n) => n.tagName), ['DIV', 'FIGCAPTION'], key);
+    assert.equal(item.querySelectorAll('img').length, 1, key);
+    assert.equal(item.querySelector('.work-media > img').getAttribute('data-ta'), `${key}_alt`);
+    assert.deepEqual(item.querySelector('figcaption').childNodes.filter((n) => n.nodeType === 1)
+      .map((n) => `${n.tagName} ${n.getAttribute('data-t')}`), [`H3 ${key}_h`, `P ${key}_p`]);
+  });
   assert.equal(page.querySelectorAll('#work video').length, 0);
 });
 
-// No badge row sits between screen and title, so the four titles share one line in the grid.
-test('markup: the Work cards carry no Concept badge and every title follows its monitor', () => {
-  for (const card of page.querySelectorAll('#work .card')) {
-    const tags = card.querySelectorAll('.tag').map((tag) => tag.text);
-    assert.ok(!tags.some((tag) => /concept|تصميم مقترح/i.test(tag)), card.querySelector('h3').text);
-    assert.deepEqual(card.childNodes.filter((n) => n.nodeType === 1).slice(0, 2).map((n) => n.tagName), ['DIV', 'H3']);
-    assert.ok(card.childNodes.find((n) => n.nodeType === 1).classList.contains('monitor'));
-  }
+test('markup: Our work carries no Concept badge and no tags', () => {
+  assert.equal(page.querySelectorAll('#work .tag').length, 0);
+  assert.doesNotMatch(page.querySelector('#work').text, /concept|تصميم مقترح/i);
   for (const lang of LANGS) assert.equal(translations[lang].concept_tag, undefined, `${lang}.concept_tag is still there`);
 });
 
-test('markup: the comparison screen stays still and the other three scroll', () => {
-  const scrolling = page.querySelectorAll('#work .monitor').map((m) => m.classList.contains('monitor-scroll'));
-  assert.deepEqual(scrolling, [false, true, true, true]);
-  assert.equal(page.querySelectorAll('#work .monitor-still').length, 1);
-  assert.equal(page.querySelector('#work .monitor-still').getAttribute('src'), 'assets/img/work-comparison-platform.webp');
-});
-
-// The screens react to a mouse only; an extra tab stop would lead keyboard users nowhere.
+// The photos are not links; an extra tab stop would lead keyboard users nowhere.
 test('markup: the Work section adds no tab stops', () => {
   assert.equal(page.querySelectorAll('#work [tabindex]').length, 0);
 });
@@ -405,6 +213,7 @@ test('markup: the real estate screen is not the capture from the tower video', (
 });
 
 const css = readText('css/styles.css');
+const cssNoComments = css.replace(/\/\*[\s\S]*?\*\//g, '');
 
 // Returns the body of the first block that opens with `prelude`, braces matched.
 function cssBlock(prelude) {
@@ -418,26 +227,19 @@ function cssBlock(prelude) {
   throw new Error(`${prelude} is never closed`);
 }
 
-test('styles: the screen scroll exists only for a mouse and without reduced motion', () => {
-  const query = cssBlock('@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const scrolls = [...css.matchAll(/translateY\(calc\(100cqh - 100%\)\)/g)].map((m) => m.index);
-  assert.ok(scrolls.length > 0, 'the screen scroll is missing');
-  for (const at of scrolls) assert.ok(at > query.start && at < query.end, 'a screen scroll sits outside the media query');
-  const screen = cssBlock('.monitor-page');
-  assert.match(css.slice(screen.start, screen.end), /transition: transform /, 'the page should only animate transform');
+// Phones get one column; the staggered two columns would leave each photo too narrow.
+test('styles: Our work is one column on phones and two staggered columns from 701 px', () => {
+  const desktop = cssBlock('@media (min-width: 701px) {\n  .work-grid');
+  const body = css.slice(desktop.start, desktop.end);
+  assert.match(body, /grid-template-columns: 7fr 5fr;/);
+  assert.match(body, /\.work-item:nth-child\(even\) \{\s*margin-block-start:/);
+  const base = css.slice(...Object.values(cssBlock('.work-grid')));
+  assert.doesNotMatch(base, /grid-template-columns/);
+  assert.match(css.slice(...Object.values(cssBlock('.work-media img'))), /object-fit: cover;/);
 });
 
-// Safari has no overflow-clip-margin, so a stage relying on it cut the phone card on iPhones.
-test('styles: the hero stage clips 20 px out through real padding, not a clip margin', () => {
-  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /overflow-clip-margin/);
-  const stage = css.slice(...Object.values(cssBlock('.hero-stage')));
-  assert.match(stage, /--stage-bleed: 20px;/);
-  assert.match(stage, /box-sizing: content-box;/, 'the aspect ratio must stay on the inner box');
-  assert.match(stage, /padding: var\(--stage-bleed\);/);
-  assert.match(stage, /margin: calc\(var\(--stage-bleed\) \* -1\);/, 'the padding must be cancelled so the layout stays put');
-  assert.match(stage, /overflow: hidden;\s*overflow: clip;/);
-  assert.match(css.slice(...Object.values(cssBlock('.laptop-scene'))), /inset: var\(--stage-bleed\);/);
-  assert.match(css.slice(...Object.values(cssBlock('.hero-drag-hint'))), /inset-inline: var\(--stage-bleed\);/);
+test('styles: the screen monitors and their scroll are gone', () => {
+  assert.doesNotMatch(cssNoComments, /\.monitor|100cqh|--dur-8000|--dur-11000/);
 });
 
 // The site has its own EN, AR and NL; a browser translating the Arabic text as if it were English turns it into nonsense.
@@ -513,30 +315,64 @@ test('check: the status text follows the page direction and keeps example.com le
   for (const lang of ['en', 'nl']) assert.ok(!/[\u2066-\u2069]/.test(translations[lang].siteCheck.errors.invalid_url));
 });
 
-// Selectors that keep the mono, display or script face in Arabic: headings, the logo, and text that is never Arabic.
-const AR_FACE_KEPT = {
-  heading: ['h1', 'h2', '.card h3', '.contact-form h3', '.check-verdict', '.check-group'],
-  // The country name works as the heading of the location card
-  'location heading': ['.location-name'],
-  logo: ['.logo', '.logo small', '.wordmark text'],
-  latin: ['.lang-switch button', '.editor', '.location-time', '.location-zone', '.call-row a', '.check-score', '.check-score-max'],
-};
+// site-check.js finds its form, status line and report by ID; a rename in the markup would break it silently.
+test('check: every element site-check.js looks up is on the page', () => {
+  const ids = [...readText('js/site-check.js').matchAll(/getElementById\('([\w-]+)'\)/g)].map((m) => m[1]);
+  assert.ok(ids.length >= 15, 'fewer lookups than expected');
+  for (const id of ids) assert.ok(page.querySelector(`#check #${id}`), `#${id} is missing from the check section`);
+});
 
-test('styles: in Arabic, running text uses the body face and never the mono face', () => {
-  const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .map(([, selector, body]) => ({ selectors: selector.trim().split(/\s*,\s*/), body }));
-  const arBody = rules.find((r) => r.selectors.join(',').startsWith("html[lang='ar'] :is(") && /font-family: var\(--font-body\)/.test(r.body));
-  assert.ok(arBody, 'the Arabic body-face override is missing');
-  const covered = arBody.selectors.join(', ').match(/:is\((.*)\)/)[1].split(/\s*,\s*/);
-  for (const needed of ['.mobile-menu a', '.about-card q', '.tag', 'label', '.kicker']) assert.ok(covered.includes(needed), `${needed} is not in the Arabic override`);
-  const kept = Object.values(AR_FACE_KEPT).flat();
-  for (const rule of rules.filter((r) => /font-family: var\(--font-(mono|heading|script)\)/.test(r.body))) {
-    for (const selector of rule.selectors) {
-      if (selector === "html[lang='ar'] .logo") continue;
-      assert.ok(covered.includes(selector) || kept.includes(selector), `${selector} would show Arabic text in a non-body face`);
-    }
+// WCAG relative luminance of a #rrggbb colour.
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+const token = (name) => cssNoComments.match(new RegExp(`${name}: (#[0-9a-f]{6});`))[1];
+
+// The status words are small text, so they need 4.5:1 on the paper band and on the chips tinted with them.
+test('check: the status colours read at 4.5:1 on the paper band and on their own chips', () => {
+  const paper = token('--color-paper');
+  for (const name of ['pass', 'improve', 'fix']) {
+    const color = token(`--color-${name}`);
+    const tint = '#' + [1, 3, 5].map((i) => Math.round(parseInt(color.slice(i, i + 2), 16) * 0.08
+      + parseInt(paper.slice(i, i + 2), 16) * 0.92).toString(16).padStart(2, '0')).join('');
+    assert.ok(contrast(color, paper) >= 4.5, `${name} on paper`);
+    assert.ok(contrast(color, tint) >= 4.5, `${name} on its chip`);
   }
-  for (const selector of AR_FACE_KEPT.latin) {
+  assert.match(cssNoComments, /\.check-count \{[^}]*color-mix\(in srgb, var\(--status\) 8%, transparent\)/);
+});
+
+// Two faces only: Fira Sans for English and Dutch, IBM Plex Sans Arabic for Arabic.
+const FONT_FAMILIES = ['Fira Sans', 'IBM Plex Sans Arabic'];
+// Text that is never Arabic keeps the Latin face in every language.
+const LATIN_ONLY = ['.logo', '.lang-switch button'];
+
+test('styles: the page loads Fira Sans and IBM Plex Sans Arabic and no other font', () => {
+  const links = page.querySelectorAll('link[rel="stylesheet"]').map((l) => l.getAttribute('href')).filter((href) => href.startsWith('https://fonts.googleapis.com/'));
+  assert.equal(links.length, 1);
+  const families = [...links[0].matchAll(/family=([^:&]+)/g)].map((m) => m[1].replace(/\+/g, ' '));
+  assert.deepEqual(families, FONT_FAMILIES);
+  const declared = [...cssNoComments.matchAll(/--font-\w+: '([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(declared, FONT_FAMILIES);
+});
+
+test('styles: in Arabic everything uses the Arabic face, except text that is never Arabic', () => {
+  const rules = [...cssNoComments.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+    .map(([, selector, body]) => ({ selectors: selector.trim().split(/\s*,\s*/), body }));
+  const faces = rules.filter((r) => /font-family:/.test(r.body));
+  for (const rule of faces) {
+    const value = rule.body.match(/font-family: ([^;]+);/)[1];
+    assert.match(value, /^var\(--font-(latin|arabic)\)$/, `${rule.selectors.join(', ')} sets its own font`);
+  }
+  assert.ok(faces.some((r) => r.selectors.join() === "html[lang='ar'] body" && /var\(--font-arabic\)/.test(r.body)), 'the Arabic face switch is missing');
+  const latin = faces.filter((r) => /var\(--font-latin\)/.test(r.body)).flatMap((r) => r.selectors).filter((sel) => sel !== 'body');
+  for (const selector of latin) assert.ok(LATIN_ONLY.includes(selector), `${selector} would show Arabic text in the Latin face`);
+  for (const selector of LATIN_ONLY) {
     for (const el of page.querySelectorAll(selector)) {
       assert.ok(!el.querySelector('[data-t]') && !el.hasAttribute('data-t'), `${selector} is translated, so it can hold Arabic`);
       assert.doesNotMatch(el.text, /[\u0600-\u06FF]/, `${selector} holds Arabic text`);
@@ -544,9 +380,9 @@ test('styles: in Arabic, running text uses the body face and never the mono face
   }
 });
 
-test('markup: every data-t, data-tp and data-ta key exists in EN, AR and NL', () => {
+test('markup: every data-t, data-tp, data-ta and data-wa key exists in EN, AR and NL', () => {
   const missing = [];
-  for (const attr of ['data-t', 'data-tp', 'data-ta']) {
+  for (const attr of ['data-t', 'data-tp', 'data-ta', 'data-wa']) {
     for (const el of page.querySelectorAll(`[${attr}]`)) {
       const key = el.getAttribute(attr);
       for (const lang of LANGS) {
@@ -583,7 +419,8 @@ test('markup: link previews share the page title and description', () => {
 });
 
 // Link previews cache a picture by its address, so a new picture needs a new file name.
-const SHARE_IMAGE = 'og-studio-mu.jpg';
+const SHARE_IMAGE = 'og-studio-munir.jpg';
+const OLD_SHARE_IMAGES = ['og.jpg', 'og-studio-mu.jpg'];
 
 test('markup: link previews use the share picture, which exists and is 1200x630', () => {
   const url = `https://studio-mu.netlify.app/${SHARE_IMAGE}`;
@@ -591,7 +428,10 @@ test('markup: link previews use the share picture, which exists and is 1200x630'
   assert.equal(page.querySelector('meta[name="twitter:image"]').getAttribute('content'), url);
   assert.equal(page.querySelector('meta[property="og:image:width"]').getAttribute('content'), '1200');
   assert.equal(page.querySelector('meta[property="og:image:height"]').getAttribute('content'), '630');
-  assert.ok(!existsSync(new URL('../og.jpg', import.meta.url)), 'the old share picture is back');
+  for (const old of OLD_SHARE_IMAGES) {
+    assert.ok(!existsSync(new URL(`../${old}`, import.meta.url)), `the old share picture ${old} is back`);
+    assert.ok(!html.includes(old), `index.html still links ${old}`);
+  }
   const file = readFileSync(new URL(`../${SHARE_IMAGE}`, import.meta.url));
   assert.ok(file.length < 200 * 1024, `${SHARE_IMAGE} is ${file.length} bytes`);
   const markers = [];
@@ -627,49 +467,146 @@ test('markup: the Work grid has no brand-name note', () => {
   for (const lang of LANGS) assert.equal(translations[lang].work_note, undefined, `${lang} work_note`);
 });
 
-const SERVICE_ACCENTS = ['violet', 'cyan', 'gold', 'cyan', 'violet'];
+const PRICE_ROWS = 6;
 
-test('markup: Services has five cards in order, each a title and a text in one of the three card colors', () => {
-  const cards = page.querySelectorAll('#services .service-card');
-  assert.equal(cards.length, SERVICE_ACCENTS.length);
-  cards.forEach((card, i) => {
+test('markup: What we build lists six services in order, each a title, a text and a price in EN, AR and NL', () => {
+  const rows = page.querySelectorAll('#services .price-list > li');
+  assert.equal(rows.length, PRICE_ROWS);
+  rows.forEach((row, i) => {
     const n = i + 1;
-    assert.ok(card.classList.contains(`accent-${SERVICE_ACCENTS[i]}`), `card ${n} color`);
-    assert.equal(card.querySelector('h3').getAttribute('data-t'), `s${n}_h`);
-    assert.equal(card.querySelector('p').getAttribute('data-t'), `s${n}_p`);
-    assert.equal(card.querySelector('.service-kicker'), null, `card ${n} has a kicker`);
+    assert.deepEqual(row.childNodes.filter((node) => node.nodeType === 1).map((node) => `${node.tagName} ${node.getAttribute('data-t')}`),
+      [`H3 p${n}_h`, `P p${n}_p`, `P p${n}_price`], `row ${n}`);
+    assert.ok(row.querySelector(`[data-t="p${n}_price"]`).classList.contains('price'), `row ${n} price class`);
   });
   for (const lang of LANGS) {
-    for (let n = 1; n <= SERVICE_ACCENTS.length; n += 1) {
-      assert.ok(translations[lang][`s${n}_h`] && translations[lang][`s${n}_p`], `${lang} s${n}`);
+    for (let n = 1; n <= PRICE_ROWS; n += 1) {
+      for (const field of ['h', 'p', 'price']) assert.ok(translations[lang][`p${n}_${field}`], `${lang} p${n}_${field}`);
     }
-    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_k$/.test(key)), [], `${lang} kicker keys`);
+    assert.deepEqual(Object.keys(translations[lang]).filter((key) => /^s\d+_[hpk]$/.test(key)), [], `${lang} old service keys`);
+    for (const key of ['offer_h', 'offer_link', 'price_note']) assert.ok(translations[lang][key], `${lang} ${key}`);
   }
 });
 
-test('markup: structured data lists the five services as the cards name them', () => {
+// The prices change with the launch offer, so search results get the services without them.
+test('markup: structured data lists the six services as the price list names them, without prices', () => {
   const data = JSON.parse(page.querySelector('script[type="application/ld+json"]').text);
   const services = data.hasOfferCatalog.itemListElement.map((offer) => offer.itemOffered);
-  assert.deepEqual(services.map((s) => s.name), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_h`]));
-  assert.deepEqual(services.map((s) => s.description), SERVICE_ACCENTS.map((_, i) => translations.en[`s${i + 1}_p`]));
-});
-
-// The hero phone plays a recording of Services, so it has to be recorded again when the section changes.
-const OLD_PHONE_MEDIA = {
-  'assets/video/hero-phone-preview.webm': '5377567cbc23f279051b6a7e8cab44520a4a1028c046b103dff0daabcb0cdd99',
-  'assets/img/hero-phone-preview.webp': 'ff1422a78a07f68b44a7161bb98ede34171706d0f122ef58f50b071976fa84ca',
-};
-
-test('markup: the hero phone video and poster are the recordings of the five-card Services', () => {
-  for (const [path, oldHash] of Object.entries(OLD_PHONE_MEDIA)) {
-    const file = readFileSync(new URL(`../${path}`, import.meta.url));
-    assert.notEqual(createHash('sha256').update(file).digest('hex'), oldHash, `${path} is the three-card recording`);
+  const keys = Array.from({ length: PRICE_ROWS }, (_, i) => i + 1);
+  assert.deepEqual(services.map((s) => s.name), keys.map((n) => translations.en[`p${n}_h`]));
+  assert.deepEqual(services.map((s) => s.description), keys.map((n) => translations.en[`p${n}_p`]));
+  for (const offer of data.hasOfferCatalog.itemListElement) {
+    assert.deepEqual(Object.keys(offer).filter((key) => /price/i.test(key)), [], offer.itemOffered.name);
   }
+  assert.doesNotMatch(JSON.stringify(data.hasOfferCatalog), /€/);
 });
 
-// Half the container is narrower than 8vw assumes between 760 and 900 px, and NETHERLANDS ran out of its card.
-test('styles: from 760 px the location name scales with its half-width card', () => {
-  assert.match(css, /@media \(min-width: 760px\) \{\s*\.location-name \{\s*font-size: clamp\(26px, 5\.6vw - 11px, 40px\);\s*\}\s*\}/);
+// In right-to-left text a bare "€1,500" can be reordered around its neighbours; an isolate keeps it whole.
+test('markup: Arabic amounts sit in Unicode isolates and Dutch amounts use a point for thousands', () => {
+  const amounts = (text) => text.match(/€[\d.,]+/g) || [];
+  for (let n = 1; n <= PRICE_ROWS; n += 1) {
+    const ar = translations.ar[`p${n}_price`];
+    for (const amount of amounts(ar)) assert.ok(ar.includes(`\u2066${amount}\u2069`), `ar p${n}_price ${amount}`);
+    for (const amount of amounts(translations.nl[`p${n}_price`])) assert.doesNotMatch(amount, /,/, `nl p${n}_price ${amount}`);
+    for (const lang of ['en', 'nl']) assert.doesNotMatch(translations[lang][`p${n}_price`], /[\u2066-\u2069]/, `${lang} p${n}_price`);
+  }
+  const note = translations.ar.price_note;
+  assert.equal(amounts(note).length, 2);
+  for (const amount of amounts(note)) assert.ok(note.includes(`\u2066${amount}\u2069`), `ar price_note ${amount}`);
+});
+
+// The payment lines tell visitors when they pay; only the design and the launch step carry one.
+test('markup: How it works has three numbered steps, and steps 2 and 3 say when half is paid', () => {
+  const steps = page.querySelectorAll('#process ol.steps > li');
+  assert.deepEqual(steps.map((li) => li.querySelector('.step-number').text), ['1', '2', '3']);
+  steps.forEach((li, i) => {
+    const n = i + 1;
+    assert.equal(li.querySelector('h3').getAttribute('data-t'), `step${n}_h`);
+    assert.equal(li.querySelector('p:not(.step-pay)').getAttribute('data-t'), `step${n}_p`);
+    assert.deepEqual(li.querySelectorAll('.step-pay').map((p) => p.getAttribute('data-t')), n === 1 ? [] : [`step${n}_pay`]);
+  });
+  for (const lang of LANGS) {
+    for (const key of ['step2_pay', 'step3_pay']) assert.match(translations[lang][key], /50%/, `${lang} ${key}`);
+  }
+  // Right to left, a bare 50% reads as %50
+  for (const key of ['step2_pay', 'step3_pay']) assert.ok(translations.ar[key].includes('\u206650%\u2069'), `ar ${key}`);
+});
+
+// The company speaks as "we": a heading and two paragraphs, with no personal photo.
+test('markup: the company section is a heading and two paragraphs, with no photo', () => {
+  const section = page.querySelector('section#company');
+  assert.equal(section.querySelector('h2').getAttribute('data-t'), 'company_h');
+  assert.deepEqual(section.querySelectorAll('p').map((p) => p.getAttribute('data-t')), ['company_p1', NAME_MEANING_KEY]);
+  assert.equal(section.querySelectorAll('img, picture, video').length, 0);
+  for (const lang of LANGS) assert.match(translations[lang][NAME_MEANING_KEY], /Munir|منير/, `${lang} name meaning`);
+});
+
+const SECTION_ORDER = ['section.hero', 'section#work', 'section#check', 'section#services', 'section#process', 'section#company'];
+
+test('markup: the sections follow the design order, with the contact footer last', () => {
+  const sections = page.querySelector('main').childNodes.filter((n) => n.nodeType === 1);
+  assert.equal(sections.length, SECTION_ORDER.length);
+  sections.forEach((section, i) => assert.equal(section, page.querySelector(SECTION_ORDER[i]), SECTION_ORDER[i]));
+  const footer = page.querySelector('body > footer#contact');
+  assert.ok(footer, 'footer#contact');
+  assert.equal(page.querySelector('body').childNodes.filter((n) => n.nodeType === 1).at(-1), footer);
+  for (const link of page.querySelectorAll('.site-nav a')) assert.ok(page.querySelector(link.getAttribute('href')), link.getAttribute('href'));
+});
+
+// A Dutch company site has to show an email address; the footer shows it under the phone number.
+test('markup: the footer shows the phone number left to right and the email address under it', () => {
+  const footer = page.querySelector('footer#contact');
+  const phone = footer.querySelector('a[href^="tel:"]');
+  assert.equal(phone.getAttribute('href'), 'tel:+31617789766');
+  assert.equal(phone.getAttribute('dir'), 'ltr');
+  const mail = footer.querySelector('#mail-text');
+  assert.equal(phone.nextElementSibling, mail);
+  assert.equal(mail.getAttribute('dir'), 'ltr');
+  const mailScript = page.querySelector('script[src="js/mail.js"]');
+  assert.ok(mailScript && mailScript.hasAttribute('defer'), 'js/mail.js is loaded deferred');
+  assert.match(readText('js/mail.js'), /^window\.SM_MAIL='[^'@\s]+@[^'@\s]+\.[a-z]+';\s*$/);
+  assert.match(mainJsSource, /text\.href = `mailto:\$\{address\}`;\s*text\.textContent = address;/);
+});
+
+// The Chamber of Commerce number is the same in every language; only its label is translated.
+const KVK_NUMBER = '42269736';
+
+test('markup: the footer shows the KVK number in EN, NL and AR, kept left to right', () => {
+  const item = page.querySelectorAll('footer#contact .footer-meta > li').find((li) => li.querySelector('[data-t="footer_kvk"]'));
+  assert.ok(item, 'no KVK item in the footer');
+  const number = item.querySelector('span[dir="ltr"]');
+  assert.equal(number.text, KVK_NUMBER);
+  assert.ok(!number.hasAttribute('data-t'), 'the number is never translated');
+  const shown = (lang) => `${translations[lang].footer_kvk} ${number.text}`;
+  assert.equal(shown('en'), `KVK ${KVK_NUMBER}`);
+  assert.equal(shown('nl'), `KVK ${KVK_NUMBER}`);
+  assert.match(translations.ar.footer_kvk, /^[\u0600-\u06FF ]+$/);
+  assert.ok(shown('ar').endsWith(` ${KVK_NUMBER}`));
+});
+
+// Tokens are the palette and timing of the site: a token nobody reads is a leftover, a missing one a typo.
+test('styles: every token in :root is used, and every token used is defined', () => {
+  const root = css.slice(...Object.values(cssBlock(':root')));
+  const inRoot = new Set([...root.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+  // Components may set their own local tokens, such as --status on the check results.
+  const declared = new Set([...cssNoComments.matchAll(/(--[\w-]+):/g)].map((m) => m[1]));
+  const sources = [cssNoComments, mainJsSource, readText('js/site-check.js')].join('\n');
+  const used = new Set([...sources.matchAll(/var\((--[\w-]+)/g)].map((m) => m[1]));
+  // Set from script with style.setProperty, so it has no default in :root.
+  const setByScript = new Set([...sources.matchAll(/setProperty\('(--[\w-]+)'/g)].map((m) => m[1]));
+  assert.deepEqual([...inRoot].filter((name) => !used.has(name)), [], 'defined but unused');
+  assert.deepEqual([...used].filter((name) => !declared.has(name) && !setByScript.has(name)), [], 'used but undefined');
+});
+
+// iOS rounds the corners itself, so the icon is the M mark full-bleed; the old file showed the old name.
+const OLD_TOUCH_ICON = '6a10bb3ba544280e7fae43a974e665ddeec0296abcf79e06a73c4b966b0cc86a';
+
+test('markup: the touch icon is a new 180x180 PNG', () => {
+  assert.equal(page.querySelector('link[rel="apple-touch-icon"]').getAttribute('href'), '/apple-touch-icon.png');
+  const file = readFileSync(new URL('../apple-touch-icon.png', import.meta.url));
+  assert.equal(file.toString('hex', 0, 8), '89504e470d0a1a0a');
+  assert.equal(file.toString('ascii', 12, 16), 'IHDR');
+  assert.deepEqual([file.readUInt32BE(16), file.readUInt32BE(20)], [180, 180]);
+  assert.notEqual(createHash('sha256').update(file).digest('hex'), OLD_TOUCH_ICON);
 });
 
 // Google rechecks this file for as long as the site is in Search Console, so it must never move or change.
@@ -692,16 +629,71 @@ test('markup: no inline style attributes or inline event handlers', () => {
 });
 
 test('markup: every video waits with preload="none"', () => {
-  const videos = page.querySelectorAll('video');
-  assert.ok(videos.length > 0, 'no videos found');
-  for (const video of videos) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
+  for (const video of page.querySelectorAll('video')) assert.equal(video.getAttribute('preload'), 'none', video.getAttribute('src'));
 });
 
-test('markup: every image has alt, width, height and lazy loading', () => {
+// The hero photo and the header logo are on screen at once, so only they load straight away.
+const EAGER_IMAGES = ['.hero-media img', '.site-header .logo img'];
+
+test('markup: every image has alt, width and height, and all but the hero and header logo load lazily', () => {
+  const eager = EAGER_IMAGES.map((selector) => page.querySelector(selector));
+  assert.ok(eager.every(Boolean), 'the hero image or the header logo is missing');
   for (const img of page.querySelectorAll('img')) {
     for (const attr of ['alt', 'width', 'height']) assert.ok(img.hasAttribute(attr), `${img.getAttribute('src')} lacks ${attr}`);
-    assert.equal(img.getAttribute('loading'), 'lazy', img.getAttribute('src'));
+    if (eager.includes(img)) assert.ok(!img.hasAttribute('loading'), `${img.getAttribute('src')} must not wait`);
+    else assert.equal(img.getAttribute('loading'), 'lazy', img.getAttribute('src'));
   }
+});
+
+// The hero photo is the largest paint; the wrapper lets a muted video take its place later.
+test('markup: the hero has one full-size photo, fetched first, in a wrapper ready for a video', () => {
+  const media = page.querySelectorAll('.hero > .hero-media');
+  assert.equal(media.length, 1);
+  const items = media[0].childNodes.filter((n) => n.nodeType === 1);
+  assert.equal(items.length, 1);
+  assert.equal(items[0].getAttribute('src'), 'assets/img/hero.webp');
+  assert.equal(items[0].getAttribute('fetchpriority'), 'high');
+  assert.deepEqual(webpInfo('assets/img/hero.webp'), { chunks: ['VP8 '], size: { width: 1536, height: 864 } });
+  assert.match(css.slice(...Object.values(cssBlock('.hero-media > *'))), /object-fit: cover;/);
+});
+
+// One mark for the company, beside its name, at the top of the page and at the bottom.
+// One photo serves both directions: Arabic mirrors it so the dark wall stays behind the text,
+// and the gradient's dark side follows the text there too.
+test('styles: in Arabic the hero photo is mirrored and the gradient darkens the text side', () => {
+  const rtl = cssBlock("html[dir='rtl'] .hero-media > *");
+  assert.match(css.slice(rtl.start, rtl.end), /transform: scaleX\(-1\);/);
+  assert.equal((cssNoComments.match(/scaleX\(-1\)/g) || []).length, 1, 'only the Arabic rule mirrors');
+  assert.doesNotMatch(css.slice(...Object.values(cssBlock('.hero-media > *'))), /transform/);
+  const gradient = css.slice(...Object.values(cssBlock("  html[dir='rtl'] .hero::after")));
+  assert.match(gradient, /linear-gradient\(to left, rgb\(var\(--rgb-shade\) \/ \.6\)/);
+  assert.equal(page.querySelectorAll('.hero-media > *').length, 1);
+});
+
+test('markup: the logo is the M mark next to the name Studio Munir', () => {
+  const logos = page.querySelectorAll('.logo');
+  assert.ok(logos.length >= 1);
+  for (const logo of logos) {
+    assert.equal(logo.querySelector('img').getAttribute('src'), 'assets/logo/favicon.svg');
+    assert.equal(logo.querySelector('img').getAttribute('alt'), '');
+    assert.equal(logo.text.trim(), 'Studio Munir');
+  }
+});
+
+// Each button opens WhatsApp with a message in the visitor's language; the markup holds the English one.
+const WA_LINKS = ['wa_start', 'wa_launch', 'wa_contact'];
+
+test('markup: the WhatsApp buttons open a chat with a message in the current language', () => {
+  const links = page.querySelectorAll('[data-wa]');
+  assert.deepEqual(links.map((a) => a.getAttribute('data-wa')), WA_LINKS);
+  for (const link of links) {
+    const key = link.getAttribute('data-wa');
+    for (const lang of LANGS) assert.equal(typeof translations[lang][key], 'string', `${lang}.${key}`);
+    assert.equal(link.getAttribute('href'), `https://wa.me/31617789766?text=${encodeURIComponent(translations.en[key])}`);
+    assert.equal(link.getAttribute('target'), '_blank');
+  }
+  assert.match(mainJs, /const WHATSAPP_NUMBER = '31617789766';/);
+  assert.match(mainJs, /link\.href = whatsappLink\(strings\[link\.dataset\.wa\]\);/);
 });
 
 let failed = 0;

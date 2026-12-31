@@ -11,99 +11,82 @@
 
   const translations = {
     en: {
-      title: 'Studio Mu | Classic and 3D websites, coded by hand',
-      logo: 'Studio Mu',
-      logo_small: 'WEB STUDIO',
-      nav_check: 'Free check',
+      title: 'Studio Munir | Websites and software for growing businesses',
       nav_work: 'Work',
       nav_services: 'Services',
-      nav_process: 'Process',
+      nav_company: 'Company',
       nav_contact: 'Contact',
-      h1: 'Studio Mu',
-      hero_sub: 'Classic and 3D websites, coded by hand',
-      hero_whatsapp: 'WhatsApp',
-      hero_drag: 'Drag to turn',
-      check_kicker: 'FREE TOOL · NO SIGNUP',
-      check_h: 'Check your website',
-      check_lead: 'Paste your website address. The tool opens your page, runs 16 checks for search, mobile, trust and contact, and shows exactly what it found.',
+      menu: 'Menu',
+      h1: 'Websites and software for growing businesses',
+      hero_p: 'Studio Munir designs and builds websites, online stores and custom software, in English, Dutch and Arabic.',
+      cta_start: 'Start a project',
+      cta_work: 'See our work',
+      wa_start: 'Hello Studio Munir, I would like to start a project.',
+      check_h: 'Is your website working for you?',
+      check_lead: 'A free check of 16 points for Google, phones, trust and contact.',
       check_label: 'Website address',
-      check_button: 'Check my site',
+      check_button: 'Check my website',
       check_privacy: 'No signup. We don’t keep your report; only the domain and score are logged.',
-      check_tag_search: 'Search',
-      check_tag_mobile: 'Mobile',
-      check_tag_trust: 'Trust',
-      check_tag_contact: 'Contact',
       check_retry: 'Try again in a moment.',
       check_group_search: 'Search basics',
       check_group_trust: 'Mobile and trust',
       check_offer_h: 'Want these fixed?',
       check_whatsapp: 'Send report on WhatsApp',
-      work_kicker: 'FEATURED WORK',
-      work_h: 'Work',
+      work_h: 'Our work',
       compare_h: 'Comparison platform',
       compare_alt: 'Comparison platform on a phone: search and comparison categories',
-      compare_p: 'A Dutch platform for comparing insurance, energy and mobile plans.',
+      compare_p: 'Dutch visitors compare insurance, energy and mobile plans.',
       marketing_h: 'AI marketing platform',
       marketing_alt: 'AI marketing platform: tools for campaigns, social posts, images and emails',
-      marketing_p: 'An AI marketing SaaS: campaign plans, social posts, images and marketing emails.',
-      badge_estates: '3D Real Estate Website',
-      badge_store: '3D Online Store',
+      marketing_p: 'Campaign plans, posts, images and emails from one dashboard.',
       estate_alt: 'Real estate website homepage: a residential tower rising from an empty plot to a finished glass building',
-      estate_h: 'Real estate website',
-      estate_p: 'A real estate website with a rotating 3D property gallery and a tower that builds as you scroll.',
+      estate_h: 'Real estate',
+      estate_p: 'A tower that gets built while you scroll, and a 3D gallery of homes.',
       fashion_alt: 'Women’s fashion website homepage: a 3D fitting room and a wall of garments with prices',
-      fashion_h: 'Women’s fashion website',
-      fashion_p: 'A women’s fashion store with a 3D fitting room: tap a garment to see it on the model.',
-      preview_pause: 'Pause preview',
-      services_kicker: 'WHAT WE DO',
-      services_h: 'Services',
-      s1_h: 'Business websites',
-      s1_p: 'A fast, tidy website for your restaurant, clinic or company that works great on phones.',
-      s2_h: '3D websites',
-      s2_p: 'A website with depth and motion that visitors remember, and that stays fast on phones.',
-      s3_h: 'Stores, booking and AI',
-      s3_p: 'An online store or booking system with a dashboard, plus smart replies and automated tasks.',
-      s4_h: 'Fix your current website',
-      s4_p: 'We fix errors, slow pages and mobile problems. Your logo and design stay.',
-      s5_h: 'Hosting and care',
-      s5_p: 'Hosting, updates and small changes every month, so you can focus on your work.',
-      location_kicker: 'LOCATION',
-      country: 'NETHERLANDS',
-      about: 'We are <b>Studio Mu</b>, a web studio in the Netherlands. We design and code clean, fast websites, and we care about the details because your website is <b>the face of your business</b>.',
-      quote: 'Where Arabic script meets technology.',
-      process_kicker: 'HOW WE WORK',
-      workflow_kicker: 'WORKFLOW',
-      process_h: 'Process',
-      st1: 'Idea',
-      st2: 'Plan',
-      st3: 'Design',
-      st4: 'Code',
-      st5: 'Review',
-      st6: 'Launch',
-      stepnote: 'You see and approve every step before we move on to the next.',
-      form_h: 'Send us a message',
-      label_name: 'NAME',
-      label_email: 'EMAIL',
-      label_message: 'MESSAGE',
-      ph_name: 'Your name',
-      ph_msg: 'Tell us about your project...',
-      send: 'Send via WhatsApp',
-      call: 'Or call directly:',
-      faq_kicker: 'FAQ',
-      q1: 'How long does a website take?',
-      a1: 'A simple business website usually takes about a week. Larger platforms take several weeks. We confirm the timeline in writing before we start.',
-      q2: 'How is the price decided?',
-      a2: 'Tell us about your idea and we send a clear quote for what you need, with no surprises.',
-      q3: 'Will the site work well on phones?',
-      a3: 'Yes. We design for phones first, then scale up to bigger screens.',
-      q4: 'Do you support Arabic and right-to-left layouts?',
-      a4: 'Yes. Arabic sites come out native, with proper fonts, direction and spacing, and can be bilingual or trilingual.',
-      q5: 'Is there support after launch?',
-      a5: 'Yes. We stay available for changes and maintenance after the site goes live.',
+      fashion_h: 'Women’s fashion store',
+      fashion_p: 'A 3D fitting room. Tap a garment and see it on the model, then order on WhatsApp.',
+      services_h: 'What we build',
+      offer_h: 'Launch offer for our first 5 clients',
+      offer_link: 'Ask for your launch price',
+      wa_launch: 'Hello Studio Munir, I would like to ask about the launch price for your first 5 clients.',
+      p1_h: 'Business website',
+      p1_p: 'Up to five pages, made for phones first.',
+      p1_price: '€1,500',
+      p2_h: 'Website with control panel',
+      p2_p: 'Change texts, photos and prices yourself.',
+      p2_price: '€2,250',
+      p3_h: '3D website',
+      p3_p: 'Depth and motion that visitors remember.',
+      p3_price: 'from €2,000',
+      p4_h: 'Store or booking',
+      p4_p: 'Orders or appointments, with a control panel.',
+      p4_price: 'from €2,500',
+      p5_h: 'Custom software',
+      p5_p: 'Dashboards, AI tools and platforms made for your company.',
+      p5_price: 'on request',
+      p6_h: 'Fix your website',
+      p6_p: 'Errors, slow pages and problems on phones.',
+      p6_price: 'from €500',
+      price_note: 'Hosting and care costs €75 per month. An extra language costs €150. All prices exclude VAT.',
+      process_h: 'How it works',
+      step1_h: 'Tell us what you need',
+      step1_p: 'A short call or WhatsApp chat. You get one clear price.',
+      step2_h: 'You see the design',
+      step2_p: 'One round of changes is included. When you approve it, we start building.',
+      step2_pay: '50% to start',
+      step3_h: 'Your website goes online',
+      step3_p: 'You check every page on your own phone first.',
+      step3_pay: '50% when it is online',
+      company_h: 'One contact, from the first message to launch and after',
+      company_p1: 'Studio Munir is a web and software company in Enschede, the Netherlands. We stay available after your project is online, with hosting, updates and fixes.',
+      company_p2: 'We work in Dutch, English and Arabic. Munir is an Arabic name that means “the one who gives light”.',
+      contact_h: 'Tell us about your project',
+      contact_whatsapp: 'Message on WhatsApp',
+      wa_contact: 'Hello Studio Munir, I would like to tell you about my project.',
+      footer_place: 'Studio Munir, Enschede',
+      footer_kvk: 'KVK',
       aria_language: 'Language',
-      aria_menu: 'Menu',
-      footer: '© <span id="year"></span> Studio Mu · Made by hand in the Netherlands',
-      whatsappMessage: (name, email, message) => 'Hello, I’m ' + name + ' (' + email + ')\n' + message,
+      aria_nav: 'Main',
       siteCheck: {
         loading: 'Checking…',
         notInTime: 'Could not be checked in time.',
@@ -217,99 +200,82 @@
       },
     },
     ar: {
-      title: 'ستوديو مو | مواقع كلاسيكية وثلاثية الأبعاد',
-      logo: 'ستوديو مو',
-      logo_small: 'STUDIO MU',
-      nav_check: 'فحص مجاني',
-      nav_work: 'الأعمال',
-      nav_services: 'الخدمات',
-      nav_process: 'طريقة العمل',
-      nav_contact: 'تواصل',
-      h1: 'ستوديو مو',
-      hero_sub: 'مواقع كلاسيكية وثلاثية الأبعاد، مبرمجة يدوياً',
-      hero_whatsapp: 'واتساب',
-      hero_drag: 'اسحب للتدوير',
-      check_kicker: 'أداة مجانية · بدون تسجيل',
-      check_h: 'افحص موقعك',
-      check_lead: 'أدخل عنوان موقعك. تفتح الأداة صفحتك وتُجري 16 فحصًا للبحث والجوال والثقة والتواصل، ثم تعرض لك ما وجدته بالضبط.',
+      title: 'ستوديو منير | مواقع وبرمجيات للشركات الطموحة',
+      nav_work: 'أعمالنا',
+      nav_services: 'خدماتنا',
+      nav_company: 'الشركة',
+      nav_contact: 'تواصل معنا',
+      menu: 'القائمة',
+      h1: 'مواقع وبرمجيات للشركات الطموحة',
+      hero_p: 'ستوديو منير يصمّم ويبني مواقع ومتاجر إلكترونية وبرمجيات حسب الطلب، بالعربية والإنجليزية والهولندية.',
+      cta_start: 'ابدأ مشروعك',
+      cta_work: 'شاهد أعمالنا',
+      wa_start: 'مرحباً ستوديو منير، أريد أن أبدأ مشروعاً.',
+      check_h: 'هل يجلب لك موقعك عملاء؟',
+      check_lead: 'فحص مجاني من 16 نقطة لجوجل والجوال والثقة والتواصل.',
       check_label: 'عنوان الموقع',
       check_button: 'افحص موقعي',
       check_privacy: 'بدون تسجيل. لا نحتفظ بتقريرك؛ يُسجَّل فقط اسم النطاق والنتيجة.',
-      check_tag_search: 'البحث',
-      check_tag_mobile: 'الجوال',
-      check_tag_trust: 'الثقة',
-      check_tag_contact: 'التواصل',
       check_retry: 'أعد المحاولة بعد قليل.',
       check_group_search: 'أساسيات البحث',
       check_group_trust: 'الجوال والثقة',
       check_offer_h: 'هل تريد إصلاح هذه النقاط؟',
       check_whatsapp: 'أرسل التقرير عبر واتساب',
-      work_kicker: 'أعمال مختارة',
-      work_h: 'الأعمال',
+      work_h: 'أعمالنا',
       compare_h: 'منصة مقارنة',
       compare_alt: 'منصة المقارنة على الهاتف: البحث وفئات المقارنة',
-      compare_p: 'منصة هولندية لمقارنة التأمينات والطاقة واشتراكات الجوال.',
+      compare_p: 'زوار هولنديون يقارنون التأمين والطاقة وباقات الجوال.',
       marketing_h: 'منصة تسويق بالذكاء الاصطناعي',
       marketing_alt: 'منصة تسويق بالذكاء الاصطناعي: أدوات للحملات والمنشورات والصور ورسائل البريد',
-      marketing_p: 'منصة SaaS للتسويق بالذكاء الاصطناعي: خطط حملات، منشورات سوشيال، صور، ورسائل بريد تسويقية.',
-      badge_estates: 'موقع عقارات ثلاثي الأبعاد',
-      badge_store: 'متجر إلكتروني ثلاثي الأبعاد',
+      marketing_p: 'خطط حملات ومنشورات وصور ورسائل بريد من لوحة تحكم واحدة.',
       estate_alt: 'الصفحة الرئيسية لموقع عقاري: برج سكني يرتفع من أرض فارغة حتى مبنى زجاجي مكتمل',
-      estate_h: 'موقع عقاري',
-      estate_p: 'موقع عقاري فيه معرض عقارات ثلاثي الأبعاد يدور، وبرج يُبنى أمامك أثناء التمرير.',
+      estate_h: 'عقارات',
+      estate_p: 'برج يُبنى أثناء التمرير، ومعرض ثلاثي الأبعاد للمنازل.',
       fashion_alt: 'الصفحة الرئيسية لموقع أزياء نسائية: غرفة قياس ثلاثية الأبعاد وجدار من الملابس بأسعارها',
-      fashion_h: 'موقع أزياء نسائية',
-      fashion_p: 'متجر أزياء نسائية فيه غرفة قياس ثلاثية الأبعاد: اضغط على أي قطعة لتراها على العارضة.',
-      preview_pause: 'إيقاف المعاينة مؤقتًا',
-      services_kicker: 'ماذا نقدّم',
-      services_h: 'الخدمات',
-      s1_h: 'مواقع تعريفية',
-      s1_p: 'موقع سريع ومرتّب لمطعمك أو عيادتك أو شركتك، بيشتغل ممتاز على الجوال.',
-      s2_h: 'مواقع 3D',
-      s2_p: 'موقع بحركة وعمق بيخلي الزائر يتذكّرك، وبيضل سريع على الجوال.',
-      s3_h: 'متاجر وحجوزات وذكاء اصطناعي',
-      s3_p: 'متجر أو نظام حجز بلوحة تحكم، ومعه ردود ذكية ومهام بتمشي لحالها.',
-      s4_h: 'تصليح موقعك الحالي',
-      s4_p: 'منصلّح الأخطاء والبطء ومشاكل الجوال، وبيضل شعارك وتصميمك.',
-      s5_h: 'استضافة وصيانة',
-      s5_p: 'استضافة وتحديثات وتعديلات صغيرة كل شهر، وإنت بتهتم بشغلك.',
-      location_kicker: 'الموقع',
-      country: 'هولندا',
-      about: 'نحن <b>ستوديو مو</b>، استوديو ويب في هولندا. بنصمّم وبنبرمج مواقع نظيفة وسريعة، وبنهتم بالتفاصيل لأن الموقع <b>واجهة شغلك</b>.',
-      quote: 'حيث الحرف العربي يلتقي بالتقنية.',
-      process_kicker: 'كيف نعمل',
-      workflow_kicker: 'سير العمل',
-      process_h: 'طريقة العمل',
-      st1: 'فكرة',
-      st2: 'تخطيط',
-      st3: 'تصميم',
-      st4: 'كود',
-      st5: 'مراجعة',
-      st6: 'إطلاق',
-      stepnote: 'كل خطوة بتشوفها وبتوافق عليها قبل ما نكمل للي بعدها.',
-      form_h: 'ابعتلنا رسالة',
-      label_name: 'الاسم',
-      label_email: 'البريد الإلكتروني',
-      label_message: 'الرسالة',
-      ph_name: 'اسمك',
-      ph_msg: 'احكيلنا عن مشروعك...',
-      send: 'إرسال عبر واتساب',
-      call: 'أو اتصل مباشرة:',
-      faq_kicker: 'الأسئلة الشائعة',
-      q1: 'كم بياخد تنفيذ الموقع؟',
-      a1: 'موقع الأعمال البسيط بياخد غالباً حوالي أسبوع، والمنصات الأكبر بتاخد عدة أسابيع. بنأكّد لك المدة كتابياً قبل ما نبدأ.',
-      q2: 'كيف بتتحدد التكلفة؟',
-      a2: 'بتحكيلنا عن فكرتك وبنعطيك عرض واضح حسب المطلوب، بدون مفاجآت.',
-      q3: 'هل الموقع بيشتغل ممتاز على الجوال؟',
-      a3: 'أكيد، بنصمّم للجوال أولاً وبعدين بنوسّعه للشاشات الكبيرة.',
-      q4: 'بتدعموا اللغة العربية والاتجاه من اليمين؟',
-      a4: 'أكيد. المواقع العربية بتطلع أصلية بخطوط واتجاه وتنسيق مظبوط، وممكن تكون ثنائية أو ثلاثية اللغة.',
-      q5: 'في دعم بعد الإطلاق؟',
-      a5: 'أكيد، بنضل معك للتعديلات والصيانة بعد ما يطلع الموقع.',
+      fashion_h: 'متجر أزياء نسائية',
+      fashion_p: 'غرفة قياس ثلاثية الأبعاد. اضغط على قطعة لتراها على العارضة، ثم اطلب عبر واتساب.',
+      services_h: 'ماذا نبني',
+      offer_h: 'عرض الإطلاق لأول 5 عملاء',
+      offer_link: 'اسأل عن سعر الإطلاق',
+      wa_launch: 'مرحباً ستوديو منير، أودّ السؤال عن سعر الإطلاق لأول 5 عملاء.',
+      p1_h: 'موقع شركة',
+      p1_p: 'حتى خمس صفحات، مصمّمة للجوال أولاً.',
+      p1_price: '\u2066€1,500\u2069',
+      p2_h: 'موقع مع لوحة تحكم',
+      p2_p: 'غيّر النصوص والصور والأسعار بنفسك.',
+      p2_price: '\u2066€2,250\u2069',
+      p3_h: 'موقع ثلاثي الأبعاد',
+      p3_p: 'عمق وحركة يتذكرهما الزوار.',
+      p3_price: 'من \u2066€2,000\u2069',
+      p4_h: 'متجر أو حجوزات',
+      p4_p: 'طلبات أو مواعيد، مع لوحة تحكم.',
+      p4_price: 'من \u2066€2,500\u2069',
+      p5_h: 'برمجيات حسب الطلب',
+      p5_p: 'لوحات بيانات وأدوات ذكاء اصطناعي ومنصات مصممة لشركتك.',
+      p5_price: 'حسب الطلب',
+      p6_h: 'إصلاح موقعك',
+      p6_p: 'الأخطاء والصفحات البطيئة ومشاكل الجوال.',
+      p6_price: 'من \u2066€500\u2069',
+      price_note: 'الاستضافة والصيانة \u2066€75\u2069 شهرياً. كل لغة إضافية \u2066€150\u2069. جميع الأسعار لا تشمل ضريبة القيمة المضافة.',
+      process_h: 'كيف نعمل',
+      step1_h: 'أخبرنا بما تحتاجه',
+      step1_p: 'مكالمة قصيرة أو محادثة واتساب. تحصل على سعر واحد واضح.',
+      step2_h: 'ترى التصميم',
+      step2_p: 'تشمل جولة تعديلات واحدة. عندما توافق عليه، نبدأ البناء.',
+      step2_pay: '\u206650%\u2069 عند البدء',
+      step3_h: 'موقعك على الإنترنت',
+      step3_p: 'تراجع كل صفحة على جوالك أولاً.',
+      step3_pay: '\u206650%\u2069 عند الإطلاق',
+      company_h: 'جهة تواصل واحدة، من أول رسالة حتى الإطلاق وما بعده',
+      company_p1: 'ستوديو منير شركة مواقع وبرمجيات في إنسخيده بهولندا. نبقى متاحين بعد إطلاق مشروعك، للاستضافة والتحديثات والإصلاحات.',
+      company_p2: 'نعمل بالعربية والهولندية والإنجليزية. منير اسم عربي يعني «الذي يمنح النور».',
+      contact_h: 'أخبرنا عن مشروعك',
+      contact_whatsapp: 'راسلنا على واتساب',
+      wa_contact: 'مرحباً ستوديو منير، أريد أن أحدثكم عن مشروعي.',
+      footer_place: 'ستوديو منير، إنسخيده',
+      footer_kvk: 'السجل التجاري',
       aria_language: 'اللغة',
-      aria_menu: 'القائمة',
-      footer: '© <span id="year"></span> Studio Mu · صُنع يدوياً في هولندا',
-      whatsappMessage: (name, email, message) => 'مرحبا، أنا ' + name + ' (' + email + ')\n' + message,
+      aria_nav: 'القائمة الرئيسية',
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
       // "http://"), because right-to-left text would move it to the wrong side.
       siteCheck: {
@@ -426,99 +392,82 @@
       },
     },
     nl: {
-      title: 'Studio Mu | Klassieke en 3D-websites op maat',
-      logo: 'Studio Mu',
-      logo_small: 'WEBSTUDIO',
-      nav_check: 'Gratis check',
+      title: 'Studio Munir | Websites en software voor groeiende bedrijven',
       nav_work: 'Werk',
       nav_services: 'Diensten',
-      nav_process: 'Werkwijze',
+      nav_company: 'Bedrijf',
       nav_contact: 'Contact',
-      h1: 'Studio Mu',
-      hero_sub: 'Klassieke en 3D-websites, met de hand gecodeerd',
-      hero_whatsapp: 'WhatsApp',
-      hero_drag: 'Sleep om te draaien',
-      check_kicker: 'GRATIS TOOL · GEEN REGISTRATIE',
-      check_h: 'Check je website',
-      check_lead: 'Plak het adres van je website. De tool opent je pagina, doet 16 controles op vindbaarheid, mobiel, vertrouwen en contact, en laat precies zien wat er is gevonden.',
+      menu: 'Menu',
+      h1: 'Websites en software voor groeiende bedrijven',
+      hero_p: 'Studio Munir ontwerpt en bouwt websites, webshops en software op maat, in het Nederlands, Engels en Arabisch.',
+      cta_start: 'Start een project',
+      cta_work: 'Bekijk ons werk',
+      wa_start: 'Hallo Studio Munir, ik wil graag een project starten.',
+      check_h: 'Werkt je website voor je?',
+      check_lead: 'Een gratis check van 16 punten voor Google, telefoons, vertrouwen en contact.',
       check_label: 'Websiteadres',
-      check_button: 'Check mijn site',
+      check_button: 'Check mijn website',
       check_privacy: 'Geen registratie. We bewaren je rapport niet; alleen het domein en de score worden gelogd.',
-      check_tag_search: 'Vindbaarheid',
-      check_tag_mobile: 'Mobiel',
-      check_tag_trust: 'Vertrouwen',
-      check_tag_contact: 'Contact',
       check_retry: 'Probeer het zo opnieuw.',
       check_group_search: 'Basis voor zoekmachines',
       check_group_trust: 'Mobiel en vertrouwen',
       check_offer_h: 'Wil je dit laten oplossen?',
       check_whatsapp: 'Stuur rapport via WhatsApp',
-      work_kicker: 'UITGELICHT WERK',
-      work_h: 'Werk',
+      work_h: 'Ons werk',
       compare_h: 'Vergelijkingsplatform',
       compare_alt: 'Vergelijkingsplatform op een telefoon: zoeken en vergelijkingscategorieën',
-      compare_p: 'Een Nederlands platform om verzekeringen, energie en mobiele abonnementen te vergelijken.',
+      compare_p: 'Nederlandse bezoekers vergelijken verzekeringen, energie en mobiele abonnementen.',
       marketing_h: 'AI-marketingplatform',
       marketing_alt: 'AI-marketingplatform: tools voor campagnes, social posts, afbeeldingen en e-mails',
-      marketing_p: 'Een AI-marketing-SaaS: campagneplannen, social posts, afbeeldingen en marketingmails.',
-      badge_estates: '3D-vastgoedwebsite',
-      badge_store: '3D-webshop',
+      marketing_p: 'Campagneplannen, posts, afbeeldingen en e-mails vanuit één dashboard.',
       estate_alt: 'Homepage van een vastgoedwebsite: een woontoren die van leeg terrein uitgroeit tot een glazen gebouw',
-      estate_h: 'Vastgoedwebsite',
-      estate_p: 'Een vastgoedwebsite met een draaiende 3D-galerij van panden en een woontoren die tijdens het scrollen verrijst.',
+      estate_h: 'Vastgoed',
+      estate_p: 'Een toren die wordt gebouwd terwijl je scrolt, en een 3D-galerij met woningen.',
       fashion_alt: 'Homepage van een website voor damesmode: een 3D-paskamer en een wand met kleding en prijzen',
-      fashion_h: 'Website voor damesmode',
-      fashion_p: 'Een webshop voor damesmode met een 3D-paskamer: tik op een kledingstuk en zie het aan het model.',
-      preview_pause: 'Voorbeeld pauzeren',
-      services_kicker: 'WAT WE DOEN',
-      services_h: 'Diensten',
-      s1_h: 'Bedrijfswebsites',
-      s1_p: 'Een snelle, verzorgde website voor je restaurant, praktijk of bedrijf, die perfect werkt op mobiel.',
-      s2_h: '3D-websites',
-      s2_p: 'Een website met diepte en beweging die bezoekers onthouden en die snel blijft op mobiel.',
-      s3_h: 'Webshops, reserveringen en AI',
-      s3_p: 'Een webshop of reserveringssysteem met dashboard, plus slimme antwoorden en geautomatiseerde taken.',
-      s4_h: 'Je huidige website verbeteren',
-      s4_p: 'We lossen fouten, trage pagina\'s en mobiele problemen op. Je logo en ontwerp blijven.',
-      s5_h: 'Hosting en onderhoud',
-      s5_p: 'Hosting, updates en kleine aanpassingen, elke maand. Jij richt je op je werk.',
-      location_kicker: 'LOCATIE',
-      country: 'NEDERLAND',
-      about: 'Wij zijn <b>Studio Mu</b>, een webstudio in Nederland. We ontwerpen en bouwen strakke, snelle websites met oog voor detail, want je website is <b>het gezicht van je bedrijf</b>.',
-      quote: 'Waar het Arabische schrift technologie ontmoet.',
-      process_kicker: 'HOE WE WERKEN',
-      workflow_kicker: 'WERKWIJZE',
-      process_h: 'Werkwijze',
-      st1: 'Idee',
-      st2: 'Plan',
-      st3: 'Ontwerp',
-      st4: 'Code',
-      st5: 'Review',
-      st6: 'Lancering',
-      stepnote: 'Je ziet en keurt elke stap goed voordat we doorgaan naar de volgende.',
-      form_h: 'Stuur ons een bericht',
-      label_name: 'NAAM',
-      label_email: 'E-MAIL',
-      label_message: 'BERICHT',
-      ph_name: 'Je naam',
-      ph_msg: 'Vertel ons over je project...',
-      send: 'Verstuur via WhatsApp',
-      call: 'Of bel direct:',
-      faq_kicker: 'VEELGESTELDE VRAGEN',
-      q1: 'Hoe lang duurt het maken van een website?',
-      a1: 'Een eenvoudige bedrijfswebsite duurt meestal ongeveer een week. Grotere platforms duren enkele weken. We bevestigen de planning schriftelijk voordat we beginnen.',
-      q2: 'Hoe wordt de prijs bepaald?',
-      a2: 'Vertel ons je idee en we sturen een duidelijke offerte voor wat je nodig hebt, zonder verrassingen.',
-      q3: 'Werkt de website goed op mobiel?',
-      a3: 'Ja. We ontwerpen eerst voor mobiel en schalen daarna op naar grotere schermen.',
-      q4: 'Ondersteunen jullie Arabisch en rechts-naar-links teksten?',
-      a4: 'Ja. Arabische sites worden native opgebouwd, met de juiste lettertypen, richting en spatiëring, en kunnen twee- of drietalig zijn.',
-      q5: 'Is er ondersteuning na de lancering?',
-      a5: 'Ja. We blijven beschikbaar voor aanpassingen en onderhoud nadat de site live is.',
+      fashion_h: 'Webshop voor damesmode',
+      fashion_p: 'Een 3D-paskamer. Tik op een kledingstuk, zie het aan het model en bestel via WhatsApp.',
+      services_h: 'Wat we bouwen',
+      offer_h: 'Introductieaanbod voor onze eerste 5 klanten',
+      offer_link: 'Vraag je introductieprijs',
+      wa_launch: 'Hallo Studio Munir, ik wil graag de introductieprijs voor jullie eerste 5 klanten weten.',
+      p1_h: 'Bedrijfswebsite',
+      p1_p: 'Tot vijf pagina’s, ontworpen voor mobiel.',
+      p1_price: '€1.500',
+      p2_h: 'Website met beheerpaneel',
+      p2_p: 'Pas zelf teksten, foto’s en prijzen aan.',
+      p2_price: '€2.250',
+      p3_h: '3D-website',
+      p3_p: 'Diepte en beweging die bezoekers onthouden.',
+      p3_price: 'vanaf €2.000',
+      p4_h: 'Webshop of reserveringen',
+      p4_p: 'Bestellingen of afspraken, met een beheerpaneel.',
+      p4_price: 'vanaf €2.500',
+      p5_h: 'Software op maat',
+      p5_p: 'Dashboards, AI-tools en platforms gemaakt voor jouw bedrijf.',
+      p5_price: 'op aanvraag',
+      p6_h: 'Je website verbeteren',
+      p6_p: 'Fouten, trage pagina’s en problemen op telefoons.',
+      p6_price: 'vanaf €500',
+      price_note: 'Hosting en onderhoud kost €75 per maand. Een extra taal kost €150. Alle prijzen zijn exclusief btw.',
+      process_h: 'Zo werkt het',
+      step1_h: 'Vertel ons wat je nodig hebt',
+      step1_p: 'Een kort gesprek of WhatsApp-chat. Je krijgt één duidelijke prijs.',
+      step2_h: 'Je ziet het ontwerp',
+      step2_p: 'Eén ronde aanpassingen is inbegrepen. Als je het goedkeurt, beginnen we met bouwen.',
+      step2_pay: '50% bij de start',
+      step3_h: 'Je website gaat online',
+      step3_p: 'Je controleert eerst elke pagina op je eigen telefoon.',
+      step3_pay: '50% als hij online staat',
+      company_h: 'Eén aanspreekpunt, van het eerste bericht tot de lancering en daarna',
+      company_p1: 'Studio Munir is een web- en softwarebedrijf in Enschede. We blijven bereikbaar als je project online staat, met hosting, updates en reparaties.',
+      company_p2: 'We werken in het Nederlands, Engels en Arabisch. Munir is een Arabische naam die “hij die licht geeft” betekent.',
+      contact_h: 'Vertel ons over je project',
+      contact_whatsapp: 'Stuur een WhatsApp-bericht',
+      wa_contact: 'Hallo Studio Munir, ik wil jullie graag vertellen over mijn project.',
+      footer_place: 'Studio Munir, Enschede',
+      footer_kvk: 'KVK',
       aria_language: 'Taal',
-      aria_menu: 'Menu',
-      footer: '© <span id="year"></span> Studio Mu · Met de hand gemaakt in Nederland',
-      whatsappMessage: (name, email, message) => 'Hallo, ik ben ' + name + ' (' + email + ')\n' + message,
+      aria_nav: 'Hoofdmenu',
       siteCheck: {
         loading: 'Bezig met controleren…',
         notInTime: 'Niet op tijd te controleren.',
@@ -635,10 +584,9 @@
 
   const root = document.documentElement;
   const langButtons = document.querySelectorAll('#lang-switch button');
-  let currentLang = DEFAULT_LANG;
 
-  // Canvas colors come from the stylesheet so the palette has a single source.
-  const cssRgb = (name) => getComputedStyle(root).getPropertyValue(`--rgb-${name}`).trim();
+  // The markup carries the English message, so the links work before and without this script.
+  const whatsappLink = (message) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 
   // The address lives in mail.js so it is not hard-coded in the markup.
   function revealEmail() {
@@ -666,7 +614,6 @@
   }
 
   function applyLanguage(lang) {
-    currentLang = lang;
     const strings = translations[lang];
 
     root.lang = lang;
@@ -685,56 +632,34 @@
       const value = strings[el.dataset.ta];
       if (value != null) el.setAttribute('aria-label', value);
     });
-    langButtons.forEach((button) => {
-      button.classList.toggle('is-active', button.dataset.lang === lang);
+    document.querySelectorAll('[data-wa]').forEach((link) => {
+      link.href = whatsappLink(strings[link.dataset.wa]);
     });
-
-    // The footer markup is replaced above, so the year is filled in again.
-    const year = document.getElementById('year');
-    if (year) year.textContent = new Date().getFullYear();
+    langButtons.forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+    });
 
     // js/site-check.js builds its report from these strings and redraws it on a switch.
     document.dispatchEvent(new CustomEvent('langchange', { detail: { lang, strings } }));
   }
 
+  // On small screens the links fold away behind one button; wide screens hide the button in CSS.
   function initMenu() {
-    const menu = document.getElementById('mobile-menu');
-    document.getElementById('menu-button').addEventListener('click', () => {
-      menu.classList.toggle('is-open');
-    });
-    menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => menu.classList.remove('is-open'));
-    });
-  }
-
-  function startClock() {
-    const clock = document.getElementById('clock');
-    const tick = () => {
-      try {
-        clock.textContent = new Intl.DateTimeFormat('en-GB', {
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          timeZone: 'Europe/Amsterdam',
-        }).format(new Date());
-      } catch {
-        // Browsers without time-zone support keep the placeholder.
-      }
+    const button = document.getElementById('menu-button');
+    const nav = document.getElementById('site-nav');
+    const setOpen = (open) => {
+      button.setAttribute('aria-expanded', String(open));
+      nav.classList.toggle('is-open', open);
     };
-    tick();
-    setInterval(tick, 1000);
-  }
-
-  function initContactForm() {
-    const form = document.getElementById('contact-form');
-    form.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const text = translations[currentLang].whatsappMessage(
-        document.getElementById('contact-name').value,
-        document.getElementById('contact-email').value,
-        document.getElementById('contact-message').value,
-      );
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank');
+    button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+    // A link jumps down the page, so the panel would otherwise stay open over the section.
+    nav.addEventListener('click', (event) => {
+      if (event.target.closest('a')) setOpen(false);
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || button.getAttribute('aria-expanded') !== 'true') return;
+      setOpen(false);
+      button.focus();
     });
   }
 
@@ -757,122 +682,6 @@
     pending.forEach((el) => observer.observe(el));
   }
 
-  // Previews run only while on screen, so off-screen ones cost no bandwidth or battery,
-  // and never for visitors who asked for less motion.
-  function initPreviews() {
-    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-    const previews = [...document.querySelectorAll('.preview')].map((box) => ({
-      video: box.querySelector('video'),
-      toggle: box.querySelector('.preview-toggle'),
-      visible: false,
-    }));
-
-    const sync = (preview) => {
-      const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
-      if (preview.visible && !pausedByVisitor && !reducedMotion.matches) {
-        // play() rejects when the browser blocks or interrupts playback; the poster is a fine fallback.
-        preview.video.play().catch(() => {});
-      } else {
-        preview.video.pause();
-      }
-    };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const preview = previews.find((p) => p.video === entry.target);
-        preview.visible = entry.isIntersecting;
-        sync(preview);
-      });
-    }, { threshold: 0.25 });
-
-    previews.forEach((preview) => {
-      observer.observe(preview.video);
-      preview.toggle.addEventListener('click', () => {
-        const pausedByVisitor = preview.toggle.getAttribute('aria-pressed') === 'true';
-        preview.toggle.setAttribute('aria-pressed', String(!pausedByVisitor));
-        sync(preview);
-      });
-    });
-
-    reducedMotion.addEventListener('change', () => {
-      previews.forEach((preview) => {
-        sync(preview);
-        // load() brings the poster back, so the card is truly still and not frozen mid-frame.
-        if (reducedMotion.matches) preview.video.load();
-      });
-    });
-  }
-
-  // Drawn once and left still: the hero laptop is the only moving thing near the top.
-  function startSky(dpr) {
-    const canvas = document.getElementById('sky-canvas');
-    const ctx = canvas.getContext('2d');
-    const colors = [cssRgb('cyan'), cssRgb('gold'), cssRgb('violet'), cssRgb('white')];
-    // Fewer stars on small screens, so the sky looks as sparse there as on a desktop.
-    const stars = Array.from({ length: innerWidth < 600 ? 70 : 130 }, () => ({
-      x: Math.random(),
-      y: Math.random(),
-      r: Math.random() * 1.4 + 0.3,
-      alpha: Math.random() * 0.5 + 0.15,
-      color: colors[Math.floor(Math.random() * colors.length)],
-    }));
-    let pending = 0;
-
-    // Resizing a canvas clears it, so every resize draws the same stars again.
-    function draw() {
-      pending = 0;
-      const width = innerWidth;
-      const height = innerHeight;
-      canvas.width = width * dpr;
-      canvas.height = height * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      stars.forEach((star) => {
-        ctx.fillStyle = `rgba(${star.color},${star.alpha})`;
-        ctx.beginPath();
-        ctx.arc(star.x * width, star.y * height, star.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    draw();
-    // A drag-resize fires many events; one redraw per frame is plenty.
-    addEventListener('resize', () => {
-      if (!pending) pending = requestAnimationFrame(draw);
-    });
-  }
-
-  function drawSpirals(dpr) {
-    const size = 340;
-    const cyan = cssRgb('cyan');
-    const gold = cssRgb('gold');
-
-    document.querySelectorAll('.divider-canvas').forEach((canvas) => {
-      canvas.width = size * dpr;
-      canvas.height = size * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-
-      const glow = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-      glow.addColorStop(0, `rgba(${cyan},.28)`);
-      glow.addColorStop(0.5, `rgba(${cyan},.06)`);
-      glow.addColorStop(1, `rgba(${cyan},0)`);
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, size, size);
-
-      for (let j = 0; j < 260; j++) {
-        const angle = j * 0.23;
-        const radius = 2 + j * 0.6;
-        const x = size / 2 + Math.cos(angle) * radius + (Math.random() - 0.5) * 8;
-        // Flattening the y radius tilts the spiral into a galaxy-like ellipse.
-        const y = size / 2 + Math.sin(angle) * radius * 0.62 + (Math.random() - 0.5) * 8;
-        ctx.fillStyle = `rgba(${j % 5 === 0 ? gold : cyan},${0.15 + Math.random() * 0.5})`;
-        ctx.beginPath();
-        ctx.arc(x, y, Math.random() * 1.3 + 0.3, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    });
-  }
-
   revealEmail();
   langButtons.forEach((button) => {
     button.addEventListener('click', () => {
@@ -881,13 +690,7 @@
     });
   });
   initMenu();
-  startClock();
-  initContactForm();
   initReveal();
-  initPreviews();
 
-  const dpr = Math.min(devicePixelRatio || 1, 2);
-  startSky(dpr);
-  drawSpirals(dpr);
   applyLanguage(initialLang());
 })();
