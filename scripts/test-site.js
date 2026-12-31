@@ -567,6 +567,22 @@ test('markup: the footer shows the phone number left to right and the email addr
   assert.match(mainJsSource, /text\.href = `mailto:\$\{address\}`;\s*text\.textContent = address;/);
 });
 
+// The Chamber of Commerce number is the same in every language; only its label is translated.
+const KVK_NUMBER = '42269736';
+
+test('markup: the footer shows the KVK number in EN, NL and AR, kept left to right', () => {
+  const item = page.querySelectorAll('footer#contact .footer-meta > li').find((li) => li.querySelector('[data-t="footer_kvk"]'));
+  assert.ok(item, 'no KVK item in the footer');
+  const number = item.querySelector('span[dir="ltr"]');
+  assert.equal(number.text, KVK_NUMBER);
+  assert.ok(!number.hasAttribute('data-t'), 'the number is never translated');
+  const shown = (lang) => `${translations[lang].footer_kvk} ${number.text}`;
+  assert.equal(shown('en'), `KVK ${KVK_NUMBER}`);
+  assert.equal(shown('nl'), `KVK ${KVK_NUMBER}`);
+  assert.match(translations.ar.footer_kvk, /^[\u0600-\u06FF ]+$/);
+  assert.ok(shown('ar').endsWith(` ${KVK_NUMBER}`));
+});
+
 // Tokens are the palette and timing of the site: a token nobody reads is a leftover, a missing one a typo.
 test('styles: every token in :root is used, and every token used is defined', () => {
   const root = css.slice(...Object.values(cssBlock(':root')));

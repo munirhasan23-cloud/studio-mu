@@ -84,6 +84,7 @@
       contact_whatsapp: 'Message on WhatsApp',
       wa_contact: 'Hello Studio Munir, I would like to tell you about my project.',
       footer_place: 'Studio Munir, Enschede',
+      footer_kvk: 'KVK',
       aria_language: 'Language',
       aria_nav: 'Main',
       siteCheck: {
@@ -272,6 +273,7 @@
       contact_whatsapp: 'راسلنا على واتساب',
       wa_contact: 'مرحباً ستوديو منير، أريد أن أحدثكم عن مشروعي.',
       footer_place: 'ستوديو منير، إنسخيده',
+      footer_kvk: 'السجل التجاري',
       aria_language: 'اللغة',
       aria_nav: 'القائمة الرئيسية',
       // Latin terms here avoid leading or trailing punctuation (no "/robots.txt" or
@@ -463,6 +465,7 @@
       contact_whatsapp: 'Stuur een WhatsApp-bericht',
       wa_contact: 'Hallo Studio Munir, ik wil jullie graag vertellen over mijn project.',
       footer_place: 'Studio Munir, Enschede',
+      footer_kvk: 'KVK',
       aria_language: 'Taal',
       aria_nav: 'Hoofdmenu',
       siteCheck: {
